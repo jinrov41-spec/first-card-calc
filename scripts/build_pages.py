@@ -178,11 +178,13 @@ HEAD_COMMON = """<!DOCTYPE html>
 <meta property="og:image" content="{base}og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{title}">
 <meta property="og:url" content="{canonical}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{title}">
 <meta name="twitter:description" content="{desc}">
 <meta name="twitter:image" content="{base}og.png">
+<meta name="twitter:image:alt" content="{title}">
 <link rel="stylesheet" href="{up}styles.css">
 <link rel="stylesheet" href="{up}subpage.css">
 </head>

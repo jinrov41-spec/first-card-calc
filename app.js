@@ -33,6 +33,7 @@
     sortMode: 'net',
     renderQueued: false,
     openCalcRows: {},
+    precheck: {},
     stickyAllowed: false,
     stickyInputVisible: false,
     stickyResultVisible: false,
@@ -737,6 +738,7 @@
     renderWhyAi(result);
     renderLedgerHead(result);
     renderLedger(result, bestChanged && !first, pulse);
+    renderChecklist(result);
     renderPagesNav();
     renderNextWeek();
     setIssueWeek();
@@ -858,13 +860,6 @@
     stamp.className = 'stamp ' + (result.verdict === 'gain' ? 'stamp-gain' : result.verdict === 'loss' ? 'stamp-loss' : 'stamp-even');
     stamp.setAttribute('aria-label', word + ' 판정');
 
-    var delta = result.deltaVsBest;
-    var noteEl = $('ai-compare-note');
-    if (best.id !== ai.id) {
-      noteEl.innerHTML = '내 1위가 AI 1위보다 <span id="duel-delta-amount" class="num">' + esc(signed(delta)) + '</span> 더 남아요';
-    } else {
-      noteEl.innerHTML = 'GenRank 1위가 내 소비 기준에서도 1위예요';
-    }
     var extraEl = $('ai-compare-extra');
     var extra = '';
     if (ai.threshold > 0 && !ai.enoughForThreshold) extra = '전월실적 ' + fmt(ai.threshold) + ' 미달 · 산정 대상 ' + fmt(ai.eligibleSpend) + '이라 혜택 0원으로 계산했어요.';
@@ -872,6 +867,33 @@
     else if (ai.threshold > 0 && ai.monthsCounted === 6) extra = '연 6개월만 전월실적을 채운다고 보고 6개월분만 계산했어요.';
     if (extra) { extraEl.textContent = extra; extraEl.hidden = false; }
     else { extraEl.textContent = ''; extraEl.hidden = true; }
+    renderTruthLine(result);
+  }
+
+  // 판정서 핵심 1줄: AI 1위를 믿었을 때 내 1위 대비 손해액 + AI 인용 중 카드사 공식 비중
+  function citationOfficialPct() {
+    var mix = (state.snapshot && state.snapshot.citations && state.snapshot.citations.source_mix) || null;
+    if (!mix || !(mix.total_domain_responses > 0)) return null;
+    return pct(mix.official, mix.total_domain_responses);
+  }
+  function renderTruthLine(result) {
+    var el = $('ai-compare-note');
+    if (!el) return;
+    var best = result.best;
+    var ai = result.aiTop;
+    if (!best || !ai) { el.textContent = ''; return; }
+    var p = citationOfficialPct();
+    var tail = p !== null ? ' · AI 인용의 ' + p + '%만 카드사 공식' : '';
+    var delta = Math.max(0, result.deltaVsBest);
+    var html;
+    if (best.id === ai.id) {
+      html = 'AI 1위(' + esc(ai.card.name) + ')가 내 1위와 같아요 · 손해 0원' + esc(tail);
+    } else if (delta > 0) {
+      html = 'AI 1위(' + esc(ai.card.name) + ') 믿었으면 연 <span class="truth-amount num">' + esc(fmt(delta)) + '</span> <span class="truth-hit">손해</span>' + esc(tail);
+    } else {
+      html = 'AI 1위(' + esc(ai.card.name) + ')와 내 1위 1년 순혜택이 같아요 · 손해 0원' + esc(tail);
+    }
+    el.innerHTML = html;
   }
 
   function renderWhyAi(result) {
@@ -1232,9 +1254,11 @@
           '<div class="ledger-info">' +
             '<a class="ledger-card-link" href="' + esc(infoLinkHref) + '" target="_blank" rel="noopener">' +
               '<div class="ledger-name">' + esc(card.name) + '</div>' +
-              '<div class="ledger-meta num">' + esc(card.issuer) + ' · ' + esc(card.kind) + ' · ' + esc(rankText) + ' ↗</div>' +
-              (badge ? '<div class="ledger-badges">' + badge + '</div>' : '') +
             '</a>' +
+            '<div class="ledger-meta num">' + esc(card.issuer) + ' · ' + esc(card.kind) + ' · ' + esc(rankText) +
+              ' <a class="row-genrank-link" href="' + esc(infoLinkHref) + '" target="_blank" rel="noopener" aria-label="' + esc(card.name + ' ' + rankText + ' GenRank 원문 열기') + '"><span class="row-genrank-chip">GenRank ↗</span></a>' +
+            '</div>' +
+            (badge ? '<div class="ledger-badges">' + badge + '</div>' : '') +
           '</div>' +
           '<div class="ledger-net-box">' +
             '<div class="ledger-net num ' + netClass + '">' + signed(c.net) + '</div>' +
@@ -1276,6 +1300,92 @@
         circleTimer = setTimeout(function () { circle.classList.remove('is-drawing'); }, 560);
       }
     }
+  }
+
+  // 발급 전 체크리스트 3 — 1위 카드 약관에서 사용자가 직접 확인할 항목
+  function manwonText(n) {
+    var v = roundWon(n);
+    if (v >= 10000 && v % 10000 === 0) return (v / 10000) + '만 원';
+    return fmt(v);
+  }
+  function monthlyCapInfo(result) {
+    var sum = 0, has = false;
+    (result.breakdown || []).forEach(function (g) {
+      if (g.cap !== null && g.cap !== undefined) { has = true; sum += Number(g.cap) || 0; }
+    });
+    if (!has) {
+      (result.breakdown || []).forEach(function (g) {
+        (g.lines || []).forEach(function (line) {
+          if (line.ruleCap !== null && line.ruleCap !== undefined) { has = true; sum += Number(line.ruleCap) || 0; }
+        });
+      });
+    }
+    return { has: has, sum: sum };
+  }
+  function precheckItems(result) {
+    var card = result.best.card;
+    var perf = card.performance || {};
+    var threshold = Number(perf.threshold || 0);
+    var item1 = threshold > 0
+      ? '전월실적 ' + manwonText(threshold) + '·제외 항목 확인'
+      : '전월실적 조건 없음 확인';
+    var opts = card.annual_fee_options || [];
+    var dom = null, ovs = null;
+    opts.forEach(function (o) {
+      if (!dom && /국내/.test(o.label) && !/해외/.test(o.label)) dom = o;
+      if (!ovs && /해외|국내외/.test(o.label)) ovs = o;
+    });
+    var fee = Number(card.annual_fee || 0);
+    var item2;
+    if (fee === 0 && !opts.length) {
+      item2 = '연회비 0원 확인';
+    } else if (dom && ovs && Number(dom.amount) !== Number(ovs.amount)) {
+      item2 = '국내/해외 연회비 선택 확인 · 국내 ' + fmt(dom.amount) + ' / 해외 ' + fmt(ovs.amount);
+    } else {
+      var amt = dom ? dom.amount : (ovs ? ovs.amount : (opts[0] ? opts[0].amount : fee));
+      item2 = '국내/해외 연회비 선택 확인 · ' + fmt(amt);
+    }
+    var cap = monthlyCapInfo(result.best);
+    var item3 = cap.has && cap.sum > 0
+      ? '월 통합 할인 한도 확인 · 월 최대 ' + fmt(cap.sum)
+      : '월 통합 할인 한도 없음 확인';
+    return [
+      { key: 'perf', text: item1 },
+      { key: 'fee', text: item2 },
+      { key: 'cap', text: item3 }
+    ];
+  }
+  function renderChecklist(result) {
+    var box = $('precheck');
+    if (!box || !result || !result.best) return;
+    var best = result.best;
+    box.setAttribute('data-card-id', best.id);
+    var title = $('precheck-title');
+    if (title) title.textContent = best.card.name + ' 발급 전 체크리스트 3';
+    var list = $('precheck-list');
+    if (!list) return;
+    var saved = state.precheck[best.id] || {};
+    list.innerHTML = precheckItems(result).map(function (it) {
+      var on = !!saved[it.key];
+      return '<li class="precheck-row"><label class="precheck-item">' +
+        '<input class="sr-only precheck-input" type="checkbox" data-precheck-key="' + esc(it.key) + '"' + (on ? ' checked' : '') + '>' +
+        '<span class="precheck-box" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><path d="M2.5 8.5 L6.5 12.2 L13.6 4.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>' +
+        '<span class="precheck-text">' + esc(it.text) + '</span>' +
+        '</label></li>';
+    }).join('');
+  }
+  function bindPrecheck() {
+    var box = $('precheck');
+    if (!box) return;
+    box.addEventListener('change', function (ev) {
+      var inp = ev.target && ev.target.closest ? ev.target.closest('.precheck-input') : null;
+      if (!inp) return;
+      var cardId = box.getAttribute('data-card-id') || '';
+      var key = inp.getAttribute('data-precheck-key') || '';
+      if (!cardId || !key) return;
+      if (!state.precheck[cardId]) state.precheck[cardId] = {};
+      state.precheck[cardId][key] = !!inp.checked;
+    });
   }
 
   function renderPagesNav() {
@@ -1591,6 +1701,7 @@
     state.mock = params.get('mock');
     document.addEventListener('click', onDocumentClick);
     bindModal();
+    bindPrecheck();
 
     if (!state.rules) {
       showFatal();

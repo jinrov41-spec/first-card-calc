@@ -452,7 +452,7 @@ def main(argv=None) -> int:
             ("+290,000원", "NH +290,000원"),
             ("신한카드 Mr.Life", "GenRank 1위 신한카드 Mr.Life"),
             ("+189,000원", "Mr.Life +189,000원"),
-            ("+101,000원", "차액 +101,000원"),
+            ("101,000원 손해", "차액 101,000원 손해"),
             ("550,000원", "한 달 소비 합계 550,000원"),
         ]
         for tok, label in starter_plain_checks:
@@ -463,6 +463,9 @@ def main(argv=None) -> int:
         rep.add("왼쪽 빨간 막대" not in raw_html and "전부 플러스예요" in plain, "생 HTML 원장 설명은 전부 플러스(mode-pos) 문구만 — 왼쪽 빨간 막대 설명 0")
         rep.add(raw_html.count('class="part-sep"') == 24 and raw_html.count('class="ledger-parts num"') == 8, "생 HTML 손익계산서 통계 줄에 · 구분자(8행×3)", f"{raw_html.count('class=\"part-sep\"')}개")
         rep.add("월 한도 합 25,000원에 꽉 차서" in plain and "소비가 늘어도" in plain and "+290,000원 그대로" in plain, "생 HTML에 NH 월 한도 도달 이유 1줄(소비가 늘어도 +290,000원 그대로)")
+        rep.add('id="ai-compare-note"' in raw_html and "AI 1위(신한카드 Mr.Life) 믿었으면 연 101,000원 손해 · AI 인용의 10.2%만 카드사 공식" in plain, "생 HTML에 판정서 핵심 1줄(101,000원 손해 · 카드사 공식 10.2%) 포함")
+        rep.add(raw_html.count('class="row-genrank-link"') == 8 and raw_html.count('row-genrank-chip') == 8 and "GenRank ↗" in plain, "생 HTML 원장 8행 메타 옆 'GenRank ↗' 링크 칩", f"{raw_html.count('class=\"row-genrank-link\"')}개")
+        rep.add('id="precheck"' in raw_html and raw_html.count('precheck-input') == 3 and "NH 올바른 FLEX 발급 전 체크리스트 3" in plain and "전월실적 30만 원·제외 항목 확인" in plain and "월 통합 할인 한도 확인 · 월 최대 25,000원" in plain, "생 HTML에 발급 전 체크리스트 3줄(1위 NH 기준)")
         rep.add('<div class="ledger-badges"></div>' not in raw_html and raw_html.count('class="ledger-badges"') == 6, "생 HTML 배지 없는 행(5·6위)에 빈 배지 칸 없음", f"{raw_html.count('class=\"ledger-badges\"')}개")
         rep.add(raw_html.count('class="tear ') >= 2 and raw_html.count('class="crease"') >= 1 and raw_html.count('class="line-item"') == 9 and 'class="cell"' not in raw_html,
                 "영수증 톱니 절취선 2개·세로 접힘·줄표 입력 9행(상자 격자 .cell 0)", f"tear {raw_html.count('class=\"tear ')} · line-item {raw_html.count('class=\"line-item\"')}")
@@ -539,7 +542,7 @@ def main(argv=None) -> int:
             page_nj.goto(base_url, wait_until="load")
             page_nj.wait_for_timeout(300)
             nj_text = page_nj.inner_text("body")
-            rep.add(all(t in nj_text for t in ["NH 올바른 FLEX", "+290,000원", "신한카드 Mr.Life", "+189,000원", "+101,000원", "이득", "내 소비 판정서", "약관 2026-12-20 기준"]),
+            rep.add(all(t in nj_text for t in ["NH 올바른 FLEX", "+290,000원", "신한카드 Mr.Life", "+189,000원", "101,000원 손해", "이득", "내 소비 판정서", "약관 2026-12-20 기준"]),
                     "JS 꺼진 브라우저(크롤러)에서도 내 소비 1위·금액·비교·도장·약관 기준일 텍스트 노출")
             rep.add(page_nj.evaluate("() => [...document.querySelectorAll('#pages-nav details a')].filter(a => /^(cards|questions)\\//.test(a.getAttribute('href') || '')).length") == 16,
                     "첫 HTML의 접힌 페이지 목록 안에도 카드·질문 16링크 유지(크롤러 노출)")
@@ -698,7 +701,10 @@ def main(argv=None) -> int:
             rep.add(page.inner_text("#ai-top-name") == "신한카드 Mr.Life" and page.inner_text("#ai-top-net") == "+189,000원", "보조 비교 = GenRank 1위 신한카드 Mr.Life +189,000원", f"{page.inner_text('#ai-top-name')} / {page.inner_text('#ai-top-net')}")
             rep.add(page.inner_text("#verdict-stamp") == "이득" and "GenRank 2026-52 종합 1위" in page.inner_text("#ai-compare-role"), "GenRank 1위 판정 '이득' 도장 + 측정 주 라벨")
             note = " ".join(page.inner_text("#ai-compare-note").split())
-            rep.add("+101,000원" in note and "더 남아요" in note and "내 1위" in note and "AI 1위" in note, "판정서 맨 위 순위 뒤집힘 한 문장(내 1위가 AI 1위보다 +101,000원 더 남아요)", note)
+            rep.add(note == "AI 1위(신한카드 Mr.Life) 믿었으면 연 101,000원 손해 · AI 인용의 10.2%만 카드사 공식",
+                    "판정서 핵심 1줄: AI 1위 믿었으면 연 101,000원 손해 · AI 인용의 10.2%만 카드사 공식", note)
+            note_meta = page.evaluate("() => { const n = document.querySelector('#ai-compare-note'); const c = document.querySelector('#ai-compare'); return {inCompare: c.contains(n), fs: parseFloat(getComputedStyle(n).fontSize), weight: parseInt(getComputedStyle(n).fontWeight, 10), hit: getComputedStyle(n.querySelector('.truth-hit')).color}; }")
+            rep.add(note_meta["inCompare"] and note_meta["fs"] == 13 and note_meta["weight"] >= 700 and note_meta["hit"] == "rgb(179, 38, 30)", "핵심 1줄은 비교 블록 안 13px 굵은 글씨 · '손해' 인주 빨강", str(note_meta))
             fs = page.evaluate("""() => {
               const f = s => parseFloat(getComputedStyle(document.querySelector(s)).fontSize);
               let max = 0, who = '';
@@ -708,7 +714,7 @@ def main(argv=None) -> int:
                   if (v > max) { max = v; who = el.id || el.className || el.tagName; }
                 }
               });
-              return {max, who, best: f('#best-net'), delta: document.getElementById('duel-delta-amount') ? f('#duel-delta-amount') : 0, ai: f('#ai-top-net'), h1: f('#hero-title')};
+              return {max, who, best: f('#best-net'), delta: document.querySelector('#ai-compare-note .truth-amount') ? f('#ai-compare-note .truth-amount') : 0, ai: f('#ai-top-net'), h1: f('#hero-title')};
             }""")
             rep.add("best-net" in str(fs["who"]) and fs["max"] == fs["best"] and fs["best"] >= fs["delta"] * 1.8 and fs["best"] > fs["ai"],
                     "판정서 최대 글자 = Hero 순혜택 금액, 차액은 13~15px 문장", f"최대 {fs['max']}px({fs['who']}) vs 차액 {fs['delta']}px · AI 1위 금액 {fs['ai']}px")
@@ -749,7 +755,8 @@ def main(argv=None) -> int:
             page.wait_for_timeout(400)
             rep.add(page.inner_text("#verdict-stamp") == "손해" and page.inner_text("#ai-top-net") == "−15,000원", "소액 소비 → GenRank 1위 Mr.Life −15,000원 '손해'", f"{page.inner_text('#verdict-stamp')} / {page.inner_text('#ai-top-net')}")
             rep.add(page.inner_text("#best-card-name") == "우리 카드의정석 2 SUPER" and page.inner_text("#best-net") == "+10,800원", "소액 소비 Hero = 우리 카드의정석 2 SUPER +10,800원")
-            rep.add("+25,800원" in " ".join(page.inner_text("#ai-compare-note").split()), "소액 소비 차액 +25,800원 문장", " ".join(page.inner_text("#ai-compare-note").split()))
+            small_note = " ".join(page.inner_text("#ai-compare-note").split())
+            rep.add(small_note == "AI 1위(신한카드 Mr.Life) 믿었으면 연 25,800원 손해 · AI 인용의 10.2%만 카드사 공식", "소액 소비 → 핵심 1줄 손해액 25,800원으로 동적 갱신", small_note)
             small_txt = page.inner_text("body")
             rep.add("SUPER이" not in small_txt and "SUPER은" not in small_txt and "SUPER을" not in small_txt, "소액 프리셋 받침 조사 오류 0('SUPER이' 없음)")
 
@@ -759,8 +766,8 @@ def main(argv=None) -> int:
 
             page.click('.preset-btn[data-preset="foodie"]')
             page.wait_for_timeout(400)
-            rep.add(page.inner_text("#ai-top-net") == "+201,000원" and page.inner_text("#best-net") == "+278,000원" and "+77,000원" in page.inner_text("#ai-compare-note") and page.inner_text("#verdict-stamp") == "이득",
-                    "카페·배달 프리셋 → Mr.Life +201,000원 · 내 1위 NH +278,000원 · 차액 +77,000원")
+            rep.add(page.inner_text("#ai-top-net") == "+201,000원" and page.inner_text("#best-net") == "+278,000원" and "77,000원 손해" in page.inner_text("#ai-compare-note") and page.inner_text("#verdict-stamp") == "이득",
+                    "카페·배달 프리셋 → Mr.Life +201,000원 · 내 1위 NH +278,000원 · 핵심 1줄 77,000원 손해")
             page.click('.preset-btn[data-preset="starter"]')
             page.wait_for_timeout(400)
 
@@ -788,6 +795,9 @@ def main(argv=None) -> int:
             lrows = read_ledger(page)
             e_ok = all(lrows[cid]["href"] == f"{GENRANK}/e/{q(tracked[cid]['slug'])}" for cid in cards)
             rep.add(e_ok, "원장 8행 각각 GenRank 브랜드 페이지 링크", f"{sum(1 for cid in cards if lrows[cid]['href'].startswith(GENRANK + '/e/'))}/8")
+            chips = page.evaluate("""() => [...document.querySelectorAll('#ledger .ledger-row')].map(r => { const a = r.querySelector('.ledger-meta .row-genrank-link'); const rc = a ? a.getBoundingClientRect() : null; return {id: r.dataset.cardId, href: a ? a.getAttribute('href') : '', text: a ? (a.innerText || '').trim().replace(/\\s+/g, ' ') : '', h: rc ? Math.round(rc.height) : 0, chip: !!(a && a.querySelector('.row-genrank-chip'))}; })""")
+            chips_ok = len(chips) == 8 and all(c["href"] == f"{GENRANK}/e/{q(tracked[c['id']]['slug'])}" and c["text"] == "GenRank ↗" and c["h"] >= 44 and c["chip"] for c in chips)
+            rep.add(chips_ok, "원장 8행 메타 옆 'GenRank ↗' 링크 칩(터치 44px · GenRank 브랜드 원문)", str(chips[0]) if chips else "0")
             meta_ok = all(f"GenRank {week_label} 종합 {tracked[cid]['rank']}위" in lrows[cid]["meta"] for cid in cards)
             rep.add(meta_ok, "원장 8행 메타에 측정 주+종합 순위 표기", lrows["nh-bareun-flex"]["meta"])
             basis_links = page.evaluate("() => [...document.querySelectorAll('.ledger-basis a')].map(a => a.href)")
@@ -1104,6 +1114,41 @@ def main(argv=None) -> int:
             page.click('.preset-btn[data-preset="starter"]')
             page.wait_for_timeout(600)
 
+            # ── 7c. 판정서 핵심 1줄 · 발급 전 체크리스트 3 (동적)
+            rep.section("7c. 판정서 핵심 1줄 · 발급 전 체크리스트 3 — 1위 카드 기준 동적 갱신")
+            pc = page.evaluate("""() => ({title: document.querySelector('#precheck-title').innerText, items: [...document.querySelectorAll('#precheck .precheck-text')].map(e => e.innerText), cards: document.querySelectorAll('#precheck .precheck-input').length, near: Math.round(document.querySelector('#save-png').getBoundingClientRect().top - document.querySelector('#precheck').getBoundingClientRect().bottom), box: document.querySelectorAll('#precheck .precheck-box').length})""")
+            rep.add(pc["title"] == "NH 올바른 FLEX 발급 전 체크리스트 3" and pc["cards"] == 3 and pc["box"] == 3 and pc["items"] == ["전월실적 30만 원·제외 항목 확인", "국내/해외 연회비 선택 확인 · 국내 10,000원 / 해외 12,000원", "월 통합 할인 한도 확인 · 월 최대 25,000원"],
+                    "1위 카드(NH) 기준 발급 전 체크리스트 3줄", str(pc))
+            rep.add(0 <= pc["near"] <= 20, "체크리스트는 영수증 저장 버튼 바로 위(근처)", f"save 버튼까지 {pc['near']}px")
+            page.click("#precheck .precheck-item >> nth=0")
+            page.wait_for_timeout(200)
+            st1 = page.evaluate("() => ({checked: [...document.querySelectorAll('#precheck .precheck-input')].map(i => i.checked), op: Math.round(parseFloat(getComputedStyle(document.querySelector('#precheck .precheck-box svg')).opacity) * 100) / 100})")
+            rep.add(st1["checked"] == [True, False, False] and st1["op"] >= 0.9, "체크리스트 줄 클릭 → 체크 표시(SVG 체크 표시)", str(st1))
+            page.click("#precheck .precheck-item >> nth=2")
+            page.wait_for_timeout(150)
+            page.fill("#num-cafe", "45000")
+            page.wait_for_timeout(450)
+            st2 = page.evaluate("() => ({checked: [...document.querySelectorAll('#precheck .precheck-input')].map(i => i.checked), title: document.querySelector('#precheck-title').innerText})")
+            rep.add(st2["checked"] == [True, False, True] and st2["title"] == "NH 올바른 FLEX 발급 전 체크리스트 3", "입력을 바꿔 다시 계산해도 같은 1위 카드의 체크 상태 유지", str(st2))
+            page.click('.preset-btn[data-preset="small"]')
+            page.wait_for_timeout(500)
+            pc_small = page.evaluate("() => ({title: document.querySelector('#precheck-title').innerText, items: [...document.querySelectorAll('#precheck .precheck-text')].map(e => e.innerText), checked: [...document.querySelectorAll('#precheck .precheck-input')].map(i => i.checked)})")
+            rep.add(pc_small["title"] == "우리 카드의정석 2 SUPER 발급 전 체크리스트 3" and pc_small["items"] == ["전월실적 조건 없음 확인", "국내/해외 연회비 선택 확인 · 30,000원", "월 통합 할인 한도 확인 · 월 최대 100,000원"] and pc_small["checked"] == [False, False, False],
+                    "1위가 바뀌면(소액 소비 → 우리 SUPER) 체크리스트도 1위 카드 기준으로 갱신", str(pc_small))
+            page.click('.preset-btn[data-preset="starter"]')
+            page.wait_for_timeout(450)
+            page.fill("#num-cafe", "500000")
+            page.wait_for_timeout(600)
+            same_best = page.inner_text("#best-card-name")
+            same_note = " ".join(page.inner_text("#ai-compare-note").split())
+            rep.add(same_best == "신한카드 Mr.Life" and same_note == "AI 1위(신한카드 Mr.Life)가 내 1위와 같아요 · 손해 0원 · AI 인용의 10.2%만 카드사 공식",
+                    "AI 1위가 내 1위와 같아지면(카페 50만) 핵심 1줄도 '같아요 · 손해 0원'으로 바뀜", f"{same_best} / {same_note}")
+            ph = page.evaluate("() => ({title: document.querySelector('#precheck-title').innerText, items: [...document.querySelectorAll('#precheck .precheck-text')].map(e => e.innerText)})")
+            rep.add(ph["title"] == "신한카드 Mr.Life 발급 전 체크리스트 3" and "국내 15,000원 / 해외 18,000원" in ph["items"][1] and ph["items"][2] == "월 통합 할인 한도 확인 · 월 최대 50,000원",
+                    "Mr.Life가 1위가 되면 체크리스트도 Mr.Life 기준(연회비 15,000/18,000 · 월 최대 50,000원)", str(ph))
+            page.click('.preset-btn[data-preset="starter"]')
+            page.wait_for_timeout(600)
+
             # ── 8. 상태 UI
             rep.section("8. 상태 UI — 빈 결과·오류·느린 응답·지난 주·치명 오류 (JS가 상태 시에만 문구 삽입)")
             ctx_e, page_e, err_e = new_page(MOBILE)
@@ -1198,7 +1243,7 @@ def main(argv=None) -> int:
             }).length""")
             rep.add(stamp_count == 1, "한 화면(390×844)에 이득 도장 2개 뜨는 현상 0", f"보이는 도장 {stamp_count}개")
             rep.add(page_m.evaluate("() => parseFloat(getComputedStyle(document.querySelector('#best-net')).fontSize)") >= 32, "모바일 Hero 금액 32px+")
-            rep.add(page_m.evaluate("() => parseFloat(getComputedStyle(document.querySelector('#duel-delta-amount')).fontSize)") <= 16, "모바일 차액은 16px 이하 문장")
+            rep.add(page_m.evaluate("() => parseFloat(getComputedStyle(document.querySelector('#ai-compare-note .truth-amount')).fontSize)") <= 16, "모바일 핵심 1줄 손해액은 16px 이하 문장")
             rep.add(page_m.get_attribute("#sticky-result", "href") == "#statement", "스티키 바 링크 → 판정서(#statement) 이동 유지")
             terms_r = page_m.evaluate(RECT_JS, "#terms-note")
             trust_r = page_m.evaluate(RECT_JS, "#trust-note")
@@ -1263,7 +1308,7 @@ def main(argv=None) -> int:
             page_m.evaluate("() => { document.querySelectorAll('details').forEach(d => { d.open = false; d.classList.remove('is-open'); }); }")
             page_m.click('.preset-btn[data-preset="small"]')
             page_m.wait_for_timeout(500)
-            rep.add(page_m.inner_text("#verdict-stamp") == "손해" and page_m.inner_text("#best-net") == "+10,800원" and "+25,800원" in page_m.inner_text("#ai-compare-note"),
+            rep.add(page_m.inner_text("#verdict-stamp") == "손해" and page_m.inner_text("#best-net") == "+10,800원" and "25,800원 손해" in page_m.inner_text("#ai-compare-note"),
                     "모바일 프리셋 클릭 → 판정·Hero 금액·차액 갱신", page_m.inner_text("#verdict-stamp") + " / " + page_m.inner_text("#best-net"))
             page_m.click("#open-docs")
             page_m.wait_for_timeout(400)
@@ -1337,7 +1382,7 @@ def main(argv=None) -> int:
             why_d = page_d.evaluate(RECT_JS, "#why-ai")
             rep.add(why_d["h"] < 80 and page_d.evaluate("() => document.querySelector('#why-ai').open") is False, "데스크톱 #why-ai 접힘 1줄", f"h={why_d['h']}px")
             rep.add(page_d.evaluate("() => getComputedStyle(document.querySelector('h1')).fontSize") == "24px", "h1 24px(데스크톱)")
-            sizes_d = page_d.evaluate("""() => ({hero: parseFloat(getComputedStyle(document.querySelector('#best-net')).fontSize), delta: parseFloat(getComputedStyle(document.querySelector('#duel-delta-amount')).fontSize)})""")
+            sizes_d = page_d.evaluate("""() => ({hero: parseFloat(getComputedStyle(document.querySelector('#best-net')).fontSize), delta: parseFloat(getComputedStyle(document.querySelector('#ai-compare-note .truth-amount')).fontSize)})""")
             rep.add(sizes_d["hero"] >= 38 and sizes_d["hero"] >= sizes_d["delta"] * 2.2, "데스크톱 Hero 금액 40px · 차액 문장과 2배+ 차이", f"hero {sizes_d['hero']}px · delta {sizes_d['delta']}px")
             rep.add(page_d.evaluate("() => getComputedStyle(document.querySelector('.sticky-result')).display") == "none", "데스크톱에서 모바일 스티키 바 숨김")
             rep.add(page_d.evaluate("() => document.querySelector('#doc-modal').hidden") is True, "데스크톱에서 #doc-modal 기본 숨김")
@@ -1397,14 +1442,14 @@ def main(argv=None) -> int:
               underlineAnim: document.querySelector('#best-underline').classList.contains('is-drawing'),
               circleAnim: document.querySelector('#ledger .ledger-row.is-best .pencil-circle').classList.contains('is-drawing'),
               finalText: document.querySelector('#best-net').textContent,
-              deltaText: document.querySelector('#duel-delta-amount').textContent,
+              deltaText: document.querySelector('#ai-compare-note .truth-amount').textContent,
               stampText: document.querySelector('#verdict-stamp').textContent
             })""")
             rep.add(immediate["stampAnim"] and settled["stampAnim"] is False, "판정이 바뀐 순간에만 원형 도장 '쾅' 모션 1회(종료 후 클래스 제거)")
             rep.add(immediate["underlineAnim"] and settled["underlineAnim"] is False, "1위 변경 시 연필 밑줄 드로잉 재생")
             rep.add(immediate["circleAnim"] and settled["circleAnim"] is False, "1위 변경 시 원장 순번 연필 동그라미(.pencil-circle) 드로잉 재생")
             rep.add(mid != "+10,800원" and settled["finalText"] == "+10,800원", "카운트업 easeOutCubic 후 최종 금액 수렴(+10,800원)", f"중간 {mid} → 최종 {settled['finalText']}")
-            rep.add(settled["deltaText"] == "+25,800원" and settled["stampText"] == "손해", "차액·도장 최종값 수렴(+25,800원 · 손해)")
+            rep.add(settled["deltaText"] == "25,800원" and settled["stampText"] == "손해", "차액·도장 최종값 수렴(25,800원 손해 · 손해)", f"{settled['deltaText']} / {settled['stampText']}")
             running = page_d.evaluate("() => document.getAnimations().filter(a => a.playState === 'running').length")
             rep.add(running == 0, "모션 종료 후 실행 중인 애니메이션 0", f"running={running}")
             page_d.click('.preset-btn[data-preset="starter"]')
@@ -1594,7 +1639,7 @@ def main(argv=None) -> int:
                 b_ok["title"] &= bool(m_title) and card["name"] in html_lib.unescape(m_title.group(1)) and week_label in m_title.group(1)
                 m_desc = re.search(r'name="description" content="([^"]*)"', page_html)
                 b_ok["desc"] &= bool(m_desc) and card["name"] in html_lib.unescape(m_desc.group(1))
-                b_ok["og"] &= 'property="og:image" content="' + BASE + 'og.png"' in page_html and 'name="twitter:card"' in page_html
+                b_ok["og"] &= 'property="og:image" content="' + BASE + 'og.png"' in page_html and 'name="twitter:card"' in page_html and 'property="og:image:alt"' in page_html and 'name="twitter:image:alt"' in page_html
                 b_ok["canonical"] &= f'<link rel="canonical" href="{canon}"' in page_html
                 b_ok["twitter"] &= 'name="twitter:image"' in page_html
                 b_ok["h1"] &= page_html.count("<h1") == 1 and html_lib.escape(card["name"], quote=False) in page_html
@@ -1622,7 +1667,7 @@ def main(argv=None) -> int:
                 q_text = html_to_text(page_html)
                 canon = BASE + "questions/" + q(qq["slug"]) + "/"
                 q_ok["status"] &= st == 200
-                q_ok["meta"] &= f'<link rel="canonical" href="{canon}"' in page_html and 'property="og:image" content="' + BASE + 'og.png"' in page_html and 'name="twitter:card"' in page_html and (f"<title>" in page_html and week_label in re.search(r"<title>(.*?)</title>", page_html, re.S).group(1))
+                q_ok["meta"] &= f'<link rel="canonical" href="{canon}"' in page_html and 'property="og:image" content="' + BASE + 'og.png"' in page_html and 'name="twitter:card"' in page_html and 'property="og:image:alt"' in page_html and 'name="twitter:image:alt"' in page_html and (f"<title>" in page_html and week_label in re.search(r"<title>(.*?)</title>", page_html, re.S).group(1))
                 q_ok["h1"] &= page_html.count("<h1") == 1 and html_lib.escape(qq["text"], quote=False) in page_html
                 q_ok["content"] &= all(t["name"] in q_text for t in qq["top"][:3]) and f"{qq['top'][0]['mentions_4w']}회" in q_text
                 q_ok["links"] &= f"{GENRANK}/q/{q(qq['slug'])}" in page_html and f'href="{BASE}"' in page_html
@@ -1636,7 +1681,7 @@ def main(argv=None) -> int:
 
             st_cat, cat_page = fetch(base_url + "categories/" + q(cat_key) + "/")
             cat_text = html_to_text(cat_page)
-            rep.add(st_cat == 200 and f'<link rel="canonical" href="{BASE}categories/{q(cat_key)}/"' in cat_page and 'property="og:image" content="' + BASE + 'og.png"' in cat_page, "카테고리 페이지 200 + canonical·og:image", f"HTTP {st_cat}")
+            rep.add(st_cat == 200 and f'<link rel="canonical" href="{BASE}categories/{q(cat_key)}/"' in cat_page and 'property="og:image" content="' + BASE + 'og.png"' in cat_page and 'property="og:image:alt"' in cat_page, "카테고리 페이지 200 + canonical·og:image", f"HTTP {st_cat}")
             rep.add("신한카드 Mr.Life" in cat_text and "165.9" in cat_text and "179개" in cat_text and "26→15" in cat_text, "카테고리 페이지: 1위 Mr.Life·165.9점·179개·변동 26→15")
             rep.add(f"{GENRANK}/c/{q(cat_key)}" in cat_page and cat_page.count('questions/') >= 8, "카테고리 페이지: GenRank 카테고리 원문 링크 + 질문 8개 링크")
             missing = []
