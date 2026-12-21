@@ -347,6 +347,8 @@
     if (close) close.addEventListener('click', function () { closeDocs(true); });
     var copyBtn = $('copy-link');
     if (copyBtn) copyBtn.addEventListener('click', copyShareLink);
+    var saveLinkBtn = $('next-save-link');
+    if (saveLinkBtn) saveLinkBtn.addEventListener('click', saveSpendLink);
     if (m) {
       var backdrop = m.querySelector('.modal-backdrop');
       if (backdrop) backdrop.addEventListener('click', function () { closeDocs(true); });
@@ -740,6 +742,7 @@
     renderHero(result, dur);
     renderCompare(result, dur);
     renderHeroSrc(result);
+    renderNextActions(result);
     renderTraps(result);
     renderFindings(result);
     renderWhyAi(result);
@@ -785,6 +788,13 @@
     animateAmount(netEl, best.net, dur, signed);
     $('best-sub').textContent = '연간 혜택 ' + fmt(best.annualBenefit) + ' − 연회비 ' + fmt(best.annualFee);
     $('best-reason').textContent = bestReason(best, result);
+    // Hero 옆 문장형 GenRank.com 원문 링크 — "GenRank 2026-52 NH 올바른 FLEX 페이지 ↗"
+    var pageLink = $('hero-genrank-page');
+    if (pageLink) {
+      pageLink.href = overall && overall.slug ? genrankEntityUrl(overall.slug) : genrankCategoryUrl();
+      pageLink.textContent = 'GenRank ' + w.label + ' ' + best.card.name + ' 페이지 ↗';
+      pageLink.setAttribute('aria-label', best.card.name + ' GenRank ' + w.label + ' 페이지 열기');
+    }
   }
 
   var GROUP_SHORTCUTS = {
@@ -861,6 +871,13 @@
     aiNetEl.className = 'ai-net num' + (ai.net < 0 ? ' neg' : '');
     animateAmount(aiNetEl, ai.net, dur, signed);
     $('ai-top-sub').textContent = '연간 혜택 ' + fmt(ai.annualBenefit) + ' − 연회비 ' + fmt(ai.annualFee);
+    // 비교 옆 문장형 GenRank.com 원문 링크 — "GenRank 2026-52 신한카드 Mr.Life 페이지 ↗"
+    var pageLink = $('ai-genrank-page');
+    if (pageLink) {
+      pageLink.href = overall && overall.slug ? genrankEntityUrl(overall.slug) : genrankCategoryUrl();
+      pageLink.textContent = 'GenRank ' + w.label + ' ' + ai.card.name + ' 페이지 ↗';
+      pageLink.setAttribute('aria-label', ai.card.name + ' GenRank ' + w.label + ' 페이지 열기');
+    }
 
     var word = verdictWord(result.verdict);
     var stamp = $('verdict-stamp');
@@ -889,6 +906,61 @@
     if (aiLink) {
       aiLink.href = aiOverall.slug ? genrankEntityUrl(aiOverall.slug) : genrankCategoryUrl();
       aiLink.textContent = '출처: GenRank.com API 응답 ' + w.label + ' 종합 순위 ↗';
+    }
+  }
+
+  // ── 지금 할 일 3단계 — Hero 바로 아래 행동 스트립(공식 약관 · 체크리스트 3 · 내 소비 링크 저장) ──
+  function renderNextActions(result) {
+    var box = $('next-actions');
+    if (!box || !result || !result.best) return;
+    var best = result.best;
+    var items = precheckItems(result);
+    var officialUrl = (items[0] && items[0].url) || ((best.card.sources || [])[0] || {}).url || '';
+    var off = $('next-official');
+    if (off) {
+      if (officialUrl) { off.href = officialUrl; off.hidden = false; }
+      else { off.hidden = true; }
+      off.setAttribute('aria-label', best.card.name + ' 카드사 공식 약관 확인 (새 창)');
+    }
+    var toast = $('next-save-toast');
+    if (toast) { toast.hidden = true; toast.textContent = ''; }
+    var saveBtn = $('next-save-link');
+    if (saveBtn) saveBtn.textContent = '내 소비 링크 저장';
+  }
+  // 내 소비 링크 저장 — 주소창 상태(?spend=&perf=)에 이번 측정 주 ?seen=을 더해 복사(다음 주에 열면 지난주와 비교)
+  function spendShareUrl() {
+    syncUrlState();
+    try {
+      var w = weekMeta();
+      var u = new URL(window.location.href);
+      if (w.start) u.searchParams.set('seen', w.start);
+      return u.toString();
+    } catch (e) {
+      return window.location.href;
+    }
+  }
+  function saveSpendLink() {
+    var btn = $('next-save-link');
+    var toast = $('next-save-toast');
+    var w = weekMeta();
+    var url = spendShareUrl();
+    var finish = function (ok) {
+      if (btn) {
+        btn.textContent = ok ? '링크를 저장했어요' : '주소창을 복사해 주세요';
+        clearTimeout(copyTimer);
+        copyTimer = setTimeout(function () { if (btn) btn.textContent = '내 소비 링크 저장'; }, 2200);
+      }
+      if (toast) {
+        toast.hidden = false;
+        toast.textContent = ok
+          ? '링크를 복사했어요 · ?seen=' + (w.start || '') + ' 이 담겨 다음 주에 열면 이번 주 순위와 비교해 보여 드려요'
+          : '브라우저가 복사를 막았어요 · 주소창의 주소를 복사해 주세요';
+      }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(function () { finish(true); }, function () { finish(false); });
+    } else {
+      finish(false);
     }
   }
 
@@ -977,6 +1049,7 @@
       '</strong></p>' +
       '<p class="finding-case num" id="finding-1-case">예) AI 1위 ' + esc(ai.card.name) + '를 ' + esc(fmt(result.totalSpend)) + ' 소비에 넣으면 1년 ' + esc(signed(ai.net)) + ', 우리 계산 1위 ' + esc(best.card.name) + ' ' + esc(signed(best.net)) + ' → 차액 ' + esc(fmt(delta)) + '. ' +
       '<a class="finding-src" href="' + esc(aiUrl) + '" target="_blank" rel="noopener">출처: GenRank.com API 응답 ' + esc(w.label) + ' 종합 순위 ↗</a></p>' +
+      '<p class="finding-page"><a id="finding-1-genrank" class="genrank-page-link" href="' + esc(aiUrl) + '" target="_blank" rel="noopener">GenRank ' + esc(w.label) + ' ' + esc(ai.card.name) + ' 페이지 보기 ↗</a></p>' +
       '</li>';
 
     var li2 = '';
@@ -985,6 +1058,7 @@
         '<p class="finding-line"><span class="finding-no num" aria-hidden="true">02</span> <strong id="finding-2-line">AI가 인용한 ' + esc(comma(totalCit)) + '건 중 카드사 공식은 <span class="finding-num num">' + esc(String(official)) + '건(' + esc(String(officialPct)) + '%)</span></strong></p>' +
         '<p class="finding-case num" id="finding-2-case">나머지 ' + esc(String(nonOfficial)) + '%는 비교사이트·매체 ' + esc(String(compPct)) + '% · 포털·블로그·커뮤니티 ' + esc(String(portalPct)) + '%. 가장 많이 인용된 곳: ' + esc(topDomains) + '. ' +
         '<a class="finding-src" href="' + esc(genrankCategoryUrl()) + '" target="_blank" rel="noopener">출처: GenRank.com API 응답 source_mix ↗</a></p>' +
+        '<p class="finding-page"><a id="finding-2-genrank" class="genrank-page-link" href="' + esc(genrankCategoryUrl()) + '" target="_blank" rel="noopener">GenRank 신용카드 카테고리 페이지 보기 ↗</a></p>' +
         '</li>';
     }
 
@@ -994,6 +1068,7 @@
         '<p class="finding-line"><span class="finding-no num" aria-hidden="true">03</span> <strong id="finding-3-line">“' + esc(fc.question) + '” AI 6곳의 1순위가 <span class="finding-num num">' + esc(String(distinctCount)) + '갈래</span></strong></p>' +
         '<p class="finding-case" id="finding-3-case">' + surfHtml + ' · <span class="num" id="finding-3-best">우리 계산 1위 ' + esc(best.card.name) + ' · 1순위로 부른 AI ' + esc(String(bestFirst)) + '곳.</span> ' +
         '<a class="finding-src" href="' + esc(genrankQuestionUrl(fc.slug)) + '" target="_blank" rel="noopener">출처: GenRank.com API 응답 responses[].entities[].rank ↗</a></p>' +
+        '<p class="finding-page"><a id="finding-3-genrank" class="genrank-page-link" href="' + esc(genrankQuestionUrl(fc.slug)) + '" target="_blank" rel="noopener">GenRank 질문 페이지 보기 ↗</a></p>' +
         '</li>';
     }
 

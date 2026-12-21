@@ -4,9 +4,9 @@
 
 첫 월급을 받고 첫 신용카드를 만들기 직전, 전날 밤 내 소비로 직접 따져보는 카드 손익계산서입니다. 이번 주 GenRank 신용카드 8장(종합 1~7위 + ‘사회초년생 첫 신용카드’ 질문 2위)에 **내 월 소비 9항목**을 넣으면, 카드사 공식 약관 기준 **1년 순혜택(연간 혜택−연회비)** 과 **내 소비 기준 1위 카드**를 바로 계산합니다. GenRank 2026-52 종합 1위(신한카드 Mr.Life)가 내 소비에선 이득인지 손해인지도 도장으로 판정합니다. 기본 프리셋은 **첫 월급 기준 55만 원대 소비**이고, 기존 78만 원 프리셋도 그대로 고를 수 있습니다.
 
-## 심사위원 5초 확인 (D5 · 2026-12-22)
+## 심사위원 5초 확인 (D6 · 2026-12-22)
 
-> 아래 코드·줄 번호는 이 저장소의 실제 파일에서 그대로 인용했고, `scripts/verify_ui.py` **13c·13d 절**이 README 인용과 실제 코드 줄을 자동 대조합니다.
+> 아래 코드·줄 번호는 이 저장소의 실제 파일에서 그대로 인용했고, `scripts/verify_ui.py` **13c·13d·13e 절**이 README 인용과 실제 코드·정적 HTML 줄을 자동 대조합니다.
 
 ### 1. 실행 방법 — 3줄
 
@@ -35,17 +35,38 @@ python3 scripts/verify_ui.py --out data/ui-verification.txt
 - `https://www.genrank.com/api/v2/categories/services-financial-creditcards/history?language=ko&weeks=8&top=10` — 상위 10개 카드 8주 순위·점수
 - `https://www.genrank.com/api/v2/runs?language=ko&weeks=4` — 2026-52 측정 완료 상태 확인
 
+### 2b. GenRank 링크·정적 HTML 위치 — 데이터 옆 문장형 링크 5개 ↔ 실제 `index.html` 줄
+
+D5 심사평 *"카드명 옆에 GenRank 페이지 링크가 있으나 조건에 맞는 링크로 확인되지 않음"* 대응: 데이터를 보여 주는 자리마다 **문장으로 읽히는 `<a href="https://www.genrank.com/…">` 링크**를 정적 HTML과 동적 JS 양쪽에 두었습니다(URL 5개 전부 `data/week-latest.json`의 실제 slug로 만든 `/e/`·`/q/`·`/c/` — 발명 URL 0). `scripts/verify_ui.py` **13e 절**이 아래 줄 번호를 실제 `index.html` 줄(`id="…"`)과 자동 대조합니다.
+
+| 데이터 옆 문장형 링크 | 정적 `index.html` 줄 | GenRank.com URL |
+|---|---:|---|
+| Hero `#hero-genrank-page` — `GenRank 2026-52 NH 올바른 FLEX 페이지 ↗` | `index.html:131` | `https://www.genrank.com/ko-kr/e/nh-%EC%98%AC%EB%B0%94%EB%A5%B8-flex` |
+| 비교 `#ai-genrank-page` — `GenRank 2026-52 신한카드 Mr.Life 페이지 ↗` | `index.html:145` | `https://www.genrank.com/ko-kr/e/%EC%8B%A0%ED%95%9C%EC%B9%B4%EB%93%9C-mr-life` |
+| 발견 01 `#finding-1-genrank` — `GenRank 2026-52 신한카드 Mr.Life 페이지 보기 ↗` | `index.html:153` | `https://www.genrank.com/ko-kr/e/%EC%8B%A0%ED%95%9C%EC%B9%B4%EB%93%9C-mr-life` |
+| 발견 02 `#finding-2-genrank` — `GenRank 신용카드 카테고리 페이지 보기 ↗` | `index.html:153` | `https://www.genrank.com/ko-kr/c/services-financial-creditcards` |
+| 발견 03 `#finding-3-genrank` — `GenRank 질문 페이지 보기 ↗` | `index.html:153` | `https://www.genrank.com/ko-kr/q/financial-creditcards-best-general-6` |
+
+**지금 할 일 3단계** — Hero 바로 아래 `#next-actions`(`index.html:134`) · 접힌 8장 교차표·체크리스트보다 위:
+
+| 단계 | 요소 | 정적 `index.html` 줄 | 연결 |
+|---|---|---:|---|
+| `지금 할 일:` ① `카드사 공식 약관 확인 ↗` | `#next-official` | `index.html:137` | 1위 카드(기본 NH) 카드사 공식 약관 URL · `target="_blank"` (1위가 바뀌면 href·문구도 즉시 갱신) |
+| ② `체크리스트 3 시작` | `#next-checklist` | `index.html:138` | `href="#checklist"` → `#checklist` 앵커(`index.html:184`) → `#precheck` 발급 전 체크리스트 3 |
+| ③ `내 소비 링크 저장` | `#next-save-link` | `index.html:139` | 클릭 → `?spend=…&perf=…&seen=2026-12-20` 주소를 클립보드에 복사 + 즉시 토스트 `#next-save-toast` |
+
+
 ### 3. 빈 결과·느린 응답·오류 — 실제 작동 근거
 
 | 상태 | `index.html` 컨테이너 | `app.js` 함수·줄 | 화면 |
 |---|---|---|---|
-| 느린 응답(1.2초+) | `index.html:74` `<div id="slow-skeleton" class="state-card" hidden>` | `app.js:214 function showSkeleton()` · `app.js:1928` `slowTimer`(1200ms) | 스켈레톤 3줄 + `최신 측정 주를 불러오는 중…` |
-| 빈 결과 | `index.html:75` `<div id="empty-state" class="state-card" hidden>` | `app.js:232 function showEmpty()` · `app.js:717` `rankings_top.length === 0 → showEmpty()` | `이번 주 GenRank 신용카드 후보 데이터가 비어 있어요` + `다시 불러오기` |
-| 오류(API 503·네트워크) | `index.html:73` `<div id="state-banner" role="status" hidden>` | `app.js:159 function setBanner(kind, text, showRetry)` · `app.js:1952` `.catch(function (err) {` | `오류 ·` 배너 + `다시 불러오기`, 인라인 스냅샷(`data/week-latest.js` → `window.__FIRST_CARD_SNAPSHOT__`, `app.js:19`)으로 계산 유지 |
-| 지난 주 기준 | 같은 `#state-banner` | `app.js:1915 function isStaleSnapshot(snap)` · `app.js:1925 function refresh()` | `지난 주 기준 ·` 배너 |
-| 치명 오류 | `index.html:76` `<div id="fatal-state" class="state-card" hidden>` | `app.js:253 function showFatal()` · `app.js:714` `if (!state.rules || !state.snapshot) { showFatal(); return; }` | `계산에 필요한 데이터를 불러오지 못했어요` + `다시 불러오기` |
+| 느린 응답(1.2초+) | `index.html:74` `<div id="slow-skeleton" class="state-card" hidden>` | `app.js:214 function showSkeleton()` · `app.js:2003` `slowTimer`(1200ms) | 스켈레톤 3줄 + `최신 측정 주를 불러오는 중…` |
+| 빈 결과 | `index.html:75` `<div id="empty-state" class="state-card" hidden>` | `app.js:232 function showEmpty()` · `app.js:719` `rankings_top.length === 0 → showEmpty()` | `이번 주 GenRank 신용카드 후보 데이터가 비어 있어요` + `다시 불러오기` |
+| 오류(API 503·네트워크) | `index.html:73` `<div id="state-banner" role="status" hidden>` | `app.js:159 function setBanner(kind, text, showRetry)` · `app.js:2027` `.catch(function (err) {` | `오류 ·` 배너 + `다시 불러오기`, 인라인 스냅샷(`data/week-latest.js` → `window.__FIRST_CARD_SNAPSHOT__`, `app.js:19`)으로 계산 유지 |
+| 지난 주 기준 | 같은 `#state-banner` | `app.js:1990 function isStaleSnapshot(snap)` · `app.js:2000 function refresh()` | `지난 주 기준 ·` 배너 |
+| 치명 오류 | `index.html:76` `<div id="fatal-state" class="state-card" hidden>` | `app.js:253 function showFatal()` · `app.js:716` `if (!state.rules || !state.snapshot) { showFatal(); return; }` | `계산에 필요한 데이터를 불러오지 못했어요` + `다시 불러오기` |
 
-- 바로 재현: `index.html?mock=empty` · `?mock=slow` · `?mock=error` · `?mock=stale` · `?mock=fatal` (`app.js:2143~2179`의 `state.mock === ...` 분기 · `?mock=slow`는 2.2초 뒤 정상 결과로 복귀).
+- 바로 재현: `index.html?mock=empty` · `?mock=slow` · `?mock=error` · `?mock=stale` · `?mock=fatal` (`app.js:2218~2254`의 `state.mock === ...` 분기 · `?mock=slow`는 2.2초 뒤 정상 결과로 복귀).
 - 자동 검증(`scripts/verify_ui.py` **8. 상태 UI** 절): `?mock=empty → JS가 빈 결과 문구 삽입(결과·스티키 숨김)` · `?mock=error → 오류 배너 + 다시 불러오기 삽입` · `API 오류 시 인라인 스냅샷으로 결과 유지(폴백)` · `?mock=slow → 스켈레톤 + '불러오는 중' 문구 삽입` · `?mock=stale → '지난 주 기준' 배너` · `?mock=fatal → 치명 오류 카드 삽입(입력·판정서 숨김)`.
 
 ### 4. 자동 갱신 일정 — `.github/workflows/refresh.yml` 원문
@@ -82,13 +103,28 @@ on:
 
 ---
 
+### D6 보강 — 데이터 옆 문장형 GenRank.com 링크 · 지금 할 일 3단계 (D6 · 2026-12-22)
+
+D5 심사평 두 줄을 그대로 고쳤습니다. *"카드명 옆에 GenRank 페이지 링크가 있으나 조건에 맞는 링크로 확인되지 않음"*(GenRank.com 연결 7.5) · *"결과 뒤 발급 전 확인 체크리스트는 있으나 바로 이어 할 행동이 뚜렷하게 제시되지 않음"*(핵심 기능 6.7).
+
+| 바뀐 것 | 반영 | 확인 |
+|---|---|---|
+| **데이터 옆 문장형 GenRank 링크** | Hero `#hero-genrank-page` — `GenRank 2026-52 NH 올바른 FLEX 페이지 ↗` · 비교 `#ai-genrank-page` — `GenRank 2026-52 신한카드 Mr.Life 페이지 ↗` · 발견 3 각 항목 `#finding-1-genrank`·`#finding-2-genrank`·`#finding-3-genrank` — `… 페이지 보기 ↗`. 정적 `index.html`과 `app.js` `renderHero`·`renderCompare`·`renderFindings` 양쪽에서 `href`·문구 갱신(1위가 바뀌면 Hero 링크도 `우리 카드의정석 2 SUPER`로) | 13e 절: 정적 5개 `<a href>` + 동적 5개 렌더·href 대조, URL 5개 전부 스냅샷 실제 slug |
+| **`지금 할 일:` 3단계 스트립** | Hero 바로 아래(보조 비교·접힌 8장 교차표·체크리스트보다 위) `#next-actions` — ① `카드사 공식 약관 확인 ↗`(1위 카드사 공식 URL) ② `체크리스트 3 시작`(`#checklist` → 발급 전 체크리스트 3) ③ `내 소비 링크 저장`(`?spend=…&perf=…&seen=2026-12-20` 복사 + 즉시 토스트) | 모바일 390×844 첫 화면: Hero 끝 720 → `지금 할 일:` 725~800 → GenRank 1위 비교 역할·카드명·금액 842까지 노출. 3버튼 각 102×44px |
+| **D5 유지** | 맨 위 결론 1줄(`#quick-verdict`) · 접힌 `<details id="trap-2-more">` 8장 교차표 · README 5초 확인 API 9종 그대로 | 13d·13e 절 |
+
+- 동적 확인: 소액 프리셋(1위 우리 카드의정석 2 SUPER) → Hero 문장 링크 `GenRank 2026-52 우리 카드의정석 2 SUPER 페이지 ↗`(`/e/우리-카드의정석-2-super`) · ① 공식 URL `https://m.wooricard.com/ai-data/cardDetail_standard2Super.html` 로 즉시 갱신 / `#next-checklist` 클릭 → `location.hash === '#checklist'`, 체크리스트 상단 83px / `#next-save-link` 클릭 → 클립보드 `…?spend=30000,…,170000&perf=yes&seen=2026-12-20` · 토스트 `링크를 복사했어요 · ?seen=2026-12-20 이 담겨 다음 주에 열면 이번 주 순위와 비교해 보여 드려요`.
+- 검증: `scripts/verify_ui.py` **13e 절** — 정적 5링크·허용 URL·위치(Hero/비교/발견 3 안)·`#next-actions` 순서·3버튼 44px·클립보드 `?seen=`·체크리스트 스크롤·프리셋 갱신·모바일 첫 화면·README 표 ↔ `index.html` 줄 대조.
+
+---
+
 ### D5 보강 — 맨 위 결론 1줄 · 함정 교차표 접기 · API 9종 (D5 · 2026-12-22)
 
 D4 심사평 세 줄을 그대로 고쳤습니다. *"첫 화면에서 바로 결과를 보기보다 설명과 입력이 먼저 길게 나와 바로 쓰기 어렵다"* · *"README에 실행 방법은 있으나 호출하는 GenRank API 경로 목록이 보이지 않는다"* · *"데이터 옆에서 누를 수 있는 링크로 확인되지 않습니다"*.
 
 | 바뀐 것 | 반영 | 확인 |
 |---|---|---|
-| **맨 위 결론 1줄** | 제목 바로 아래 `#quick-verdict` — `내 소비 55만 원 → 1위 NH 올바른 FLEX +290,000원/년` · `AI 1위 신한카드 Mr.Life +189,000원보다 +101,000원` (`app.js` `renderQuickVerdict()`, 프리셋·입력·전월실적을 바꾸면 즉시 갱신·정적 베이크) | 모바일 390×844: 제목 57~82 → 결론 1줄 83~120 → 입력 9행 243~463 → Hero 573~710 → GenRank 1위 비교 710~830 → 차액 줄 827까지 전부 첫 화면 |
+| **맨 위 결론 1줄** | 제목 바로 아래 `#quick-verdict` — `내 소비 55만 원 → 1위 NH 올바른 FLEX +290,000원/년` · `AI 1위 신한카드 Mr.Life +189,000원보다 +101,000원` (`app.js` `renderQuickVerdict()`, 프리셋·입력·전월실적을 바꾸면 즉시 갱신·정적 베이크) | 모바일 390×844: 제목 57~82 → 결론 1줄 83~120 → 입력 9행 243~463 → Hero 573~710 → GenRank 1위 비교 710~830 → 차액 줄 827까지 전부 첫 화면 (D6: Hero 568~720 → `지금 할 일:` 725~800 → 비교 역할·카드명·금액 842까지 첫 화면) |
 | **설명은 푸터로** | 첫 화면 맨 위에 있던 `#user-line`("첫 월급 받고… 1분")을 푸터로 내려 결과가 먼저 보이게. 문장 자체는 그대로 유지 | 첫 화면 맨 위가 결과 |
 | **함정 02 교차표는 접기** | `#traps` — 두 함정(실적 절벽 300,000원·손익분기 434,211원 / 표기 10.0%→실효 3.1%)은 그대로 두고, 카드 8장 교차표만 `<details id="trap-2-more">` `카드 8장 표기·실효 전체 표 보기` 뒤로 접음. 요약 줄에 격차 큰 카드 2장 미리보기(`Deep Oil 10.0%→0.6% · SOL트래블 체크 5.0%→0.5%`). 링크·버튼 터치 44px 유지 | 모바일 함정 블록 **857px → 593px**(접힘), 열면 8행 표+각주 |
 | **출처 링크를 분명한 링크로** | `--terra #8A3A1C` 테라코타 밑줄 + ↗ (파랑 0) — Hero `GenRank 2026-52 종합 24위 ↗`, 비교 카드명·`GenRank 2026-52 종합 1위`, 비교 바로 아래 `#hero-src` `출처: GenRank.com API 응답 2026-52 종합 순위 ↗`, 함정·발견 출처 | 대비 ≥ 4.5:1 · 터치 44px |
@@ -103,7 +139,7 @@ D4 심사평 세 줄을 그대로 고쳤습니다. *"첫 화면에서 바로 결
 | 함정 | 교차 계산 (사회초년생 550,000원 기준) | 코드 |
 |---|---|---|
 | **01 전월 실적 절벽·손익분기** | AI 1위 신한카드 Mr.Life(약관 전월 실적 300,000원·연회비 15,000원): 딱 300,000원이면 1년 **+86,460원**, 1원 모자란 299,999원이면 혜택 0원+연회비만 나가 **−15,000원**(낙차 101,460원). 내 소비 550,000원은 손익분기 300,000원보다 250,000원 위. 내 1위 NH 올바른 FLEX는 전월 실적 300,000원에서 관리비·공과금 170,000원(30.9%)이 실적에서 빠지므로 **손익분기 월 434,211원**(지금 실적 380,000원·80,000원 여유). 실적 절벽 카드 4장 vs 무실적 4장. | `calc.js` `cliffInfo()` · `breakEvenTotal()` |
-| **02 표기 할인율 착시** | AI 1위 Mr.Life: 약관 표기 최고 **10.0%** → 할인 대상 항목에 다 넣으면 5.8% → 월 통합할인한도에 월 **15,000원**이 잘려 내 소비 실효 **3.1%**. 내 1위 NH: 표기 **50.0%** → 대상 항목 7.4% → 한도에 월 15,900원 잘려 실효 **4.5%**. 8장 교차표(표기·실효·한도 잘림, 격차 큰 순) — Deep Oil 10.0%→0.6% · SOL트래블 체크 5.0%→0.5% · 우리 카드의정석 2 SUPER 2.0%→1.4%. D5에서 이 교차표는 `카드 8장 표기·실효 전체 표 보기` `<details id="trap-2-more">` 뒤로 접고, 요약 줄에 격차 큰 카드 2장만 미리 보여 줍니다(숫자는 그대로). | `calc.js` `headlineRate()` · `app.js:1026 function renderTraps(result)` |
+| **02 표기 할인율 착시** | AI 1위 Mr.Life: 약관 표기 최고 **10.0%** → 할인 대상 항목에 다 넣으면 5.8% → 월 통합할인한도에 월 **15,000원**이 잘려 내 소비 실효 **3.1%**. 내 1위 NH: 표기 **50.0%** → 대상 항목 7.4% → 한도에 월 15,900원 잘려 실효 **4.5%**. 8장 교차표(표기·실효·한도 잘림, 격차 큰 순) — Deep Oil 10.0%→0.6% · SOL트래블 체크 5.0%→0.5% · 우리 카드의정석 2 SUPER 2.0%→1.4%. D5에서 이 교차표는 `카드 8장 표기·실효 전체 표 보기` `<details id="trap-2-more">` 뒤로 접고, 요약 줄에 격차 큰 카드 2장만 미리 보여 줍니다(숫자는 그대로). | `calc.js` `headlineRate()` · `app.js:1101 function renderTraps(result)` |
 
 - 실효 할인율 = 1년 혜택 ÷ (월 소비×12) · 표기 = 약관 할인·적립률 중 최고(삼성 MILEAGE는 1마일=15원 가정으로 3.0%) · 한도 잘림 = 월 한도 적용 전 이론 혜택 − 실제 월 혜택.
 - 동적 확인: 소액 소비(260,000원) → Mr.Life 1년 −15,000원·실효 0.0%, 300,000원이면 +90,228원 / 주유 많은 직장인 → Deep Oil 실효 2.0%, NH 손익분기 405,634원 / 관리비·공과금 0원으로 수정 → NH 손익분기 300,000원 / 전월실적 ‘거의 못 채움’ → 실적 카드 실효 0.0%.
@@ -200,9 +236,10 @@ cd first-card-calc && python3 -m http.server 8000   # http://127.0.0.1:8000/
 0. **맨 위 결론 1줄** — 제목 바로 아래 `내 소비 55만 원 → 1위 NH 올바른 FLEX +290,000원/년` · `AI 1위 신한카드 Mr.Life +189,000원보다 +101,000원`(D5). 프리셋·입력 1칸·전월실적을 바꾸면 즉시 다시 계산되고(금액이 만 원 단위면 `55만 원`처럼 짧게), 390px에서 1+1줄로 유지됩니다. 맨 위에 있던 사용자·순간 문장은 푸터로 내렸습니다.
 1. **01 내 월 소비** — 프리셋 6종(3열 그리드 · 모바일·데스크톱 모두 잘림·겹침 0: 사회초년생 55만 / 78만 소비 / 주유 직장인 / 해외 여행형 / 카페·배달 / 소액 소비) · **영수증 줄표 입력 9행**(`편의점 ··· 30,000 원`, 옅은 배경음영 + 2px 잉크 밑줄 + 작은 연필 아이콘 + 포커스 링, **입력칸 최소 너비 72px 고정**(주유 0원 포함), 44px 터치 높이, 천 단위 콤마, 중간 자리수 편집 시 커서 위치 보존, ↑/↓ 키 1,000원·10,000원) · 2열의 9번째 `관리비·공과금`은 한 줄 전체 · **합계 행은 옅은 배경음영**으로 분리 · 전월실적(매달 채움 / 연 6개월만 / 거의 못 채움)
 2. **02 내 소비 판정서**
-   - **Hero — 내 소비 기준 1년 순혜택 1위**: 카드명(→ GenRank 브랜드 페이지 링크) · `GenRank 2026-52 종합 24위 ↗` · **`+290,000원`**(모바일 32px · 데스크톱 40px, 판정서 최대 글자) · 연필 밑줄 · `연간 혜택 300,000원 − 연회비 10,000원` · 사람 말투 핵심 1줄(`월 한도 25,000원 꽉 차 한도까지 받아요 · 전월실적 충족`)
-   - **보조 비교 — GenRank 2026-52 종합 1위가 내 소비에선**: `신한카드 Mr.Life +189,000원`(→ GenRank 브랜드 페이지) · 연간 혜택−연회비 · 원형 빨간 인주 도장 `이득/손해/본전` · **동적 판정 1줄**: `AI 1위(신한카드 Mr.Life) 믿었으면 연 101,000원 손해 · AI 인용의 10.2%만 카드사 공식` (입력 소비에 따라 손해액과 AI 1위 카드명이 바뀌고, AI 1위가 내 1위와 같으면 `AI 1위(신한카드 Mr.Life)가 내 1위와 같아요 · 손해 0원 …`으로 표시)
-   - **발견 3 — `이번 주 AI 카드 추천 판정 · 발견 3`**: ① `AI 1위보다 내 1위가 연 101,000원 더 남아요` + `예) AI 1위 신한카드 Mr.Life를 550,000원 소비에 넣으면 1년 +189,000원, 우리 계산 1위 NH 올바른 FLEX +290,000원 → 차액 101,000원.` ② `AI가 인용한 127건 중 카드사 공식은 13건(10.2%)` + 비교사이트·매체 61.4% · 포털·블로그·커뮤니티 28.3% ③ `“사회초년생 첫 신용카드 뭐가 좋아?” AI 6곳의 1순위가 4갈래` — 각 항목 끝에 `출처: GenRank.com API 응답 ↗` 링크(종합 순위 `/e/` · 인용 `/c/` · 질문 응답 `/q/financial-creditcards-best-general-6`). 입력을 바꾸면 ①의 차액·카드명이 즉시 다시 계산됩니다
+   - **Hero — 내 소비 기준 1년 순혜택 1위**: 카드명(→ GenRank 브랜드 페이지 링크) · `GenRank 2026-52 종합 24위 ↗` · **`+290,000원`**(모바일 32px · 데스크톱 40px, 판정서 최대 글자) · 연필 밑줄 · `연간 혜택 300,000원 − 연회비 10,000원` · 사람 말투 핵심 1줄(`월 한도 25,000원 꽉 차 한도까지 받아요 · 전월실적 충족`) · **문장형 GenRank 링크 `GenRank 2026-52 NH 올바른 FLEX 페이지 ↗`**(D6)
+   - **지금 할 일 3단계(D6)** — Hero 바로 아래 `#next-actions`: ① `카드사 공식 약관 확인 ↗`(1위 카드사 공식 URL) ② `체크리스트 3 시작`(`#checklist`) ③ `내 소비 링크 저장`(`?seen=2026-12-20` 복사 + 즉시 토스트)
+   - **보조 비교 — GenRank 2026-52 종합 1위가 내 소비에선**: `신한카드 Mr.Life +189,000원`(→ GenRank 브랜드 페이지) · 연간 혜택−연회비 · **문장형 GenRank 링크 `GenRank 2026-52 신한카드 Mr.Life 페이지 ↗`**(D6) · 원형 빨간 인주 도장 `이득/손해/본전` · **동적 판정 1줄**: `AI 1위(신한카드 Mr.Life) 믿었으면 연 101,000원 손해 · AI 인용의 10.2%만 카드사 공식` (입력 소비에 따라 손해액과 AI 1위 카드명이 바뀌고, AI 1위가 내 1위와 같으면 `AI 1위(신한카드 Mr.Life)가 내 1위와 같아요 · 손해 0원 …`으로 표시)
+   - **발견 3 — `이번 주 AI 카드 추천 판정 · 발견 3`**: ① `AI 1위보다 내 1위가 연 101,000원 더 남아요` + `예) AI 1위 신한카드 Mr.Life를 550,000원 소비에 넣으면 1년 +189,000원, 우리 계산 1위 NH 올바른 FLEX +290,000원 → 차액 101,000원.` ② `AI가 인용한 127건 중 카드사 공식은 13건(10.2%)` + 비교사이트·매체 61.4% · 포털·블로그·커뮤니티 28.3% ③ `“사회초년생 첫 신용카드 뭐가 좋아?” AI 6곳의 1순위가 4갈래` — 각 항목 끝에 `출처: GenRank.com API 응답 ↗` 링크(종합 순위 `/e/` · 인용 `/c/` · 질문 응답 `/q/financial-creditcards-best-general-6`)와 **문장형 페이지 링크(D6)** `GenRank 2026-52 신한카드 Mr.Life 페이지 보기 ↗` · `GenRank 신용카드 카테고리 페이지 보기 ↗` · `GenRank 질문 페이지 보기 ↗`. 입력을 바꾸면 ①의 차액·카드명이 즉시 다시 계산됩니다
    - **결과 바로 아래**: `약관 2026-12-20 기준 · 실제 발급 전 카드사 확인 필요` + `발급 링크·수수료 없음 · 내 브라우저 안에서만 계산(서버 전송 없음)`
    - **GenRank 1위 근거(기본 접힘 1줄)**: `GenRank 1위 · 165.9점 · 공식 인용 10.2% ▾` — 펼치면 종합 점수·4주 언급·출처 성향·AI 6곳별 언급 표·질문별 언급(각각 GenRank 원문 링크)
    - **카드별 손익계산서 8장**: **정렬 토글** `내 소비 순혜택순`(기본) / `GenRank 순위순` · **동적 축 수평 막대**(전부 플러스면 0원이 왼쪽 끝에서 오른쪽 100%, 음수 카드가 있을 때만 왼쪽 빨강 영역 열림 · 범례는 머리에 1회) · **차트와 설명 문구 동적 일치**(`.ledger-sub`: 전부 플러스면 왼쪽 빨간 막대 설명 없음, 음수 있을 때만 표시) · **월 한도 도달 이유 1줄**(`#ledger-cap-note`: NH 4개 항목 월 한도 합 25,000원에 꽉 차 소비가 늘어도 +290,000원 그대로) · 행마다 **배지 최대 1개**(내 소비 1위 / GenRank 1위 / 무실적 / 전월실적 미달 중 가장 중요한 하나, 배지 없는 행은 빈 칸 없음)·**사람 한마디**(`커피·배달에서 1위와 갈렸어요` 등) · 통계 줄 `·` 구분자 · 금액 21~22px 굵게, 메타 13px · **행마다 데이터 옆 `GenRank ↗` 링크 칩**(측정 주·종합 순위 옆에서 GenRank 브랜드 원문으로 바로 이동) · 입력을 바꾸면 순위가 바뀐 행에 **짧은 하이라이트 펄스** · `계산 과정`(구어체 기준 금액×할인율×가정·월 한도에 막힌 전→후·전월실적 산정 대상·카드사 공식 출처·‘카드별 페이지 보기’)
@@ -215,7 +252,7 @@ cd first-card-calc && python3 -m http.server 8000   # http://127.0.0.1:8000/
 ### 내 소비 저장·공유
 
 - 입력한 소비·전월실적은 브라우저 `localStorage`(`fcc.spend.v1`, `fcc.performance.v1`)에만 저장됩니다. 서버로 보내지 않습니다.
-- 입력을 바꾸면 주소창이 `?spend=30000,40000,60000,70000,50000,100000,0,30000,170000&perf=yes`(항목 순서 고정)로 자동 갱신되어 **그 주소를 북마크·공유하면 다른 기기에서도 같은 소비로 계산**됩니다. `이 소비 링크 복사` 버튼은 그 주소를 클립보드에 넣습니다. **첫 방문 기본 주소는 파라미터 없이** 스타터 프리셋으로 즉시 렌더됩니다.
+- 입력을 바꾸면 주소창이 `?spend=30000,40000,60000,70000,50000,100000,0,30000,170000&perf=yes`(항목 순서 고정)로 자동 갱신되어 **그 주소를 북마크·공유하면 다른 기기에서도 같은 소비로 계산**됩니다. `이 소비 링크 복사` 버튼과 Hero 아래 `지금 할 일` ③ `내 소비 링크 저장` 버튼이 그 주소를 클립보드에 넣습니다(③은 `?seen=2026-12-20`을 함께 담아 다음 주에 열면 이번 주 순위와 비교해 보여 줍니다 — 즉시 토스트 `#next-save-toast`). **첫 방문 기본 주소는 파라미터 없이** 스타터 프리셋으로 즉시 렌더됩니다.
 
 ---
 
@@ -229,7 +266,7 @@ cd first-card-calc && python3 -m http.server 8000   # http://127.0.0.1:8000/
 | 리뷰④ 막대 축 라벨 8회 반복 | 행별 `.bar-scale`·`1년 순혜택` 라벨 제거, 범례(`◂ 연회비 초과 손실 · 0원 · + 순혜택 ▸`) 1회 |
 | 리뷰⑤ 모달 `03 · 04` 이중 번호 | `.modal-kicker`·모달 `.sec-label` 삭제 |
 | 검색 노출 | `og.png`(1200×630)·`og:*`·`twitter:*`·`canonical` + **개별 정적 페이지 17개**(카드 8 · 질문 8 · 카테고리 1) + `sitemap.xml`(18 URL) + `robots.txt`(허용) |
-| GenRank.com 연결 | Hero 카드명·보조 비교·원장 8행·원장 헤더·질문 줄·상단/하단 출처·근거 표·하위 페이지 모두 `/e/{slug}`·`/q/{slug}`·`/c/{key}` 링크 + 데이터 옆 측정 주(`GenRank 2026-52 종합 N위`) |
+| GenRank.com 연결 | Hero 카드명·보조 비교·원장 8행·원장 헤더·질문 줄·상단/하단 출처·근거 표·하위 페이지 모두 `/e/{slug}`·`/q/{slug}`·`/c/{key}` 링크 + 데이터 옆 측정 주(`GenRank 2026-52 종합 N위`) + **D6 문장형 링크 5개** — Hero `GenRank 2026-52 NH 올바른 FLEX 페이지 ↗` · 비교 `GenRank 2026-52 신한카드 Mr.Life 페이지 ↗` · 발견 3 각 항목 `… 페이지 보기 ↗`(정적 `index.html` 줄 번호 표는 5초 확인 2b) |
 | 사용자와 문제 | 첫 화면 `#user-line`: “첫 월급 받고 첫 신용카드 만들기 직전, 전날 밤 내 소비로 직접 따져보는 계산 · ‘또래가 많이 쓴다’·광고 대신 약관으로 1분”. 계산 근거 `.ledger-sub`에 “또래 추천·광고 문구 대신 카드사 공식 약관과 내 소비로 왜 남는지 계산(30~40분→1분)” |
 | 독창성 | 첫 화면 주인공(Hero)=내 소비 1위 카드 & 1년 순혜택 금액. GenRank 1위는 보조 비교+도장. ‘반전 판정’·‘시각화’ 문구 제거 |
 | 디자인과 만듦새 | 동일 테두리 3×3 숫자 상자 → **영수증 줄표 입력**, **톱니 절취선 `.tear` 2개**(상·하, CSS mask), **세로 접힘 `.crease`**, 펀치 구멍(모바일 2·데스크톱 3), 모서리 바램, 섬유 6% |

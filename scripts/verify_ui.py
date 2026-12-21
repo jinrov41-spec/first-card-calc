@@ -1435,8 +1435,11 @@ def main(argv=None) -> int:
             why_r = page_m.evaluate(RECT_JS, "#why-ai")
             rep.add(hero_r["top"] >= 0 and name_r["top"] >= 0 and hero_r["bottom"] <= 844 and page_m.inner_text("#best-net") == "+290,000원",
                     "첫 화면 안에 Hero(내 소비 1위 카드명·+290,000원) 전체 노출", f"hero {hero_r['top']}~{hero_r['bottom']}")
-            rep.add(cmp_r["top"] > 0 and ai_net_r["top"] >= 0 and stamp_r["top"] >= 0 and stamp_r["bottom"] <= 844 and cmp_r["bottom"] <= 844 and note_r["bottom"] <= 844 and page_m.inner_text("#verdict-stamp") == "이득",
-                    "첫 화면 안에 GenRank 1위 비교 금액·차액 줄·원형 도장 노출(가림 0)", f"compare {cmp_r['top']}~{cmp_r['bottom']} · note bottom {note_r['bottom']} · stamp {stamp_r['top']}~{stamp_r['bottom']}")
+            na_r = page_m.evaluate(RECT_JS, "#next-actions")
+            rep.add(na_r["top"] >= hero_r["bottom"] - 1 and na_r["bottom"] <= 844 and na_r["top"] < cmp_r["top"] and page_m.inner_text("#next-actions-title").strip() == "지금 할 일:",
+                    "D6 모바일 첫 화면: Hero 바로 아래 '지금 할 일:' 3단계 스트립 전체 노출(접힌 표·체크리스트보다 위)", f"next-actions {na_r['top']}~{na_r['bottom']}")
+            rep.add(cmp_r["top"] > 0 and ai_net_r["top"] >= 0 and ai_net_r["bottom"] <= 844 and page_m.inner_text("#verdict-stamp") == "이득",
+                    "D6 모바일 첫 화면: 지금 할 일 아래 GenRank 1위 비교(역할·카드명·금액)까지 노출 — 차액 줄·도장은 바로 아래", f"compare {cmp_r['top']}~{cmp_r['bottom']} · ai-net bottom {ai_net_r['bottom']} · note bottom {note_r['bottom']} · stamp {stamp_r['top']}~{stamp_r['bottom']}")
             rep.add(page_m.evaluate("() => document.querySelector('#sticky-result').hidden") is True and not page_m.is_visible("#sticky-result"),
                     "결과 섹션(Hero)이 보이는 첫 화면 → 하단 스티키 바 자동 숨김(IntersectionObserver)")
             stamp_count = page_m.evaluate("""() => [...document.querySelectorAll('.stamp, .sticky-stamp')].filter(e => {
@@ -1530,10 +1533,10 @@ def main(argv=None) -> int:
             hd = page_hd.evaluate("""() => {
               const m = document.getElementById('qv-main'); const s = document.getElementById('qv-sub');
               const lines = el => Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight));
-              return { mainLines: lines(m), subLines: lines(s), qvBottom: Math.round(document.getElementById('quick-verdict').getBoundingClientRect().bottom), hero: Math.round(document.getElementById('hero-card').getBoundingClientRect().bottom), cmp: Math.round(document.getElementById('ai-compare').getBoundingClientRect().bottom), stamp: Math.round(document.getElementById('verdict-stamp').getBoundingClientRect().bottom), stickyHidden: document.getElementById('sticky-result').hidden, sw: document.documentElement.scrollWidth, iw: innerWidth };
+              return { mainLines: lines(m), subLines: lines(s), qvBottom: Math.round(document.getElementById('quick-verdict').getBoundingClientRect().bottom), hero: Math.round(document.getElementById('hero-card').getBoundingClientRect().bottom), nextActions: Math.round(document.getElementById('next-actions').getBoundingClientRect().bottom), aiNet: Math.round(document.getElementById('ai-top-net').getBoundingClientRect().bottom), cmp: Math.round(document.getElementById('ai-compare').getBoundingClientRect().bottom), stamp: Math.round(document.getElementById('verdict-stamp').getBoundingClientRect().bottom), stickyHidden: document.getElementById('sticky-result').hidden, sw: document.documentElement.scrollWidth, iw: innerWidth };
             }""")
-            rep.add(hd["mainLines"] == 1 and hd["subLines"] == 1 and hd["qvBottom"] <= 200 and hd["hero"] <= 844 and hd["stamp"] <= 844 and hd["cmp"] <= 844 and hd["stickyHidden"] is True and hd["sw"] <= hd["iw"] + 1,
-                    "고밀도 화면(DPR 2 · 390px)에서도 결론 1줄 1+1줄 유지 · Hero·도장·차액 줄 844px 안 + 스티키 숨김", str(hd))
+            rep.add(hd["mainLines"] == 1 and hd["subLines"] == 1 and hd["qvBottom"] <= 200 and hd["hero"] <= 844 and hd["nextActions"] <= 844 and hd["aiNet"] <= 844 and hd["stickyHidden"] is True and hd["sw"] <= hd["iw"] + 1,
+                    "고밀도 화면(DPR 2 · 390px)에서도 결론 1줄 1+1줄 유지 · Hero·지금 할 일·비교 금액 844px 안 + 스티키 숨김", str(hd))
             ctx_hd.close()
 
             # 스티키 바는 입력 구간만 보일 때(짧은 화면)에만 나타나고, 결과가 보이면 다시 숨는다
@@ -2352,6 +2355,118 @@ def main(argv=None) -> int:
                     "API 목록은 5초 확인 블록 한 곳에만(아래쪽 중복 목록 제거)")
             rep.add("D5 보강" in head_part and "결론 1줄" in head_part and "593px" in head_part,
                     "README 상단에 D5 보강 절(결론 1줄·함정 접힘 857→593px·API 9종) 표기")
+
+            # ── 13e. D6 보강 — 데이터 옆 문장형 GenRank.com 링크 · 지금 할 일 3단계 · README 링크 표
+            rep.section("13e. D6 보강 — 데이터 옆 문장형 GenRank.com 링크(정적·동적) · 지금 할 일 3단계 · README 링크 표 ↔ HTML 줄 대조")
+            hero_g = f"{GENRANK}/e/{q(tracked['nh-bareun-flex']['slug'])}"
+            ai_g = f"{GENRANK}/e/{q(tracked['shinhan-mr-life']['slug'])}"
+            cat_g = cat_url_gr
+            fq_slug_d6 = next(x["slug"] for x in snap["questions"] if "사회초년생" in x["text"])
+            q_g = f"{GENRANK}/q/{fq_slug_d6}"
+            static_links = [
+                ("hero-genrank-page", hero_g, "GenRank 2026-52 NH 올바른 FLEX 페이지 ↗"),
+                ("ai-genrank-page", ai_g, "GenRank 2026-52 신한카드 Mr.Life 페이지 ↗"),
+                ("finding-1-genrank", ai_g, "GenRank 2026-52 신한카드 Mr.Life 페이지 보기 ↗"),
+                ("finding-2-genrank", cat_g, "GenRank 신용카드 카테고리 페이지 보기 ↗"),
+                ("finding-3-genrank", q_g, "GenRank 질문 페이지 보기 ↗"),
+            ]
+            static_hits = 0
+            for aid, ahref, atext in static_links:
+                if re.search(r'<a id="' + re.escape(aid) + r'"[^>]*href="' + re.escape(ahref) + r'"[^>]*>' + re.escape(atext), raw_html):
+                    static_hits += 1
+            rep.add(static_hits == 5, "생 HTML에 데이터 옆 문장형 GenRank.com 링크 5개 — <a href> + 문장형 문구(Hero·비교·발견 3)", f"{static_hits}/5")
+            allowed_g = {f"{GENRANK}/e/{q(v['slug'])}" for v in tracked.values()} | {f"{GENRANK}/q/{qq['slug']}" for qq in snap["questions"]} | {cat_g}
+            d6_hrefs = [ah for _, ah, _ in static_links]
+            rep.add(all(h in allowed_g for h in d6_hrefs), "D6 문장형 링크 5개 URL 모두 data/week-latest.json 실제 slug 로 만든 GenRank URL(발명 URL 0)", f"{len(set(d6_hrefs))}개 URL")
+            hc_html = raw_html[raw_html.find('id="hero-card"'):raw_html.find('id="next-actions"')]
+            ac_html = raw_html[raw_html.find('id="ai-compare"'):raw_html.find('id="result-notes"')]
+            fd_html = raw_html[raw_html.find('id="findings"'):raw_html.find('id="why-ai"')]
+            rep.add('id="hero-genrank-page"' in hc_html and 'id="ai-genrank-page"' in ac_html and all(('id="finding-%d-genrank"' % n) in fd_html for n in (1, 2, 3)),
+                    "문장형 링크 실제 위치: Hero(#hero-card) 옆 · 비교(#ai-compare) 옆 · 발견 3 각 항목 안")
+            na_html = raw_html[raw_html.find('id="next-actions"'):raw_html.find('id="ai-compare"')]
+            rep.add(raw_html.find('id="hero-card"') < raw_html.find('id="next-actions"') < raw_html.find('id="ai-compare"') < raw_html.find('id="traps"') < raw_html.find('id="precheck"') and '<details' not in na_html,
+                    "생 HTML: #next-actions 는 Hero 바로 아래 · 비교·접힌 함정 표·체크리스트보다 위(접힘 아님)")
+            rep.add('id="next-actions-title"' in na_html and "지금 할 일" in plain and "카드사 공식 약관 확인 ↗" in plain and "체크리스트 3 시작" in plain and "내 소비 링크 저장" in plain,
+                    "생 HTML에 '지금 할 일:' 3단계 라벨(카드사 공식 약관 확인 ↗ · 체크리스트 3 시작 · 내 소비 링크 저장) 포함")
+            rep.add('id="checklist"' in raw_html and 'href="#checklist"' in raw_html, "체크리스트 앵커 #checklist + 스트립 링크 href=\"#checklist\"")
+            # 정적 cross-table 접힘 유지(D5 승계) + 결론 1줄 유지
+            rep.add('id="trap-2-more"' in raw_html and 'id="quick-verdict"' in raw_html and raw_html.find('id="quick-verdict"') < raw_html.find('id="hero-card"'), "D5 승계: 맨 위 결론 1줄(#quick-verdict) + 접힌 8장 교차표(#trap-2-more) 유지")
+
+            # 동적: 데스크톱 — 문장형 링크 5개 렌더·href, 지금 할 일 3단계 클릭 동작, 프리셋 변경 시 Hero 링크·공식 URL 갱신
+            ctx_x, page_x, err_x = new_page(DESKTOP)
+            ctx_x.grant_permissions(["clipboard-read", "clipboard-write"])
+            page_x.goto(base_url, wait_until="domcontentloaded")
+            page_x.wait_for_selector("#result-main:not([hidden])", timeout=8000)
+            page_x.wait_for_timeout(700)
+            dyn = page_x.evaluate("""() => {
+              const a = id => { const e = document.getElementById(id); return e ? {href: e.getAttribute('href'), text: (e.innerText || '').trim().replace(/\\s+/g, ' '), target: e.getAttribute('target'), h: Math.round(e.getBoundingClientRect().height)} : null; };
+              return {hero: a('hero-genrank-page'), ai: a('ai-genrank-page'), f1: a('finding-1-genrank'), f2: a('finding-2-genrank'), f3: a('finding-3-genrank'), nextOff: a('next-official'), nextChk: a('next-checklist'), nextSave: a('next-save-link'), naTop: Math.round(document.getElementById('next-actions').getBoundingClientRect().top), heroBottom: Math.round(document.getElementById('hero-card').getBoundingClientRect().bottom), cmpTop: Math.round(document.getElementById('ai-compare').getBoundingClientRect().top)};
+            }""")
+            rep.add(all(dyn[k] and dyn[k]["href"] and dyn[k]["h"] >= 44 and dyn[k]["text"].endswith("↗") for k in ["hero", "ai", "f1", "f2", "f3"]),
+                    "문장형 링크 5개 실제 렌더 · 터치 44px+ · 문구 '… 페이지 ↗' 로 끝남", " / ".join(dyn[k]["text"] for k in ["hero", "ai", "f1", "f2", "f3"] if dyn[k]))
+            rep.add(dyn["hero"]["href"] == hero_g and dyn["ai"]["href"] == ai_g and dyn["f1"]["href"] == ai_g and dyn["f2"]["href"] == cat_g and dyn["f3"]["href"] == q_g,
+                    "문장형 링크 5개 href = 실제 GenRank 페이지(스냅샷 slug 기준값과 일치)")
+            rep.add(dyn["heroBottom"] <= dyn["naTop"] and dyn["naTop"] < dyn["cmpTop"], "데스크톱: #next-actions 가 Hero 바로 아래·비교 위", f"hero {dyn['heroBottom']} → next {dyn['naTop']} → cmp {dyn['cmpTop']}")
+            rep.add(dyn["nextOff"]["href"] == nh_url and "카드사 공식 약관 확인" in dyn["nextOff"]["text"] and dyn["nextOff"]["target"] == "_blank" and dyn["nextOff"]["h"] >= 44,
+                    "지금 할 일 ① 카드사 공식 약관 확인 ↗ = 1위 NH 카드사 공식 URL(새 창·44px)", (dyn["nextOff"]["href"] or "")[:64])
+            rep.add(dyn["nextChk"]["href"] == "#checklist" and "체크리스트 3 시작" in dyn["nextChk"]["text"] and dyn["nextChk"]["h"] >= 44, "지금 할 일 ② 체크리스트 3 시작 → #checklist 앵커(44px)")
+            rep.add("내 소비 링크 저장" in dyn["nextSave"]["text"] and dyn["nextSave"]["h"] >= 44, "지금 할 일 ③ 내 소비 링크 저장 버튼(44px)")
+            page_x.click("#next-save-link")
+            page_x.wait_for_timeout(400)
+            cp = page_x.evaluate("() => navigator.clipboard.readText()")
+            toast_txt = page_x.inner_text("#next-save-toast")
+            rep.add("spend=" in cp and "perf=" in cp and ("seen=" + week_start) in cp and ("링크를" in toast_txt) and page_x.inner_text("#next-save-link").strip() == "링크를 저장했어요",
+                    "③ 클릭 → ?spend·perf·seen=2026-12-20 담긴 공유 URL 클립보드 복사 + 즉시 토스트 피드백", cp[cp.find("?"):cp.find("?") + 74] if "?" in cp else cp[:64])
+            page_x.wait_for_timeout(2000)
+            rep.add(page_x.inner_text("#next-save-link").strip() == "내 소비 링크 저장", "링크 저장 버튼 문구가 잠시 뒤 원래대로 복귀")
+            page_x.click("#next-checklist")
+            page_x.wait_for_timeout(800)
+            chk = page_x.evaluate("() => ({hash: location.hash, top: Math.round(document.querySelector('#precheck').getBoundingClientRect().top), h: innerHeight})")
+            rep.add(chk["hash"] == "#checklist" and -20 <= chk["top"] <= 200, "② 클릭 → 체크리스트(#precheck)로 스크롤 이동", str(chk))
+            page_x.click('.preset-btn[data-preset="small"]')
+            page_x.wait_for_timeout(500)
+            sm = page_x.evaluate("""() => ({heroHref: document.getElementById('hero-genrank-page').getAttribute('href'), heroText: document.getElementById('hero-genrank-page').innerText.trim().replace(/\\s+/g, ' '), offHref: document.getElementById('next-official').getAttribute('href')})""")
+            woori = tracked["woori-jeongseok2-super"]
+            rep.add(sm["heroHref"] == f"{GENRANK}/e/{q(woori['slug'])}" and sm["heroText"] == f"GenRank {week_label} 우리 카드의정석 2 SUPER 페이지 ↗" and sm["offHref"].startswith("https://m.wooricard.com/"),
+                    "소액 프리셋(1위 우리 카드의정석 2 SUPER) → Hero 문장 링크 문구·href 와 ① 공식 약관 URL 즉시 갱신", f"{sm['heroText']} · {sm['offHref'][:40]}")
+            page_x.click('.preset-btn[data-preset="starter"]')
+            page_x.wait_for_timeout(400)
+
+            # 모바일 390: #next-actions 터치 44px·넘침 0·첫 화면 안
+            ctx_xm, page_xm, err_xm = new_page(MOBILE)
+            page_xm.goto(base_url, wait_until="domcontentloaded")
+            page_xm.wait_for_selector("#result-main:not([hidden])", timeout=8000)
+            page_xm.wait_for_timeout(700)
+            nam = page_xm.evaluate("""() => { const box = document.getElementById('next-actions'); const br = box.getBoundingClientRect(); const acts = ['next-official','next-checklist','next-save-link'].map(id => { const e = document.getElementById(id); const r = e.getBoundingClientRect(); return {id: id, h: Math.round(r.height), w: Math.round(r.width), clipped: e.scrollWidth > e.clientWidth + 1}; }); return {top: Math.round(br.top), bottom: Math.round(br.bottom), sw: box.scrollWidth, cw: box.clientWidth, acts: acts, title: document.getElementById('next-actions-title').innerText.trim()}; }""")
+            rep.add(nam["bottom"] <= 844 and nam["top"] >= 0 and nam["sw"] <= nam["cw"] + 1 and all(a["h"] >= 44 and a["w"] >= 44 and not a["clipped"] for a in nam["acts"]) and nam["title"] == "지금 할 일:",
+                    "모바일 390×844: '지금 할 일:' 스트립 전체가 첫 화면 안 · 3버튼 각 44px+ · 잘림·가로 넘침 0", f"{nam['top']}~{nam['bottom']} · {[a['w'] for a in nam['acts']]}")
+            rep.add(len(err_x) == 0 and len(err_xm) == 0, "D6 문장형 링크·지금 할 일 세션 콘솔·페이지 오류 없음", "; ".join((err_x + err_xm)[:3]))
+            ctx_xm.close()
+            ctx_x.close()
+
+            # README 5초 확인 — 'GenRank 링크·정적 HTML 위치' 표(줄 번호 ↔ index.html 실제 줄 대조) · D6 보강 절 · API 9종 유지
+            readme_all = (ROOT / "README.md").read_text(encoding="utf-8")
+            idx_lines = (ROOT / "index.html").read_text(encoding="utf-8").splitlines()
+            t_pos = readme_all.find("GenRank 링크·정적 HTML 위치")
+            t_end = readme_all.find("### 3. 빈 결과", t_pos) if t_pos >= 0 else -1
+            d6_tbl = readme_all[t_pos:t_end] if 0 <= t_pos < t_end else ""
+            rows = [ln for ln in d6_tbl.splitlines() if ln.strip().startswith("|") and "index.html:" in ln]
+            pairs = []
+            for ln in rows:
+                mi = re.search(r"#([a-z0-9-]+)", ln)
+                ml = re.search(r"`index\.html:(\d+)`", ln)
+                if mi and ml:
+                    pairs.append((mi.group(1), int(ml.group(1)), ln))
+            rows_ok = len(pairs) >= 5 and all(0 < n <= len(idx_lines) and ('id="' + aid + '"') in idx_lines[n - 1] for aid, n, _ in pairs)
+            rep.add(rows_ok, "README 5초 확인 'GenRank 링크·정적 HTML 위치' 표 — 인용 index.html 줄 번호가 실제 줄(id=\"…\")과 일치", f"{len(pairs)}행")
+            tbl_lines = d6_tbl.splitlines()
+            tbl_urls_ok = all(any(("#" + aid) in ln and ah in ln for ln in tbl_lines) for aid, ah, _ in static_links)
+            rep.add(tbl_urls_ok and ("/e/nh-" in d6_tbl) and ("/e/" in d6_tbl) and ("/q/" in d6_tbl) and ("/c/" in d6_tbl),
+                    "README 링크 표에 실제 GenRank URL(/e/ · /q/ · /c/) 병기 — 표 행 ↔ URL 일치")
+            rep.add(0 <= readme_all.find("## 심사위원 5초 확인") < t_pos < t_end < readme_all.find("## 사용 도구와 실행 방법") and readme_all.find("### 2. 호출하는 GenRank API v2 전체 URL") < t_pos,
+                    "README 링크 표가 5초 확인 블록 안 · API 9종 절 바로 다음(2b) — API 9종 목록은 그대로 유지")
+            rep.add(("D6 보강" in head_part) and ("지금 할 일" in head_part) and ("#next-actions" in head_part) and ("#hero-genrank-page" in head_part),
+                    "README 상단에 D6 보강 절(명시적 문장형 GenRank 링크 · 지금 할 일 3단계) 표기")
 
             # ── 14. 내부 검증 숫자 비노출 정합 · 페이지 오류
             rep.section("14. 본문 내부 검증 숫자 비노출 · 출처 표기 · 페이지 오류")

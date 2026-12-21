@@ -20,7 +20,7 @@ INDEX = ROOT / "index.html"
 
 IDS = [
     "spend-rows", "spend-total",
-    "quick-verdict", "hero-card", "ai-compare", "traps", "findings", "why-ai",
+    "quick-verdict", "hero-card", "next-actions", "ai-compare", "traps", "findings", "why-ai",
     "ledger-head", "ledger-legend", "ledger", "precheck-title", "precheck-list", "precheck-official", "precheck-status", "pages-nav",
     "movers", "revisit-compare", "revisit-next", "source-list", "assumption-list",
     "rules-basis", "basis-disclaimer", "verify-line",
