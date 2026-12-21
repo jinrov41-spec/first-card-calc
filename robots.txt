@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://jinrov41-spec.github.io/first-card-calc/sitemap.xml

@@ -1,0 +1,35 @@
+/* 첫 카드 손익계산서 — 개별 정적 페이지(카드별·질문별·카테고리) 공용 스타일 (styles.css 뒤에 로드) */
+body.subpage { background-color: var(--paper); }
+.sub-sheet { padding-top: 14px; }
+.crumbs { font-size: 13px; color: var(--ink-3); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.crumbs a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink-2); }
+.sub-kicker { font-size: 13px; font-weight: 700; color: var(--ink-2); font-family: var(--mono); }
+.sub-sheet h1 { font-size: 24px; margin-top: 2px; }
+.sub-lede { font-size: 14px; color: var(--ink-2); margin-top: 2px; word-break: keep-all; }
+.sub-lede a, .sub-links a, .note a { color: var(--ink); }
+.sub-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0 14px; margin-top: 10px; border-top: 2px solid var(--ink); border-bottom: 1px dotted var(--rule-strong); }
+.sub-stat { padding: 8px 0; display: flex; flex-direction: column; gap: 1px; }
+.sub-stat b { font-size: 13px; font-weight: 600; color: var(--ink-3); }
+.sub-stat span { font-size: 18px; font-weight: 800; letter-spacing: -.01em; }
+.sub-sheet section { margin-top: 14px; display: flex; flex-direction: column; gap: 4px; }
+.sub-sheet h2 { font-size: 16px; font-weight: 700; border-bottom: 1px solid var(--ink); padding-bottom: 3px; }
+.sub-sheet p, .sub-sheet li { font-size: 14px; color: var(--ink-2); word-break: keep-all; }
+.sub-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 2px; }
+.sub-table th { text-align: left; font-weight: 600; color: var(--ink-3); padding: 6px 8px 6px 0; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+.sub-table td { padding: 6px 8px 6px 0; border-bottom: 1px dotted var(--rule); color: var(--ink); vertical-align: top; }
+.sub-table td.num, .sub-table th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sub-table tr.is-tracked td { font-weight: 700; }
+.sub-table a { color: var(--ink); }
+.sub-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 2px; }
+.sub-links { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.sub-links a { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 600; }
+.cta { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 1px solid var(--ink); color: var(--ink); font-weight: 700; text-decoration: none; font-size: 14px; }
+.cta:hover { background: var(--hover); }
+.neg { color: var(--stamp); }
+.pos { color: var(--ink); }
+.sub-note { font-size: 13px; color: var(--ink-3); }
+.subpage .genrank-link { display: inline-flex; align-items: center; min-height: 44px; vertical-align: middle; color: var(--ink); font-weight: 600; }
+@media (min-width: 761px) {
+  .sub-sheet { padding-top: 18px; }
+  .sub-sheet h1 { font-size: 28px; }
+}

@@ -1,0 +1,456 @@
+첫 카드 손익계산서 — Playwright UI·계산·디자인·모션·SEO 검증 리포트 (3차)
+검증 스크립트: scripts/verify_ui.py (Python + Playwright Chromium)
+뷰포트: 390×844(모바일) · 1280×800(데스크톱)
+결과: 411/411 통과, 0 실패
+
+
+## 0. 정적 HTML·메타·토큰 — 검색 노출 메타 · 외부 리뷰 5건 반영 · 생 HTML 크롤러 방어
+[PASS] 홈 index.html 공개 접근 200 — HTTP 200
+[PASS] 정적 HTML 하단에 측정 주·출처 표기 — 측정 주 2026-52 (2026-12-20) · 출처: GenRank.com
+[PASS] 상단 메타 1줄(2026-52주 · 출처: GenRank.com + NO. 2026-52-1220)
+[PASS] 모바일 viewport 메타 태그 존재
+[PASS] 정적 HTML에 서비스명·설명 존재
+[PASS] styles.css에 파랑·크림·머스타드·옛 흰 토큰 0
+[PASS] 서류지 토큰·톱니(.tear)·세로접힘(.crease)·영수증 줄표(.line-item)·Hero·도장·접힘선·인쇄 규칙 존재
+[PASS] index.html 이모지 0
+[PASS] card-rules.json 입력 항목에 이모지 없음
+[PASS] card-rules.json 카드 color 토큰 제거
+[PASS] og:image 절대 URL(og.png) 메타 존재
+[PASS] og:title·og:description·og:type·og:url 메타 존재
+[PASS] twitter:card·twitter:image·twitter:title 메타 존재
+[PASS] 홈 canonical 링크 — https://jinrov41-spec.github.io/tools/first-card-calc/
+[PASS] og.png 공개 접근 200 — HTTP 200
+[PASS] meta description에 사용자·순간 포함
+[PASS] 금액 표기 '원' 하나로 통일(HTML·app.js에 ₩ 0)
+[PASS] ‘반전 판정’·‘시각화’·‘AI 1위 vs’ 문구 0
+[PASS] 섹션 제목 '내 소비 판정서'
+[PASS] 첫 화면에 사용자·순간·개선점 + 또래 추천·광고 대신 약관 계산 맥락(첫 월급·전날 밤·30~40분→1분)
+[PASS] 대결 카드 아래 4문단 .verdict-notes 제거
+[PASS] 모달 modal-kicker('03 · 04') 제거
+[PASS] 모달 안 .sec-label 번호(03/04) 제거
+[PASS] 행마다 반복되던 .bar-scale 8개 제거
+[PASS] 전부 플러스 기본 상태 범례: 0원·+ 순혜택만(손실 라벨은 음수일 때만) — 순혜택 1
+[PASS] 결과 근처 약관 기준일 고지 문구 — 약관 2026-12-20 기준 · 실제 발급 전 카드사 확인 필요
+[PASS] 신뢰 한 줄: 발급 링크·수수료 없음 · 내 브라우저 계산(서버 전송 없음)
+[PASS] 링크 복사 옆 안내: 주소엔 내 소비 금액만 담겨요
+[PASS] 본문·푸터에 내부 검증 숫자(검증 N/N·SHA·로그 파일) 0
+[PASS] 입력 9칸 모두 연필 편집 아이콘 포함 — 9개
+[PASS] 원장 행마다 반복되던 ‘1년 순혜택’ 라벨 제거
+[PASS] 받침 조사 오류 0(생 HTML)
+[PASS] index.html 원문에 '—' 자리표시자 0
+[PASS] index.html 원문에 '불러오는 중' 로딩/오류 문구 없음
+[PASS] index.html 원문에 '후보 데이터가 비어' 로딩/오류 문구 없음
+[PASS] index.html 원문에 '불러오지 못했' 로딩/오류 문구 없음
+[PASS] index.html 원문에 '확인하는 중' 로딩/오류 문구 없음
+[PASS] 상태 배너·스켈레톤·빈결과·오류 컨테이너가 정적 HTML에서 빈 껍데기(JS가 상태 시에만 삽입)
+[PASS] 생 HTML에 사회초년생 실제 계산 결과 '내 소비 1위 NH 올바른 FLEX' 포함
+[PASS] 생 HTML에 사회초년생 실제 계산 결과 'NH +290,000원' 포함
+[PASS] 생 HTML에 사회초년생 실제 계산 결과 'GenRank 1위 신한카드 Mr.Life' 포함
+[PASS] 생 HTML에 사회초년생 실제 계산 결과 'Mr.Life +189,000원' 포함
+[PASS] 생 HTML에 사회초년생 실제 계산 결과 '차액 +101,000원' 포함
+[PASS] 생 HTML에 사회초년생 실제 계산 결과 '한 달 소비 합계 550,000원' 포함
+[PASS] 생 HTML에 55만 원 스타터 프리셋 입력값·손익계산서 8장 행 채움 — ledger-row 8개
+[PASS] 생 HTML에 0원 기준 막대 8개·접힘선·귀퉁이 접힘 포함
+[PASS] 생 HTML 원장 설명은 전부 플러스(mode-pos) 문구만 — 왼쪽 빨간 막대 설명 0
+[PASS] 생 HTML 손익계산서 통계 줄에 · 구분자(8행×3) — 24개
+[PASS] 생 HTML에 NH 월 한도 도달 이유 1줄(소비가 늘어도 +290,000원 그대로)
+[PASS] 생 HTML 배지 없는 행(5·6위)에 빈 배지 칸 없음 — 6개
+[PASS] 영수증 톱니 절취선 2개·세로 접힘·줄표 입력 9행(상자 격자 .cell 0) — tear 2 · line-item 9
+[PASS] 기준·출처 모달 #doc-modal은 기본 hidden(접힘)
+[PASS] 모달 안에 기준과 출처(가정·전월실적 안내·공식 출처·면책·검증 로그) + 다음 주(후보 변동) 포함
+[PASS] 본문은 01·02만 두고 03·04는 모달로 이동
+[PASS] 푸터 버튼 '출처·근거 보기' 존재(내부 검증 숫자 없음)
+[PASS] 모달에 기준일·출처 한 줄 표기(내부 검증 숫자 없음)
+[PASS] footer가 main 밖(contentinfo 랜드마크)
+[PASS] 판정서 맨 위 Hero(#hero-card) → 보조 비교(#ai-compare) → 원장(#ledger) 순서
+[PASS] 생 HTML에 GenRank.com 원문 링크 18개 이상 — 18개
+[PASS] GenRank 카테고리(/c/)·질문(/q/)·브랜드(/e/) 링크 모두 존재 — c=5 q=2 e=11
+[PASS] '신한카드 Mr.Life' GenRank 브랜드 링크 + 측정 주 표기
+[PASS] '신한카드 Deep Oil' GenRank 브랜드 링크 + 측정 주 표기
+[PASS] '삼성카드 & MILEAGE PLATINUM (스카이패스)' GenRank 브랜드 링크 + 측정 주 표기
+[PASS] '하나 트래블로그' GenRank 브랜드 링크 + 측정 주 표기
+[PASS] '현대카드 ZERO Edition3 (할인형)' GenRank 브랜드 링크 + 측정 주 표기
+[PASS] '신한 SOL트래블 체크' GenRank 브랜드 링크 + 측정 주 표기
+[PASS] '우리 카드의정석 2 SUPER' GenRank 브랜드 링크 + 측정 주 표기
+[PASS] 'NH 올바른 FLEX' GenRank 브랜드 링크 + 측정 주 표기
+[PASS] 홈에 카드별·질문별·카테고리 페이지 링크 존재
+[PASS] 홈에 카드별 8·질문별 8 페이지 링크 — cards 16 · questions 9
+
+## 1. GenRank 스냅샷 무결성
+[PASS] 스냅샷 SHA-256 재계산 일치 — 43f17e18b414a3b0…
+[PASS] 측정 주 2026-52 (2026-12-20) — {'week_start': '2026-12-20', 'week_label': '2026-52', 'previous_week': '2026-12-13', 'methodology_version': '7.2', 'generated_at': '2026-12-21T06:08:05.087Z'}
+[PASS] 방법론 버전 7.2 — 7.2
+[PASS] 179개 브랜드 · 질문 8개 — brands=179, questions=8
+[PASS] 출처 GenRank.com 명시
+[PASS] 종합 1위 신한카드 Mr.Life — score=165.8802
+[PASS] 인용 출처 도메인 수집 — 50개 도메인
+[PASS] 8장 모두 GenRank 종합 순위 존재 — shinhan-mr-life:1, shinhan-deep-oil:2, samsung-mileage-platinum:3, hana-travelog:4, hyundai-zero-ed3-discount:5, shinhan-sol-travel-check:6, woori-jeongseok2-super:7, nh-bareun-flex:24
+
+## 1a. 계산 가정 정합 (카페 50% · NH 연회비)
+[PASS] Mr.Life 카페·온라인 야간 가정 50%로 통일 — cafe=0.5, online=0.5
+[PASS] 가정 목록에 카페 야간 50% 명시
+[PASS] NH 올바른 FLEX 연회비 기준(국내전용 일반 10,000원 · 모바일 제외) 명시 — 국내전용(일반) 10,000원 기준 — 국내전용(모바일) 4,000원·국내외겸용(VISA) 12,000원 등 다른 선택지는 미적용
+[PASS] 55만 원 사회초년생 스타터: Mr.Life +189,000원 · NH +290,000원 — mr=189000, nh=290000
+[PASS] 기본 프리셋 = 첫 월급 기준 55만 원대 — 550,000원
+[PASS] 프리셋 6종(기존 78만 원 프리셋 유지) — [('starter', 550000), ('monthly78', 780000), ('driver', 960000), ('traveler', 1090000), ('small', 260000), ('foodie', 650000)]
+
+## 0b. non-JS 크롤러 뷰 — JavaScript 없이도 실제 결과·링크·하위 페이지 목록이 보임
+[PASS] JS 꺼진 브라우저(크롤러)에서도 내 소비 1위·금액·비교·도장·약관 기준일 텍스트 노출
+[PASS] 첫 HTML의 접힌 페이지 목록 안에도 카드·질문 16링크 유지(크롤러 노출)
+[PASS] JS 꺼진 화면에 '—'·로딩·빈결과 문구 0
+[PASS] non-JS에서 상태 배너·오류 카드 숨김 유지
+[PASS] non-JS에서도 손익계산서 8장 + 0원 기준 막대 표시
+[PASS] non-JS에서도 GenRank 링크 18+ · 카드 8·질문 8 페이지 링크 — {'g': 18, 'cards': 8, 'qs': 8}
+
+## 1b. 인라인 스냅샷 첫 렌더 (<1,000ms) · 선렌더 숫자 깜빡임 0
+[PASS] 인라인 스냅샷으로 첫 결과 렌더 < 1,000ms(생 HTML 선렌더) — 156ms
+[PASS] 정상 로드에서 '불러오는 중/확인하는 중' 로딩 문구 없음
+[PASS] 첫 로드에 선렌더 숫자가 0으로 덮였다 올라가지 않음(깜빡임 0) — 기록 ['+290,000원']
+[PASS] 첫 로드에는 도장·밑줄 모션 재생 없음(값이 바뀐 뒤에만)
+
+## 2. 계산 일치 — 독립 파이썬 재계산 vs 화면
+[PASS] 프리셋 6종 × 카드 8장 = 48회 독립 재계산 일치 + 금액 '원' 표기 일치 — 전부 일치
+[PASS] 커스텀 소비(해외 100만·온라인 40만·편의점 5만) 재계산 일치 — 총 8장
+[PASS] 카운트업 종료 뒤 1위 순혜택 텍스트 = 계산값 — +290,000원 (data-net 290000)
+[PASS] 한 달 카드 소비 합계 텍스트 표시 — 550,000원
+[PASS] 화면 본문에 ₩ 기호 0(‘원’ 형식 단일)
+[PASS] 화면 본문 받침 조사 오류 0
+[PASS] 금액 tabular-nums 적용(#best-net · .ledger-net)
+[PASS] 계산 과정 줄: 카페 '기준 40,000원 × 10% × 50% 가정'
+[PASS] 계산 과정 줄: 편의점·월납요금 기준 금액 × 할인율 표시
+[PASS] 계산 과정 줄: 주유 0원의 2/7 가정 계산식 표시
+[PASS] 계산 과정 줄: 건당 한도 미반영 명시
+[PASS] 계산 과정 줄: 월 한도에 막힌 계산 전→후 표시(구어체)
+[PASS] 계산 과정에 연간 혜택·연회비 반영(Mr.Life)
+[PASS] NH 연회비 기준 문구 정정(모바일 선택지 제외)
+
+## 3. 내 소비 판정서 위계 — Hero = 내 소비 1위·순혜택, GenRank 1위는 보조 비교
+[PASS] 섹션 제목 = '내 소비 판정서' — 내 소비 판정서
+[PASS] Hero = 내 소비 1위 NH 올바른 FLEX +290,000원 — NH 올바른 FLEX / +290,000원
+[PASS] Hero 부제 = 연간 혜택 − 연회비 — 연간 혜택 300,000원 − 연회비 10,000원
+[PASS] Hero 핵심 1줄: 사람 말투(한도까지 받아요 + 전월실적, ≤40자) — 월 한도 25,000원 꽉 차 한도까지 받아요 · 전월실적 충족 (35자)
+[PASS] 보조 비교 = GenRank 1위 신한카드 Mr.Life +189,000원 — 신한카드 Mr.Life / +189,000원
+[PASS] GenRank 1위 판정 '이득' 도장 + 측정 주 라벨
+[PASS] 판정서 맨 위 순위 뒤집힘 한 문장(내 1위가 AI 1위보다 +101,000원 더 남아요) — 내 1위가 AI 1위보다 +101,000원 더 남아요
+[PASS] 판정서 최대 글자 = Hero 순혜택 금액, 차액은 13~15px 문장 — 최대 40px(best-net) vs 차액 13px · AI 1위 금액 22px
+[PASS] Hero가 보조 비교보다 위(위계 원복) — hero top -587 · compare top -421
+[PASS] .verdict-notes 4문단 요소 0
+[PASS] 판정서에 ‘반전’·‘시각화’ 문구 0
+[PASS] 1·2위 카드 옆 사람 한마디(1위 한도까지 받았어요 · 2위 커피·배달에서 갈렸어요) — 1위 커피·배달 등 4곳에서 한도까지 받았어요 / 2위 커피·배달에서 1위와 갈렸어요
+[PASS] 카드 행마다 배지 최대 1개(내 소비 1위/GenRank 1위/무실적 등) — [1, 1, 1, 1, 0, 0, 1, 1]
+[PASS] 1위=내 소비 1위 배지 · 2위=GenRank 1위 배지 단일
+[PASS] 순위 행 금액 크고 굵게(21px+·800) · 메타 13px — {'net': 22, 'netW': '800', 'meta': 13, 'nameH': [41, 41, 41, 41, 41, 41, 41, 41], 'quipH': [18, 18, 18, 18, 18, 18, 18, 18]}
+[PASS] 긴 카드명에서도 행 제목 높이 일정(2줄 고정) — [41, 41, 41, 41, 41, 41, 41, 41]
+[PASS] 설명 문단·카드명·한마디 잘림(overflow/ellipsis) 0 — 0개
+[PASS] 계산 근거 설명이 완전한 한 문장(구어체·중간 잘림 0) — 전부 플러스예요. 오른쪽으로 길수록 1년 순혜택이 커요. 카드 비교 30~40분 대신 1분, 카드사 약관과 내 소비로 계산했어요. ‘계산 과정’을 누르면 기준 금액과 가정이 보여요.
+[PASS] 소액 소비 → GenRank 1위 Mr.Life −15,000원 '손해' — 손해 / −15,000원
+[PASS] 소액 소비 Hero = 우리 카드의정석 2 SUPER +10,800원
+[PASS] 소액 소비 차액 +25,800원 문장 — 내 1위가 AI 1위보다 +25,800원 더 남아요
+[PASS] 소액 프리셋 받침 조사 오류 0('SUPER이' 없음)
+[PASS] 사회초년생 → GenRank 1위 '이득' +189,000원
+[PASS] 카페·배달 프리셋 → Mr.Life +201,000원 · 내 1위 NH +278,000원 · 차액 +77,000원
+[PASS] 전월실적 '거의 못 채움' → Mr.Life 혜택 0 · 순혜택 −15,000원 — 화면 -15000
+[PASS] 전월실적 못 채움 → '손해' + 이유 1줄 표시
+[PASS] 전월실적 '연 6개월만' → 6개월분만 계산 — annual=102000
+[PASS] 6개월 가정 이유 1줄 표시
+
+## 4. GenRank.com 연결 — 데이터가 보이는 곳마다 원문 링크 + 측정 주
+[PASS] Hero 카드명 링크 → GenRank 브랜드 페이지 — https://www.genrank.com/ko-kr/e/nh-%EC%98%AC%EB%B0%94%EB%A5%B8-flex
+[PASS] Hero에 GenRank 측정 주·종합 순위 표시 — GenRank 2026-52 종합 24위 ↗
+[PASS] GenRank 1위 비교 링크 → GenRank 브랜드 페이지 — https://www.genrank.com/ko-kr/e/%EC%8B%A0%ED%95%9C%EC%B9%B4%EB%93%9C-mr-life
+[PASS] 원장 8행 각각 GenRank 브랜드 페이지 링크 — 8/8
+[PASS] 원장 8행 메타에 측정 주+종합 순위 표기 — NH농협카드 · 신용카드 · GenRank 2026-52 종합 24위 ↗
+[PASS] 원장 헤더 후보 8장 기준에 GenRank 카테고리·질문 링크 — 2
+[PASS] 원장 헤더에 측정 주 명시
+[PASS] 상단·하단 '출처: GenRank.com'이 카테고리 링크
+[PASS] #why-ai 카드명 링크 → GenRank 브랜드 페이지 + 측정 주
+[PASS] 질문 줄 → GenRank 질문 페이지 + 질문별 페이지 링크 — ['https://www.genrank.com/ko-kr/q/financial-creditcards-best-general-6', 'questions/financial-creditcards-best-general-6/']
+[PASS] #why-ai 카테고리 링크 유지
+[PASS] 홈 전체 GenRank.com 링크 18개 이상 — 18개
+[PASS] 푸터 페이지 안내: 카드 8·질문 8·카테고리 1·GenRank 원문 링크 — {'cards': 8, 'qs': 8, 'cat': 1, 'g': True}
+
+## 5. 근거·기준·출처 모달 — #why-ai 1줄 접힘 · 번호 잔재 0 · 배경 inert
+[PASS] #why-ai 기본 접힘 + 높이 < 80px — open=False, h=46px
+[PASS] #why-ai 요약이 한 줄 — lines=1 · 239/239px
+[PASS] #why-ai 요약 ≤40자(점수·공식 인용 포함) — GenRank 1위 · 165.9점 · 공식 인용 10.2%
+[PASS] GenRank 1위 근거 펼침 동작
+[PASS] 종합 점수·순위 표시 — 165.9점 · 종합 1위 · GenRank 2026-52 신한카드 Mr.Life 페이지 ↗
+[PASS] 4주 언급 192답변 중 51회
+[PASS] 출처 성향 비중 표시(127건 기준)
+[PASS] AI 6곳별 언급 표 6행 — 6행
+[PASS] 상위 인용 도메인 표시
+[PASS] Mr.Life 근거 답변·공식 출처 비중 표시 — ‘신한카드 Mr.Life’ 관련 이번 주 답변 11건(전체 48건)이 인용한 53건 중 카드사 공식 3건(5.7%) · 비교사이트·매체 34건 · 포털·블로그·커뮤니티 16건 · 많이 본 곳: m.
+[PASS] '사회초년생 첫 신용카드' 질문 4주 언급 표시
+[PASS] 손익계산서 카드 8장 표시
+[PASS] 03·04 영역(#basis·#next-week)은 기본 닫힘 상태(모달 hidden)
+[PASS] 푸터 버튼 '출처·근거 보기' 노출(내부 검증 숫자 없음) — 출처·근거 보기
+[PASS] 버튼 클릭 → #doc-modal(role=dialog, aria-modal) 열림
+[PASS] 모달 열면 초점이 닫기 버튼으로 이동
+[PASS] 모달 열림 중 배경 스크롤 잠금(body.modal-open)
+[PASS] 모달 열림 중 배경(.wrap·.topbar·main) inert 적용 — {'wrap': True, 'topbar': True, 'mainInert': True, 'modalInert': False}
+[PASS] 푸터 버튼 aria-expanded=true 갱신
+[PASS] 모달에 modal-kicker·sec-label 번호 잔재 0
+[PASS] 카드 혜택 기준일 2026-12-21 표시(구어체)
+[PASS] 가정 목록에 카페·온라인 야간 50% 명시
+[PASS] 모달에 '전월실적이 뭐예요?' 안내 수록
+[PASS] 카드사 공식 출처 URL 링크 11개
+[PASS] 모달 출처 1줄(내부 검증 숫자 없이 GenRank.com 스냅샷 표기) — 데이터: GenRank.com 2026-52 스냅샷 · 카드사 공식 상품 페이지 확인 2026-12-21
+[PASS] 면책 문구 표시(구어체)
+[PASS] 다음 주 · 이번 주 후보 변동 표시
+[PASS] localStorage 저장 안내 문구 표시
+[PASS] 데스크톱(모달 열림) 파랑 계열 렌더 0개 (b > r+20) — 0개
+[PASS] 데스크톱(모달 열림) 이모지 0개 — 0개
+[PASS] 데스크톱(모달 열림) 둥근 모서리(radius > 6px) 0개 (펀치홀·원형 도장 제외) — 0개
+[PASS] 데스크톱(모달 열림) 박스 그림자 0개 (펀치홀·종이 바램 제외) — 0개
+[PASS] 데스크톱(모달 열림) 그라디언트/글로우 0개 (접힘선·절취선·세로접힘 제외) — 0개
+[PASS] 데스크톱(모달 열림) 모든 텍스트 대비 ≥ 4.5:1 — 최저 6:1 · 556개 노드
+[PASS] 데스크톱(모달 열림) 최소 글자 ≥ 13px — 최저 13px
+[PASS] 데스크톱(모달 열림) 터치 대상 높이 ≥ 44px — 전체 통과
+[PASS] 데스크톱(모달 열림) 텍스트 넘침·줄바꿈 깨짐 0 — 0개
+[PASS] 데스크톱(모달 열림) aria-live는 요약 노드 1곳만 — ['live-summary']
+[PASS] ESC로 모달 닫힘 + 초점 복귀 + 스크롤 잠금 해제
+[PASS] 모달 닫으면 배경 inert 해제
+[PASS] '닫기' 버튼으로 모달 닫힘
+[PASS] 배경(백드롭) 클릭으로 모달 닫힘
+[PASS] 화면 최하단에 측정 주·출처 1줄 유지 — 측정 주 2026-52 (2026-12-20) · 출처: GenRank.com
+[PASS] 화면 최하단에 면책 1줄 유지(구어체)
+[PASS] 상단 메타 '2026-52주 · 출처: GenRank.com' — 2026-52주 · 출처: GenRank.com
+[PASS] 상단 전표번호 NO. 2026-52-1220
+[PASS] footer가 main 밖에 있음
+[PASS] 콘솔/페이지 오류 없음(계산·모달 세션)
+
+## 6. 8장 손익계산서 — 동적 축(전부 플러스=0원 왼쪽 끝 100% / 음수 있을 때만 -영역) · 범례 · 정렬 토글 · 펄스
+[PASS] .bar-scale 요소 0
+[PASS] 전부 플러스 범례: 0원 · + 순혜택만 — 0원 전부 플러스 · + 순혜택 ▸
+[PASS] 전부 플러스일 때 '연회비 초과 손실' 반복 0 · '+ 순혜택' 1회 — 0 / 1
+[PASS] 원장 행에 '1년 순혜택' 라벨 반복 0
+[PASS] 8장 모든 행에 막대(.bar-fill) 존재 — 8개
+[PASS] 전부 플러스(스타터) → 8행 모두 mode-pos 동적 축
+[PASS] 동적 축: 0원 기준선이 트랙 왼쪽 끝에 붙음(왼쪽 절반 비움 0) — axisL 612.5 / trackL 613.0
+[PASS] 플러스 막대가 0원 왼쪽 끝에서 오른쪽으로 출발
+[PASS] 전부 플러스일 때 막대 길이 = 순혜택 ÷ 최대 순혜택(1위가 트랙 100%)
+[PASS] 1위 막대가 트랙 너비 95%+ 차도록 100% 확장 — 500/500
+[PASS] 막대 렌더 길이(transform scaleX)가 계산 비율과 일치
+[PASS] .bar-fill 상시 will-change 제거 — auto
+[PASS] 플러스 막대 잉크색(#1F1B16)
+[PASS] 정렬 토글 기본값 = 내 소비 순혜택순
+[PASS] GenRank 순위순 토글 → Mr.Life가 맨 위(내 소비 순혜택순은 NH 1위) — ['shinhan-mr-life', 'shinhan-deep-oil', 'samsung-mileage-platinum']
+[PASS] 정렬 토글 aria-pressed 상태 갱신
+[PASS] 정렬 토글 클릭은 입력 변경이 아니므로 펄스 0 — pulse 0
+[PASS] 내 소비 순혜택순 토글 복귀 → NH 1위
+[PASS] 음수 카드가 있을 때만 범례에 '연회비 초과 손실' 등장(1회)
+[PASS] 음수 카드가 있으면 mode-both로 왼쪽(-) 영역 열림
+[PASS] 혼합일 때 0원 기준선이 트랙 중앙 — axis 862.5 / mid 863.0
+[PASS] 손해 4장(소액 프리셋): 0원 기준선에서 왼쪽으로 빨간 막대 — 4개
+[PASS] 혼합일 때 막대 길이 = |순혜택| ÷ 최대 |순혜택| 비례
+[PASS] 입력(프리셋) 변경 → 순위가 바뀐 행에 하이라이트 펄스(is-pulsed) 적용
+[PASS] 펄스 CSS 애니메이션(rowPulse) 연결 — rowPulse
+
+## 7. 해진 종이 영수증 — 줄표 입력 · 톱니 절취선 · 세로 접힘 · 펀치홀 · 섬유 6% · 원형 도장
+[PASS] 옅게 바랜 서류지 바탕(#F4EFE6) + 시트(#F8F5EE) — body rgb(244, 239, 230) · sheet rgb(248, 245, 238)
+[PASS] 종이 모서리 바램(inset shadow) — rgba(31, 27, 22, 0.06) 0px 0px 26px 0px inset
+[PASS] 종이 섬유 질감 opacity 6% — ok
+[PASS] 한눈에 보이는 가로 접힘선 2개 이상 — 2개
+[PASS] 시트 귀퉁이 미세 접힘(.dog-ear)
+[PASS] 펀치 구멍 3개(데스크톱) — 3개
+[PASS] 영수증 톱니 절취선 2개(상·하 · 마스크 · aria-hidden) — [(1008, 8), (1008, 8)]
+[PASS] 세로 접힘선(.crease) 거의 안 보이게 완화(1px · alpha ≤ 0.02 · 본문 뒤 z-index 0) — 1px · z=0 · linear-gradient(to right, rgba(31, 27, 22, 0.016), rgba(31, 27, 
+[PASS] 원형 빨간 인주 도장(#B3261E · 번짐 필터)
+[PASS] 도장이 살짝 삐뚤게 기울어짐(rotate)
+[PASS] 모바일 스티키 도장도 원형 빨간 인주
+[PASS] 인주 번짐 SVG 필터 정의 존재
+[PASS] 소비 입력 = 영수증 줄표 9행(동일 테두리 상자 .cell 0)
+[PASS] 항목 행은 상자 테두리 없이 점선 구분 + 점선 리더 — {'n': 9, 'cells': 0, 'h': 44, 'borderTop': '0px', 'borderLeft': '0px', 'borderBottomStyle': 'dotted', 'leaderStyle': 'dotted', 'align': 'right', 'units': 9, 'labelFont': 13}
+[PASS] 줄표 행 높이 44px · 금액 우측 정렬 · '원' 단위 9개 — h=44 label=13px
+[PASS] 입력 9칸 옅은 배경음영(인쇄 글자와 구분) — rgb(236, 229, 215)
+[PASS] 입력 9칸 분명한 밑줄(2px solid) — 2px solid
+[PASS] 입력 9칸 연필 편집 아이콘 표시 — 9개
+[PASS] 입력 포커스 링 + 잉크 밑줄 — solid 2px
+[PASS] 2열 마지막 9번째 항목이 한 줄 전체를 차지(왼쪽 홀로 남지 않음) — 9번째 372px / 행 372px
+[PASS] 합계 행 옅은 배경음영으로 입력 행과 분리 — rgba(31, 27, 22, 0.067)
+[PASS] 합계 행 상단 경계선 — 1px solid
+
+## 7b. D1 최종 6가지 마무리 — 동적 설명 · 접힘선 · 입력 최소 너비 · 구분자 · 행 정렬·링크 줄간격·푸터 여백 · 한도 도달 이유
+[PASS] 전부 플러스(mode-pos) → .ledger-sub에 왼쪽 빨간 막대 설명 없음(차트와 문구 일치) — 전부 플러스예요. 오른쪽으로 길수록 1년 순혜택이 커요. 카드 비교 30~40분 대신 1분, 카드사 약관과 내 소비로 계산했어
+[PASS] Hero 1줄에 월 한도 25,000원 도달 이유 명시(≤40자 · 모바일 한 줄) — 월 한도 25,000원 꽉 차 한도까지 받아요 · 전월실적 충족 (35자)
+[PASS] 원장 헤더 1줄: NH는 4개 항목 월 한도 합 25,000원에 꽉 차 +290,000원 그대로 — NH 올바른 FLEX는 커피, 배달, 교통·통신, 쇼핑·편의점 4개 항목의 월 한도 합 25,000원에 꽉 차서, 소비가 늘어도 1년 순혜택은 +290,000원 그대로예요.
+[PASS] 통계 한 줄 사이 가운데 점 · 구분자(연간 혜택 · 연회비 · 월 혜택 · 적용 개월) — 연간 혜택300,000원 ·연회비10,000원 ·월 혜택25,000원 ·적용 개월12개월
+[PASS] 배지 없는 5·6위 행: 빈 배지 간격 제거(메타→한마디 6px 이내) — [{'id': 'shinhan-deep-oil', 'badges': 0, 'bdH': 0, 'gap': 3, 'metaTop': 47}, {'id': 'shinhan-sol-travel-check', 'badges': 0, 'bdH': 0, 'gap': 3, 'metaTop': 47}]
+[PASS] 배지 유무와 무관하게 메타 줄 위치 통일(2~8위) — [47, 47, 47, 47, 47, 47, 47]
+[PASS] 소개 문단 인라인 링크 줄 간격 정상(줄 높이만큼만) + 링크 터치 높이 44px 유지 — {'basis': {'h': 40.3, 'lh': 20.2, 'slack': -0.0}, 'footer': {'h': 20.1, 'lh': 20.2, 'slack': -0.0}, 'links': [44, 44, 44]}
+[PASS] 푸터 뒤 하단 여백 정리(데스크톱 ≤24px) — 17px
+[PASS] 입력칸 최소 너비 72px 고정(주유 0원 포함 9칸 · 데스크톱) — [72, 72, 72, 72, 72, 72, 72, 72, 72]
+[PASS] 음수 카드가 있을 때(mode-both)만 .ledger-sub에 왼쪽 빨간 막대 설명 표시 — 오른쪽은 플러스, 왼쪽 빨간 막대는 연회비가 더 커서 손해예요. 카드 비교 30~40분 대신 1분, 카드사 약관과 내 소비로 
+[PASS] 78만 원 프리셋도 NH +290,000원 그대로인 이유(월 한도 25,000원 도달)가 Hero·원장 헤더에 표시
+
+## 8. 상태 UI — 빈 결과·오류·느린 응답·지난 주·치명 오류 (JS가 상태 시에만 문구 삽입)
+[PASS] ?mock=empty → JS가 빈 결과 문구 삽입(결과·스티키 숨김)
+[PASS] 빈 결과 카드가 머리글 아래(입력 패널 위) 첫 화면에 노출 — empty 138~372 / input top=372
+[PASS] 빈 결과 상태에서도 한 달 합계 표시
+[PASS] 빈 결과 '다시 불러오기' → 정상 결과 복귀 — NH 올바른 FLEX
+[PASS] ?mock=error → 오류 배너 + 다시 불러오기 삽입
+[PASS] 오류 배너가 입력 패널 위 첫 화면에 노출 — banner 138~271 / input top=271
+[PASS] API 오류 시 인라인 스냅샷으로 결과 유지(폴백)
+[PASS] 오류 후 '다시 불러오기' → 배너 해제
+[PASS] ?mock=slow → 스켈레톤 + '불러오는 중' 문구 삽입
+[PASS] 느린 응답 스켈레톤이 입력 패널 위 첫 화면에 노출
+[PASS] 느린 응답 후 결과 렌더 — +290,000원
+[PASS] ?mock=stale → '지난 주 기준' 배너
+[PASS] 지난 주 기준 상태에서도 결과 표시·배너 첫 화면 노출
+[PASS] ?mock=fatal → 치명 오류 카드 삽입(입력·판정서 숨김)
+[PASS] 치명 오류 카드가 첫 화면에 노출
+[PASS] 치명 오류 카드에 '다시 불러오기' 버튼
+
+## 9. 모바일 390×844 — 첫 화면 Hero·보조 비교·도장·스티키 바 · 프리셋 안내 · 접근성 실측
+[PASS] 가로 오버플로 없음 — scrollWidth=390 / innerWidth=390
+[PASS] 소비 입력 2열 영수증 줄표(모바일) — 164px 164px
+[PASS] 첫 화면에 사용자·순간 문장(첫 월급·전날 밤) 노출 — user-line 84~119
+[PASS] 첫 화면 안에 소비 입력 9행 — 246~466
+[PASS] 첫 화면 안에 Hero(내 소비 1위 카드명·+290,000원) 전체 노출 — hero 592~731
+[PASS] 첫 화면 안에 GenRank 1위 비교 금액·차액 줄·원형 도장 노출(가림 0) — compare 731~816 · note bottom 813 · stamp 735~811
+[PASS] 결과 섹션(Hero)이 보이는 첫 화면 → 하단 스티키 바 자동 숨김(IntersectionObserver)
+[PASS] 한 화면(390×844)에 이득 도장 2개 뜨는 현상 0 — 보이는 도장 1개
+[PASS] 모바일 Hero 금액 32px+
+[PASS] 모바일 차액은 16px 이하 문장
+[PASS] 스티키 바 링크 → 판정서(#statement) 이동 유지
+[PASS] 판정서 바로 아래 약관 기준일 + 신뢰 한 줄 배치 — terms 817~834 · trust 835~869
+[PASS] GenRank 1위 근거(#why-ai)는 접힌 1줄 블록 — why top=872 h=46px
+[PASS] 모바일 프리셋 6개 그리드 — 잘림·겹침·가로 스크롤 0, '5개 ▸' 버튼 제거 — 3열 · n=6 · sw/cw 334/334 · clipped=False overlap=False
+[PASS] 78만 원 프리셋 유지 동작(합계 780,000원 · NH +290,000원 · Mr.Life +267,000원) — 780,000원 / +290,000원
+[PASS] 모바일 입력칸 최소 너비 72px(주유 0원 포함 · 탭하기 쉬움) — [72, 72, 72, 72, 72, 72, 72, 72, 72]
+[PASS] 모바일 배지 없는 5·6위 행 빈 간격 0 — [{'id': 'shinhan-deep-oil', 'badges': 0, 'bdH': 0, 'gap': 3}, {'id': 'shinhan-sol-travel-check', 'badges': 0, 'bdH': 0, 'gap': 3}]
+[PASS] 모바일 소개 문단 링크 줄 간격 정상 · 푸터 뒤 여백 정리(≤24px) — slack=-0.0 · footerGap=13px
+[PASS] 모바일 파랑 계열 렌더 0개 (b > r+20) — 0개
+[PASS] 모바일 이모지 0개 — 0개
+[PASS] 모바일 둥근 모서리(radius > 6px) 0개 (펀치홀·원형 도장 제외) — 0개
+[PASS] 모바일 박스 그림자 0개 (펀치홀·종이 바램 제외) — 0개
+[PASS] 모바일 그라디언트/글로우 0개 (접힘선·절취선·세로접힘 제외) — 0개
+[PASS] 모바일 모든 텍스트 대비 ≥ 4.5:1 — 최저 6:1 · 489개 노드
+[PASS] 모바일 최소 글자 ≥ 13px — 최저 13px
+[PASS] 모바일 터치 대상 높이 ≥ 44px — 전체 통과
+[PASS] 모바일 텍스트 넘침·줄바꿈 깨짐 0 — 0개
+[PASS] 모바일 aria-live는 요약 노드 1곳만 — ['live-summary']
+[PASS] 순위 목록을 보고 있을 때도(결과 섹션) 스티키 바 숨김
+[PASS] 최대 금액 입력에서도 줄표 행·페이지 가로 넘침 0 — {'sw': 390, 'iw': 390, 'over': []}
+[PASS] 모바일(전체 펼침) 파랑 계열 렌더 0개 (b > r+20) — 0개
+[PASS] 모바일(전체 펼침) 이모지 0개 — 0개
+[PASS] 모바일(전체 펼침) 둥근 모서리(radius > 6px) 0개 (펀치홀·원형 도장 제외) — 0개
+[PASS] 모바일(전체 펼침) 박스 그림자 0개 (펀치홀·종이 바램 제외) — 0개
+[PASS] 모바일(전체 펼침) 그라디언트/글로우 0개 (접힘선·절취선·세로접힘 제외) — 0개
+[PASS] 모바일(전체 펼침) 모든 텍스트 대비 ≥ 4.5:1 — 최저 6:1 · 487개 노드
+[PASS] 모바일(전체 펼침) 최소 글자 ≥ 13px — 최저 13px
+[PASS] 모바일(전체 펼침) 터치 대상 높이 ≥ 44px — 전체 통과
+[PASS] 모바일(전체 펼침) 텍스트 넘침·줄바꿈 깨짐 0 — 0개
+[PASS] 모바일(전체 펼침) aria-live는 요약 노드 1곳만 — ['live-summary']
+[PASS] 카드 행 내부 가로 넘침 없음
+[PASS] 모바일 프리셋 클릭 → 판정·Hero 금액·차액 갱신 — 손해 / +10,800원
+[PASS] 모바일에서 #doc-modal이 하단 드로어로 열림(화면 폭 가득·하단 고정) — {'shown': True, 'bottom': 844, 'modalBottom': 844, 'w': 390}
+[PASS] 모바일 콘솔/페이지 오류 없음
+[PASS] 고밀도 화면(DPR 2 · 390px)에서도 첫 화면 문장 2줄 유지 · Hero·도장·차액 줄 844px 안 + 스티키 숨김 — {'lines': 2, 'ulH': 35, 'hero': 730, 'cmp': 815, 'stamp': 810, 'stickyHidden': True, 'sw': 390, 'iw': 390}
+[PASS] 짧은 화면(390×500): 입력 구간만 보일 때 하단 스티키 바 자동 노출 — {'inp': {'top': 128, 'bottom': 564, 'shown': True}, 'st': {'top': 568, 'bottom': 3233, 'shown': True}, 'hero': {'top': 592, 'bottom': 731, 'shown': True}, 'sticky': {'top': 430, 'bottom': 500, 'shown': True}, 'stickyHidden': False, 'ih': 500}
+[PASS] 같은 화면에서 판정서로 스크롤 → 스티키 바 자동 숨김 — {'stickyHidden': True, 'shown': False, 'y': 440}
+[PASS] 다시 위 입력 구간으로 돌아오면 스티키 바 다시 노출(결과 없음) — {'stickyHidden': False, 'shown': True}
+
+## 10. 데스크톱 1280×800 — 2단 문서·첫 화면 Hero·접근성 실측
+[PASS] 가로 오버플로 없음 — scrollWidth=1280 / innerWidth=1280
+[PASS] 데스크톱 2단 문서(입력 좌 · 판정서 우) — 372px 532px
+[PASS] 입력 2열 영수증 줄표 — 183px 183px
+[PASS] 좌 입력·우 판정서가 첫 화면에 나란히 — input right=553 · statement left=581
+[PASS] 데스크톱 첫 화면(1280×800)에 Hero·GenRank 1위 비교·도장 — hero 342 · compare 443 · stamp 440
+[PASS] 첫 화면 아래쪽에 8장 손익계산서 시작 노출 — ledger-head top=533
+[PASS] 데스크톱 입력 패널 sticky
+[PASS] 데스크톱 #why-ai 접힘 1줄 — h=46px
+[PASS] h1 24px(데스크톱)
+[PASS] 데스크톱 Hero 금액 40px · 차액 문장과 2배+ 차이 — hero 40px · delta 13px
+[PASS] 데스크톱에서 모바일 스티키 바 숨김
+[PASS] 데스크톱에서 #doc-modal 기본 숨김
+[PASS] 해진 명세서 흔적 요소(접힘선·귀퉁이·톱니·세로접힘) 존재
+[PASS] 인주 도장 번짐 SVG 필터(#ink-bleed) 인라인 적용
+[PASS] 데스크톱 프리셋 6개 그리드 — 잘림·겹침·가로 스크롤 0 — {'cols': 3, 'n': 6, 'sw': 372, 'cw': 372, 'within': True, 'clipped': False, 'overlap': False}
+[PASS] 데스크톱 정렬 토글(내 소비 순혜택순 기본) 존재
+[PASS] ‘영수증 결과 한 장 저장(PNG)’ 버튼 → 1080×1520 PNG 다운로드 — 첫카드-손익계산서-2026-52.png · (1080, 1520) · 232,719 bytes
+[PASS] PNG 저장 후 버튼 안내 문구 표시
+[PASS] PNG 저장 안내 문구가 잠시 뒤 원래대로 복귀
+[PASS] 데스크톱 파랑 계열 렌더 0개 (b > r+20) — 0개
+[PASS] 데스크톱 이모지 0개 — 0개
+[PASS] 데스크톱 둥근 모서리(radius > 6px) 0개 (펀치홀·원형 도장 제외) — 0개
+[PASS] 데스크톱 박스 그림자 0개 (펀치홀·종이 바램 제외) — 0개
+[PASS] 데스크톱 그라디언트/글로우 0개 (접힘선·절취선·세로접힘 제외) — 0개
+[PASS] 데스크톱 모든 텍스트 대비 ≥ 4.5:1 — 최저 6:1 · 490개 노드
+[PASS] 데스크톱 최소 글자 ≥ 13px — 최저 13px
+[PASS] 데스크톱 터치 대상 높이 ≥ 44px — 전체 통과
+[PASS] 데스크톱 텍스트 넘침·줄바꿈 깨짐 0 — 0개
+[PASS] 데스크톱 aria-live는 요약 노드 1곳만 — ['live-summary']
+[PASS] 데스크톱 콘솔/페이지 오류 없음
+
+## 11. 모션·P1 — 값이 바뀐 순간에만 · 아코디언 상태 유지 · 막대 재애니메이션 0 · 커서 보존
+[PASS] 판정이 바뀐 순간에만 원형 도장 '쾅' 모션 1회(종료 후 클래스 제거)
+[PASS] 1위 변경 시 연필 밑줄 드로잉 재생
+[PASS] 1위 변경 시 원장 순번 연필 동그라미(.pencil-circle) 드로잉 재생
+[PASS] 카운트업 easeOutCubic 후 최종 금액 수렴(+10,800원) — 중간 +78,637원 → 최종 +10,800원
+[PASS] 차액·도장 최종값 수렴(+25,800원 · 손해)
+[PASS] 모션 종료 후 실행 중인 애니메이션 0 — running=0
+[PASS] 같은 판정 반복(사회초년생→주유)에는 도장·밑줄 재생 안 함 — {'stamp': False, 'underline': False, 'word': '이득'}
+[PASS] 아코디언 클릭 펼침(0fr→1fr) — h=597px
+[PASS] 아코디언 클릭 닫힘 — open=False h=46px
+[PASS] 아코디언 키보드 Enter 동작
+[PASS] 아코디언 키보드 Enter 닫힘
+[PASS] ‘계산 과정’을 펼친 채 입력을 바꿔도 닫히지 않고 유지 — before 997px → after 997px
+[PASS] 입력 변경 시 막대 8개가 0으로 되돌아가 재애니메이션되지 않음 — scale=1.000 즉시렌더=1.000 running=0
+[PASS] 천 단위 콤마 재삽입 시 커서 위치 보존(4→5 교체 후 커서 1) — {'v': '50,000', 's': 1}
+[PASS] Hero 금액 고정폭 숫자(tabular-nums) 유지
+[PASS] prefers-reduced-motion: 즉시 최종 상태 — {'net': '+290,000원', 'stampAnim': False, 'anim': 'none', 'trans': '0s', 'barTrans': '0s'}
+[PASS] prefers-reduced-motion: 프리셋 전환도 즉시 최종 금액 — +10,800원
+[PASS] prefers-reduced-motion: 아코디언 즉시 펼침 — {'open': True, 'h': 798}
+[PASS] reduced-motion 콘솔/페이지 오류 없음
+
+## 12. 저장(localStorage) — 천 단위 표시·클램프·다시 열기
+[PASS] 숫자 입력 천 단위 표시(450000 → 450,000) — 450,000
+[PASS] 입력 중 최대값 클램프(편의점 최대 500,000) — 500,000
+[PASS] 새로고침 뒤 저장한 소비·전월실적 유지 — fuel=450,000, convenience=500,000, performance=half
+[PASS] 저장된 입력 안내 문구 표시(모달)
+[PASS] 이번 주 후보 변동 표시
+[PASS] 저장된 소비로 다시 계산된 원장 값 일치
+
+## 12b. 공유·북마크 URL 상태 — 주소창에 내 소비 담기 · 첫 방문은 깨끗한 URL · 링크 복사
+[PASS] 첫 방문·기본 URL은 파라미터 없이 55만 원 스타터 프리셋으로 즉시 렌더 — ''
+[PASS] URL 파라미터(?spend=…&perf=half)로 내 소비·전월실적 그대로 복원 — perf=half · ['50,000', '80,000', '120,000', '60,000']
+[PASS] 공유 URL의 소비로 계산한 원장 값 일치 — best=140000원
+[PASS] 입력 변경 시 주소창 링크(?spend=…&perf=…) 자동 갱신 — 50000,90000,120000,60000,60000,180000,40000,0,150000
+[PASS] localStorage를 비워도 URL만으로 같은 소비 상태 유지(북마크·공유)
+[PASS] 실사용 문구 — ‘예시·샘플·데모·준비 중’ 가짜 문구 0
+[PASS] URL 상태 세션 콘솔/페이지 오류 없음
+[PASS] 푸터 ‘이 소비 링크 복사’ 버튼 노출
+[PASS] 링크 복사 옆 짧은 안내('주소엔 내 소비 금액만 담겨요') 노출
+[PASS] 링크 복사 클릭 → 현재 소비가 담긴 주소를 클립보드에 복사 — ?spend=20000%2C120000%2C250000%2C50000%2C50000%2C60000%2C0%2
+[PASS] 복사 안내 문구가 잠시 뒤 원래대로 복귀
+[PASS] 링크 복사 세션 콘솔/페이지 오류 없음
+
+## 13. SEO 하위 페이지 — 카드 8·질문 8·카테고리 1 = 17페이지 · sitemap.xml · robots.txt · og.png
+[PASS] robots.txt 허용 + sitemap 안내 — HTTP 200
+[PASS] sitemap.xml 18개 URL(홈 + 17페이지) — HTTP 200 · 18개
+[PASS] og.png 1200×630 공유 그림 — (1200, 630)
+[PASS] 카드별 페이지 8개 모두 200 — 8/8
+[PASS] 카드별 페이지마다 고유 title·meta description(카드명·2026-52)
+[PASS] 카드별 페이지마다 og:image·twitter·canonical
+[PASS] 카드별 페이지 h1 1개 + 계산기 홈 링크
+[PASS] 카드별 페이지 첫 HTML에 실제 순위·계산 결과 수치 포함
+[PASS] 카드별 페이지에 GenRank 브랜드·카테고리 원문 링크
+[PASS] NH 카드 페이지: 사회초년생 +290,000원 · 종합 24위 · 33.9점 — HTTP 200
+[PASS] Mr.Life 카드 페이지: 55만 스타터 +189,000원 · 165.9점 · 종합 1위
+[PASS] 질문별 페이지 8개 모두 200
+[PASS] 질문별 페이지마다 canonical·og:image·twitter·title·h1
+[PASS] 질문별 페이지 첫 HTML에 질문 원문·상위 3개 카드·언급 횟수 포함
+[PASS] 질문별 페이지에 GenRank 질문 원문 링크 + 계산기 홈 링크
+[PASS] 사회초년생 질문 페이지: 원문 + NH 10회 포함
+[PASS] 카테고리 페이지 200 + canonical·og:image — HTTP 200
+[PASS] 카테고리 페이지: 1위 Mr.Life·165.9점·179개·변동 26→15
+[PASS] 카테고리 페이지: GenRank 카테고리 원문 링크 + 질문 8개 링크
+[PASS] sitemap.xml 18개 URL 모두 200(라이브·로컬 기준) — 18/18
+[PASS] 홈에서 링크한 17개 하위 페이지 모두 200 — 전부 200
+
+## 14. 본문 내부 검증 숫자 비노출 · 출처 표기 · 페이지 오류
+[PASS] 콘솔·페이지 오류 없음(전체 세션)
+[PASS] 푸터 버튼·본문에 내부 검증 숫자(검증 N/N) 0 — 출처·근거 보기
+[PASS] 모달 출처 줄에 내부 검증 수치 0 · GenRank 스냅샷 표기 — 데이터: GenRank.com 2026-52 스냅샷 · 카드사 공식 상품 페이지 확인 2026-12-21
+[PASS] 보고서식 문구('피드백'·'검증 통과') 본문 0
