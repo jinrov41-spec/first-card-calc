@@ -4,17 +4,99 @@
 
 첫 월급을 받고 첫 신용카드를 만들기 직전, 전날 밤 내 소비로 직접 따져보는 카드 손익계산서입니다. 이번 주 GenRank 신용카드 8장(종합 1~7위 + ‘사회초년생 첫 신용카드’ 질문 2위)에 **내 월 소비 9항목**을 넣으면, 카드사 공식 약관 기준 **1년 순혜택(연간 혜택−연회비)** 과 **내 소비 기준 1위 카드**를 바로 계산합니다. GenRank 2026-52 종합 1위(신한카드 Mr.Life)가 내 소비에선 이득인지 손해인지도 도장으로 판정합니다. 기본 프리셋은 **첫 월급 기준 55만 원대 소비**이고, 기존 78만 원 프리셋도 그대로 고를 수 있습니다.
 
+## 심사위원 5초 확인 (D4 · 2026-12-22)
+
+> 아래 코드·줄 번호는 이 저장소의 실제 파일에서 그대로 인용했고, `scripts/verify_ui.py` **13c 절**이 README 인용과 실제 코드 줄을 자동 대조합니다.
+
+### 1. 실행 방법 — 3줄
+
+```bash
+# ① 정적 HTML 직접 열기 (서버·빌드·의존성 0개 · data/*.js 를 상대 경로로 읽음)
+open index.html                 # Windows: start index.html · 또는 브라우저에 index.html 경로(file://)
+# ② 로컬 정적 서버로 열기
+python3 -m http.server 8000     # → http://127.0.0.1:8000/
+# ③ Playwright 실제 화면·계산 자동 검증 (390×844 모바일 · 1280×800 데스크톱)
+python3 scripts/verify_ui.py --out data/ui-verification.txt
+```
+
+- Chromium이 별도 라이브러리를 요구하는 환경: `LD_LIBRARY_PATH=/workspace/libs/usr/lib/x86_64-linux-gnu python3 scripts/verify_ui.py`. 의존성은 `pip install playwright && python3 -m playwright install chromium`뿐이고 API 키·로그인·비용은 없습니다.
+
+### 2. 빈 결과·느린 응답·오류 — 실제 작동 근거
+
+| 상태 | `index.html` 컨테이너 | `app.js` 함수·줄 | 화면 |
+|---|---|---|---|
+| 느린 응답(1.2초+) | `index.html:74` `<div id="slow-skeleton" class="state-card" hidden>` | `app.js:214 function showSkeleton()` · `app.js:1857` `slowTimer`(1200ms) | 스켈레톤 3줄 + `최신 측정 주를 불러오는 중…` |
+| 빈 결과 | `index.html:75` `<div id="empty-state" class="state-card" hidden>` | `app.js:232 function showEmpty()` · `app.js:717` `rankings_top.length === 0 → showEmpty()` | `이번 주 GenRank 신용카드 후보 데이터가 비어 있어요` + `다시 불러오기` |
+| 오류(API 503·네트워크) | `index.html:73` `<div id="state-banner" role="status" hidden>` | `app.js:159 function setBanner(kind, text, showRetry)` · `app.js:1881` `.catch(function (err) {` | `오류 ·` 배너 + `다시 불러오기`, 인라인 스냅샷(`data/week-latest.js` → `window.__FIRST_CARD_SNAPSHOT__`, `app.js:19`)으로 계산 유지 |
+| 지난 주 기준 | 같은 `#state-banner` | `app.js:1844 function isStaleSnapshot(snap)` · `app.js:1854 function refresh()` | `지난 주 기준 ·` 배너 |
+| 치명 오류 | `index.html:76` `<div id="fatal-state" class="state-card" hidden>` | `app.js:253 function showFatal()` · `app.js:714` `if (!state.rules || !state.snapshot) { showFatal(); return; }` | `계산에 필요한 데이터를 불러오지 못했어요` + `다시 불러오기` |
+
+- 바로 재현: `index.html?mock=empty` · `?mock=slow` · `?mock=error` · `?mock=stale` · `?mock=fatal` (`app.js:2072~2106`의 `state.mock === ...` 분기 · `?mock=slow`는 2.2초 뒤 정상 결과로 복귀).
+- 자동 검증(`scripts/verify_ui.py` **8. 상태 UI** 절): `?mock=empty → JS가 빈 결과 문구 삽입(결과·스티키 숨김)` · `?mock=error → 오류 배너 + 다시 불러오기 삽입` · `API 오류 시 인라인 스냅샷으로 결과 유지(폴백)` · `?mock=slow → 스켈레톤 + '불러오는 중' 문구 삽입` · `?mock=stale → '지난 주 기준' 배너` · `?mock=fatal → 치명 오류 카드 삽입(입력·판정서 숨김)`.
+
+### 3. 자동 갱신 일정 — `.github/workflows/refresh.yml` 원문
+
+```yaml
+on:
+  schedule:
+    # 매주 월요일 00:15 KST (일요일 15:15 UTC)
+    - cron: "15 15 * * 0"
+  workflow_dispatch:
+```
+
+- 같은 파일의 단계: `scripts/fetch_genrank.py --out-dir data`(GenRank API v2, `secrets.GENRANK_API_KEY`) → `scripts/sync_rules_js.py` → `scripts/build_pages.py` → `scripts/bake_static.py` → 바뀐 주만 `git commit`·`git push`.
+
+### 4. 하위 17페이지 개별 OG 메타 — 실제 `<meta property="og:image">`
+
+- 카드 8 예 (`cards/nh-올바른-flex/index.html`):
+
+```html
+<meta property="og:image" content="https://jinrov41-spec.github.io/first-card-calc/og/cards/nh-%EC%98%AC%EB%B0%94%EB%A5%B8-flex.png">
+```
+
+- 질문 8 예 (`questions/credit-cards-offer-rewards-ko/index.html`):
+
+```html
+<meta property="og:image" content="https://jinrov41-spec.github.io/first-card-calc/og/questions/credit-cards-offer-rewards-ko.png">
+```
+
+| 구분 | 개별 `og:image` 파일 (모두 1200×630) |
+|---|---|
+| 카드 8 (`og/cards/`) | `og/cards/nh-%EC%98%AC%EB%B0%94%EB%A5%B8-flex.png` · `og/cards/%EC%8B%A0%ED%95%9C%EC%B9%B4%EB%93%9C-mr-life.png` · `og/cards/%EC%8B%A0%ED%95%9C%EC%B9%B4%EB%93%9C-deep-oil.png` · `og/cards/%EC%82%BC%EC%84%B1%EC%B9%B4%EB%93%9C-mileage-platinum-%EC%8A%A4%EC%B9%B4%EC%9D%B4%ED%8C%A8%EC%8A%A4.png` · `og/cards/%ED%95%98%EB%82%98-%ED%8A%B8%EB%9E%98%EB%B8%94%EB%A1%9C%EA%B7%B8.png` · `og/cards/%ED%98%84%EB%8C%80%EC%B9%B4%EB%93%9C-zero-edition3-%ED%95%A0%EC%9D%B8%ED%98%95.png` · `og/cards/%EC%8B%A0%ED%95%9C-sol%ED%8A%B8%EB%9E%98%EB%B8%94-%EC%B2%B4%ED%81%AC.png` · `og/cards/%EC%9A%B0%EB%A6%AC-%EC%B9%B4%EB%93%9C%EC%9D%98%EC%A0%95%EC%84%9D-2-super.png` |
+| 질문 8 (`og/questions/`) | `og/questions/credit-cards-offer-rewards-ko.png` · `og/questions/financial-creditcards-best-general.png` · `og/questions/financial-creditcards-best-general-2.png` · `og/questions/financial-creditcards-best-general-3.png` · `og/questions/financial-creditcards-best-general-4.png` · `og/questions/financial-creditcards-best-general-5.png` · `og/questions/financial-creditcards-best-general-6.png` · `og/questions/financial-creditcards-best-general-7.png` |
+| 카테고리 1 | `og/services-financial-creditcards.png` |
+
+---
+
+### 약관 교차로 찾은 숨은 함정 2 (D4 · 2026-12-22)
+
+판정서 상단(GenRank 1위 비교 아래·발견 3 위)에 **GenRank AI 순위 × 카드사 공식 약관 8종(전월 실적·월 통합할인한도·연회비) × 내 소비**를 교차 계산해서만 드러나는 숨은 함정 2개를 배치했습니다. 정적 HTML에 베이크되고, 소비·전월실적을 바꾸면 즉시 다시 계산됩니다.
+
+| 함정 | 교차 계산 (사회초년생 550,000원 기준) | 코드 |
+|---|---|---|
+| **01 전월 실적 절벽·손익분기** | AI 1위 신한카드 Mr.Life(약관 전월 실적 300,000원·연회비 15,000원): 딱 300,000원이면 1년 **+86,460원**, 1원 모자란 299,999원이면 혜택 0원+연회비만 나가 **−15,000원**(낙차 101,460원). 내 소비 550,000원은 손익분기 300,000원보다 250,000원 위. 내 1위 NH 올바른 FLEX는 전월 실적 300,000원에서 관리비·공과금 170,000원(30.9%)이 실적에서 빠지므로 **손익분기 월 434,211원**(지금 실적 380,000원·80,000원 여유). 실적 절벽 카드 4장 vs 무실적 4장. | `calc.js` `cliffInfo()` · `breakEvenTotal()` |
+| **02 표기 할인율 착시** | AI 1위 Mr.Life: 약관 표기 최고 **10.0%** → 할인 대상 항목에 다 넣으면 5.8% → 월 통합할인한도에 월 **15,000원**이 잘려 내 소비 실효 **3.1%**. 내 1위 NH: 표기 **50.0%** → 대상 항목 7.4% → 한도에 월 15,900원 잘려 실효 **4.5%**. 8장 교차표(표기·실효·한도 잘림, 격차 큰 순) — Deep Oil 10.0%→0.6% · SOL트래블 체크 5.0%→0.5% · 우리 카드의정석 2 SUPER 2.0%→1.4%. | `calc.js` `headlineRate()` · `app.js:1010 function renderTraps(result)` |
+
+- 실효 할인율 = 1년 혜택 ÷ (월 소비×12) · 표기 = 약관 할인·적립률 중 최고(삼성 MILEAGE는 1마일=15원 가정으로 3.0%) · 한도 잘림 = 월 한도 적용 전 이론 혜택 − 실제 월 혜택.
+- 동적 확인: 소액 소비(260,000원) → Mr.Life 1년 −15,000원·실효 0.0%, 300,000원이면 +90,228원 / 주유 많은 직장인 → Deep Oil 실효 2.0%, NH 손익분기 405,634원 / 관리비·공과금 0원으로 수정 → NH 손익분기 300,000원 / 전월실적 ‘거의 못 채움’ → 실적 카드 실효 0.0%.
+- 검증: `scripts/verify_ui.py` **13c 절** — 정적 베이크·동적 재계산·8장 교차표 독립 미러 대조·모바일 390 가독성·README 인용 대조.
+
+---
+
 <p>
   <img src="data/ui-mobile-390.png" width="300" alt="모바일 390×844 첫 화면 — 내 소비 1위 NH 올바른 FLEX +290,000원과 GenRank 1위 Mr.Life 비교">
-  <img src="data/ui-mobile-390-findings.png" width="300" alt="모바일 390×844 이번 주 AI 카드 추천 판정 · 발견 3 — 차액 101,000원 · 카드사 공식 10.2% · AI 6곳 1순위 4갈래">
+  <img src="data/ui-mobile-390-traps.png" width="300" alt="모바일 390×844 약관 교차로 찾은 숨은 함정 2 — 전월 실적 절벽 300,000원·손익분기 434,211원 · 표기 10.0% → 실효 3.1% 교차표 8장">
 </p>
 <p>
+  <img src="data/ui-mobile-390-findings.png" width="300" alt="모바일 390×844 이번 주 AI 카드 추천 판정 · 발견 3 — 차액 101,000원 · 카드사 공식 10.2% · AI 6곳 1순위 4갈래">
   <img src="data/ui-mobile-390-ledger.png" width="300" alt="모바일 390×844 카드별 손익계산서 8장">
+</p>
+<p>
   <img src="data/ui-mobile-390-revisit.png" width="300" alt="모바일 390×844 발급 전 체크리스트 3(공식 약관 링크·공식 페이지 버튼)과 다음 주에 다시 보기(.ics·저장 배지)">
 </p>
 <p><img src="data/ui-desktop-1280.png" width="720" alt="데스크톱 1280×800 첫 화면 — 좌 입력·우 판정서 2단"></p>
 
-> 위 5장은 Playwright Chromium으로 **실제 화면을 390×844(모바일)·1280×800(데스크톱)에서 렌더 캡처**한 파일입니다(`data/*.png`). 모바일 캡처는 DPR 2(실기기 밀도)로 찍었습니다.
+> 위 6장은 Playwright Chromium으로 **실제 화면을 390×844(모바일)·1280×800(데스크톱)에서 렌더 캡처**한 파일입니다(`data/*.png`). 모바일 캡처는 DPR 2(실기기 밀도)로 찍었습니다.
 
 ### 0051 AI 출석부 벤치마킹 보강 (D3 · 2026-12-22)
 
@@ -270,7 +352,7 @@ body { background: var(--paper); color: var(--ink); font-family: var(--sans); }
 
 ---
 
-## 검증 (Playwright, 463/463 통과)
+## 검증 (Playwright, 504/504 통과)
 
 ```
 LD_LIBRARY_PATH=/workspace/libs/usr/lib/x86_64-linux-gnu:/workspace/tools/lo/sysroot/usr/lib/x86_64-linux-gnu \
@@ -279,8 +361,8 @@ LD_LIBRARY_PATH=/workspace/libs/usr/lib/x86_64-linux-gnu:/workspace/tools/lo/sys
   python3 scripts/verify_ui.py --url https://jinrov41-spec.github.io/first-card-calc/ --out data/ui-verification.txt
 ```
 
-- 결과 리포트: `data/ui-verification.txt` (**463/463 PASS**, 라이브) · `data/ui-verification-local.txt` (463/463 로컬) · 뷰포트 **390×844(모바일)** · **1280×800(데스크톱)**
-- 스크린샷: `data/ui-mobile-390.png` · `data/ui-mobile-390-findings.png` · `data/ui-mobile-390-ledger.png` · `data/ui-mobile-390-revisit.png` · `data/ui-desktop-1280.png` · `data/ui-receipt-sample.png`(PNG 저장 샘플)
+- 결과 리포트: `data/ui-verification.txt` (**504/504 PASS**, 라이브) · `data/ui-verification-local.txt` (504/504 로컬) · 뷰포트 **390×844(모바일)** · **1280×800(데스크톱)**
+- 스크린샷: `data/ui-mobile-390.png` · `data/ui-mobile-390-traps.png` · `data/ui-mobile-390-findings.png` · `data/ui-mobile-390-ledger.png` · `data/ui-mobile-390-revisit.png` · `data/ui-desktop-1280.png` · `data/ui-receipt-sample.png`(PNG 저장 샘플)
 - 검증 범위: 정적 HTML 메타(og·twitter·canonical·og:image 1200×630) · 외부 리뷰 5건 잔재 0 · non-JS 크롤러 뷰 · 스냅샷 SHA-256 · 독립 파이썬 재계산(프리셋 6종×8장=48 + 커스텀 1종 + 공유 URL 1종) · Hero 위계 · **판정서 핵심 1줄(손해액·공식 인용 10.2% 동적 갱신, AI 1위=내 1위면 '같아요 · 손해 0원')** · **발급 전 체크리스트 3줄(1위 카드 기준 동적 · 클릭 체크 표시 · 1위 변경 시 갱신)** · **원장 8행 'GenRank ↗' 링크 칩(터치 44px)** · 입력 Affordance(음영·2px 밑줄·연필 9개·포커스 링·최소 너비 72px) · 스티키 숨김/노출(390×844·DPR2·390×500) · 프리셋 그리드 비잘림(모바일·데스크톱) · 동적 축(전부 플러스 mode-pos 100% / 음수 mode-both) + 동적 설명 문구 일치 · 잘림 0·카드명 높이 균일·배지 행당 1개·빈 배지 칸 0·사람 한마디 · 통계 `·` 구분자 · 문단 인라인 링크 줄 간격·푸터 뒤 여백 · 한도 도달 이유 1줄(Hero·원장 헤더·카드별) · 정렬 토글 · 하이라이트 펄스 · PNG 저장(1080×1520) · 약관 기준일·신뢰 한 줄 · 내부 검증 숫자 비노출 · GenRank 링크 18+ · 모달 inert/스크롤 잠금/초점/ESC · 영수증 줄표·톱니·세로접힘(alpha ≤ 0.02·본문 뒤)·펀치홀·도장 · 상태 UI 5종 · 모바일/데스크톱 접근성(대비 4.5:1·13px·터치 44px·오버플로 0) · 첫 로드 깜빡임 0 · 아코디언 상태 유지·막대 재애니메이션 0·커서 보존 · reduced-motion · localStorage · 공유 URL·링크 복사 · **발견 3 블록(차액 101,000원 동적 · 인용 10.2% · 1순위 4갈래 · GenRank API 원문 링크 3)** · **체크리스트 공식 약관 링크 3·카드사 공식 페이지 버튼·localStorage 저장·3/3 완료** · **다음 주에 다시 보기(?seen= 비교 7→6▲/6→7▼ · revisit.ics 매주 월 08:00 KST · 저장 배지)** · **개별 OG PNG 18장 1200×630** · **홈·하위 첫 HTML 인라인 critical CSS** · 하위 17페이지 200·메타(개별 og:image·og:image:alt 포함)·내용·링크 · sitemap 18 URL · robots.txt · revisit.ics
 - 콘솔·페이지 오류 0
 
@@ -344,8 +426,8 @@ first-card-calc/
 ├── index.html                 # 정적 HTML (사회초년생 결과 baked-in, og/twitter/canonical 메타)
 ├── styles.css                 # 「해진 종이 영수증」 토큰·반응형(390/1280)·영수증 줄표·톱니(.tear)·모달·모션·인쇄
 ├── subpage.css                # 카드별·질문별·카테고리 정적 페이지 스타일
-├── calc.js                    # 순수 계산 함수(한도·구간·전월실적·제외 항목, lines에 기준·율·가정 포함)
-├── app.js                     # 줄표 입력·Hero·보조 비교·0원 막대·근거(1줄)·원장·모달·상태 UI·공유 URL·모션
+├── calc.js                    # 순수 계산 함수(한도·구간·전월실적·제외 항목 + 약관 교차 분석: 표기 최고 할인율·손익분기·실적 절벽, lines에 기준·율·가정 포함)
+├── app.js                     # 줄표 입력·Hero·보조 비교·약관 교차 숨은 함정(renderTraps)·발견 3·0원 막대·원장·모달·상태 UI·공유 URL·모션
 ├── og.png                     # 홈 공유 그림 1200×630
 ├── og/                        # 개별 공유 그림 17장 — cards/<slug>.png 8 · questions/<slug>.png 8 · <카테고리>.png 1
 ├── revisit.ics                # 매주 월요일 08:00 KST 주간 알림 캘린더
@@ -358,9 +440,9 @@ first-card-calc/
 │   ├── week-2026-12-20.js/.json
 │   ├── raw/2026-12-20.json    # API 응답 원시본(키 없음)
 │   ├── card-rules.json / .js  # 카드 혜택 규칙 8장 + 프리셋 + 가정
-│   ├── ui-verification.txt    # Playwright 검증 리포트 (라이브 463/463)
-│   ├── ui-verification-local.txt # 로컬 463/463
-│   └── ui-desktop-1280.png · ui-mobile-390.png · ui-mobile-390-findings.png · ui-mobile-390-ledger.png · ui-mobile-390-revisit.png · ui-receipt-sample.png
+│   ├── ui-verification.txt    # Playwright 검증 리포트 (라이브 504/504)
+│   ├── ui-verification-local.txt # 로컬 504/504
+│   └── ui-desktop-1280.png · ui-mobile-390.png · ui-mobile-390-traps.png · ui-mobile-390-findings.png · ui-mobile-390-ledger.png · ui-mobile-390-revisit.png · ui-receipt-sample.png
 ├── scripts/
 │   ├── fetch_genrank.py       # GenRank API v2 주간 스냅샷 수집
 │   ├── sync_rules_js.py       # card-rules.json → card-rules.js

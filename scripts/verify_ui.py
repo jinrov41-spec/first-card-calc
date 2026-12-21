@@ -145,6 +145,192 @@ def compute_card(card: dict, spend: dict, mode: str, assumptions: dict) -> dict:
             "monthly": monthly, "annual": annual, "fee": fee, "net": annual - fee}
 
 
+# ───────────────────────────── 약관 교차 분석 미러 (calc.js 와 같은 규칙) ─────────────────────────────
+def compute_card_detail(card: dict, spend: dict, mode: str, assumptions: dict) -> dict:
+    """calc.js computeCard·computeGroup 과 같은 반올림·순서로 카드별 상세(그룹/줄 한도 포함)를 계산."""
+    perf = card.get("performance", {})
+    threshold = float(perf.get("threshold", 0) or 0)
+    excluded = perf.get("excluded_categories", [])
+    total = float(sum(float(v or 0) for v in spend.values()))
+    excluded_spend = sum_cat(spend, excluded)
+    eligible = total - excluded_spend
+    enough = threshold == 0 or eligible >= threshold - 1e-6
+    if threshold == 0:
+        months = 12
+    elif not enough:
+        months = 0
+    elif mode == "no":
+        months = 0
+    elif mode == "half":
+        months = 6
+    else:
+        months = 12
+    met = True if threshold == 0 else (enough and mode != "no")
+    breakdown = []
+    monthly = 0.0
+    for group in card.get("groups", []):
+        raw = 0.0
+        lines = []
+        for rule in group.get("rules", []):
+            base = sum_cat(spend, rule.get("categories", []))
+            share = float(rule.get("assumed_share", 1))
+            kind = rule.get("kind", "percent")
+            if kind == "per_liter":
+                price = float(rule.get("assumed_price_per_liter") or assumptions.get("fuel_price_per_liter", 1700))
+                amount = (base * share) / price * float(rule.get("won_per_liter", 0))
+            elif kind == "tiered_benefit":
+                fr, fc, tr = float(rule["first_rate"]), float(rule["first_cap"]), float(rule["then_rate"])
+                cap_at = fc / fr if fr else 0.0
+                amount = min(base * fr, fc) + max(0.0, base - cap_at) * tr
+            else:
+                amount = base * float(rule.get("rate", 0)) * share
+            rc = rule.get("monthly_cap")
+            after_rule = amount if rc is None else min(amount, float(rc))
+            raw += after_rule
+            lines.append({"rawAmount": float(js_round(amount)), "amount": float(js_round(after_rule))})
+        cap = None
+        if group.get("cap_tiers"):
+            cap = tier_cap(group["cap_tiers"], eligible)
+        elif group.get("monthly_cap") is not None:
+            cap = float(group["monthly_cap"])
+        after = raw if cap is None else min(raw, cap)
+        gated = group.get("gated", True) is not False
+        paid = (not gated) or met
+        grp_amt = float(js_round(after)) if paid else 0.0
+        monthly += grp_amt
+        breakdown.append({"paid": paid, "raw": float(js_round(raw)), "amount": grp_amt, "lines": lines})
+    monthly = float(js_round(monthly))
+    annual = monthly * months
+    fee = int(card.get("annual_fee", 0) or 0)
+    return {"id": card["id"], "eligible": eligible, "threshold": threshold, "months": months, "monthly": monthly,
+            "annual": annual, "fee": fee, "net": annual - fee, "enough": enough, "breakdown": breakdown,
+            "total": total}
+
+
+def js_scale_spend(spend: dict, total: float) -> dict:
+    t0 = float(sum(float(v or 0) for v in spend.values()))
+    if t0 <= 0:
+        return {k: 0.0 for k in spend}
+    return {k: float(v or 0) * total / t0 for k, v in spend.items()}
+
+
+def js_break_even(card: dict, spend: dict, assumptions: dict):
+    t0 = float(sum(float(v or 0) for v in spend.values()))
+    if t0 <= 0:
+        return None
+    def net_at(T):
+        return compute_card_detail(card, js_scale_spend(spend, T), "yes", assumptions)["net"]
+    if net_at(0) >= 0:
+        return 0
+    hi = int(max(5000000, math.ceil(t0 * 20)))
+    if net_at(hi) < 0:
+        return None
+    lo = 0
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if net_at(mid) >= 0:
+            hi = mid
+        else:
+            lo = mid + 1
+    return lo
+
+
+def js_cliff(card: dict, spend: dict, assumptions: dict):
+    th = float(card.get("performance", {}).get("threshold", 0) or 0)
+    t0 = float(sum(float(v or 0) for v in spend.values()))
+    if th <= 0 or t0 <= 0:
+        return None
+    def card_at(T):
+        return compute_card_detail(card, js_scale_spend(spend, T), "yes", assumptions)
+    def met(T):
+        return card_at(T)["enough"]
+    hi = int(max(th, 1000))
+    guard = 0
+    while not met(hi) and guard < 40:
+        hi *= 2
+        guard += 1
+    if not met(hi):
+        return None
+    lo = 0
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if met(mid):
+            hi = mid
+        else:
+            lo = mid + 1
+    T = lo
+    at = card_at(T)
+    before = card_at(T - 1) if T > 0 else at
+    return {"total": T, "atNet": at["net"], "beforeNet": before["net"] if T > 0 else 0,
+            "drop": (at["net"] - before["net"]) if T > 0 else at["net"]}
+
+
+def js_headline_rate(card: dict, cat_ids: list[str]) -> float:
+    best = 0.0
+    for cat in cat_ids:
+        acc = 0.0
+        for group in card.get("groups", []):
+            for rule in group.get("rules", []):
+                if cat not in (rule.get("categories") or []):
+                    continue
+                kind = rule.get("kind", "percent")
+                if kind == "per_liter":
+                    continue
+                if kind == "tiered_benefit":
+                    acc += float(rule.get("first_rate", 0) or 0)
+                else:
+                    acc += float(rule.get("rate", 0) or 0)
+        if acc > best:
+            best = acc
+    return best
+
+
+def cap_loss_of(detail: dict) -> dict:
+    rule_loss = 0.0
+    group_loss = 0.0
+    uncapped = 0.0
+    for g in detail["breakdown"]:
+        if not g["paid"]:
+            continue
+        group_loss += max(0.0, g["raw"] - g["amount"])
+        for ln in g["lines"]:
+            uncapped += ln["rawAmount"]
+            rule_loss += max(0.0, ln["rawAmount"] - ln["amount"])
+    return {"total": rule_loss + group_loss, "uncapped": uncapped}
+
+
+def pct1(rate) -> str:
+    p = float(rate or 0) * 100
+    return f"{math.floor(p * 10 + 0.5) / 10:.1f}%"
+
+
+def mirror_traps(rules: dict, cards: dict, spend: dict, tracked: dict, mode: str = "yes") -> dict:
+    assumptions = dict(rules["meta"].get("assumptions", {}))
+    cat_ids = [c["id"] for c in rules["input_categories"]]
+    total = float(sum(float(v or 0) for v in spend.values()))
+    det = {cid: compute_card_detail(card, spend, mode, assumptions) for cid, card in cards.items()}
+    rows = []
+    for cid, card in cards.items():
+        d = det[cid]
+        h = js_headline_rate(card, cat_ids)
+        eff = (d["annual"] / (total * 12)) if total > 0 else 0.0
+        loss = cap_loss_of(d)
+        rows.append({"id": cid, "name": card["name"], "short": card.get("short_name") or card["name"],
+                     "head": h, "eff": eff, "uncapped": (loss["uncapped"] / total) if total > 0 else 0.0,
+                     "loss": loss["total"]})
+    rows.sort(key=lambda r: (-(r["head"] - r["eff"]), -r["loss"], r["name"]))
+    order = sorted(cards, key=lambda cid: (-det[cid]["net"], -det[cid]["annual"],
+                                           (tracked.get(cid) or {}).get("rank") or 999, cid))
+    best_id = order[0]
+    ai_id = None
+    for cid in cards:
+        if (tracked.get(cid) or {}).get("rank") == 1:
+            ai_id = cid
+            break
+    return {"det": det, "rows": rows, "total": total, "best_id": best_id, "ai_id": ai_id,
+            "row_by_id": {r["id"]: r for r in rows}}
+
+
 def fmt_won(n: int) -> str:
     return f"{int(round(n)):,}원"
 
@@ -1387,7 +1573,8 @@ def main(argv=None) -> int:
             ledger_head_d = page_d.evaluate(RECT_JS, ".ledger-head")
             rep.add(st_r["left"] >= inp_r["right"] - 1 and st_r["top"] <= 300, "좌 입력·우 판정서가 첫 화면에 나란히", f"input right={inp_r['right']} · statement left={st_r['left']}")
             rep.add(hero_d["bottom"] <= 800 and cmp_d["bottom"] <= 800 and stamp_d["bottom"] <= 800, "데스크톱 첫 화면(1280×800)에 Hero·GenRank 1위 비교·도장", f"hero {hero_d['bottom']} · compare {cmp_d['bottom']} · stamp {stamp_d['bottom']}")
-            rep.add(ledger_head_d["top"] < 800, "첫 화면 아래쪽에 8장 손익계산서 시작 노출", f"ledger-head top={ledger_head_d['top']}")
+            traps_d = page_d.evaluate(RECT_JS, "#traps")
+            rep.add(traps_d["top"] < 800 and ledger_head_d["top"] < 1600, "데스크톱 첫 화면 아래쪽에 약관 교차 숨은 함정(D4) → 8장 손익계산서 시작 노출", f"traps top={traps_d['top']} · ledger-head top={ledger_head_d['top']}")
             rep.add(page_d.evaluate("() => getComputedStyle(document.querySelector('#input-panel')).position") == "sticky", "데스크톱 입력 패널 sticky")
             why_d = page_d.evaluate(RECT_JS, "#why-ai")
             rep.add(why_d["h"] < 80 and page_d.evaluate("() => document.querySelector('#why-ai').open") is False, "데스크톱 #why-ai 접힘 1줄", f"h={why_d['h']}px")
@@ -1827,6 +2014,230 @@ def main(argv=None) -> int:
             audit_nm = audit(page_nm, rep, "모바일(D3 보강)", True)
             rep.add(len(err_nm) == 0, "D3 보강 모바일 세션 콘솔·페이지 오류 없음", "; ".join(err_nm[:3]))
             ctx_nm.close()
+
+            # ── 13c. D4 약관 교차로 찾은 숨은 함정 2 (GenRank 순위 × 카드사 공식 약관 8종 × 내 소비)
+            rep.section("13c. D4 약관 교차 숨은 함정 — 전월 실적 절벽·손익분기 · 표기 vs 실효 할인율 · 동적 재계산 · README 근거")
+            ai_id0 = next(cid for cid in cards if (tracked.get(cid) or {}).get("rank") == 1)
+            m0 = mirror_traps(rules, cards, presets["starter"]["spend"], tracked)
+            cliff0 = js_cliff(cards[ai_id0], presets["starter"]["spend"], assumptions)
+            be_ai0 = js_break_even(cards[ai_id0], presets["starter"]["spend"], assumptions)
+            be_best0 = js_break_even(cards[m0["best_id"]], presets["starter"]["spend"], assumptions)
+            row_ai0 = m0["row_by_id"][ai_id0]
+            row_best0 = m0["row_by_id"][m0["best_id"]]
+            best0_card = cards[m0["best_id"]]
+            best0_excl = best0_card["performance"].get("excluded_categories", [])
+            best0_excl_spend = sum_cat(presets["starter"]["spend"], best0_excl)
+            ai_url0 = f"{GENRANK}/e/{q(tracked[ai_id0]['slug'])}"
+
+            rep.add('id="traps"' in raw_html and "약관 교차로 찾은 숨은 함정 2" in plain,
+                    "생 HTML에 '약관 교차로 찾은 숨은 함정 2' 블록 베이크(JS 꺼진 크롤러도 읽음)")
+            rep.add(raw_html.find('id="ai-compare"') < raw_html.find('id="traps"') < raw_html.find('id="findings"') < raw_html.find('id="ledger"'),
+                    "숨은 함정 블록이 계산기 상단(보조 비교 아래·발견 3 위·원장 위)에 배치")
+            rep.add(f"전월 실적 절벽 · AI 1위 {cards[ai_id0]['name']}, {fmt_won(cliff0['total'])} 밑이면 혜택 0원 · 1년 {signed_won(cliff0['beforeNet'])}" in plain,
+                    "생 HTML 함정 01 — AI 1위 Mr.Life 전월 실적 절벽(문턱 밑 → 혜택 0원·−15,000원)")
+            rep.add(f"딱 {fmt_won(cliff0['total'])}이면 1년 {signed_won(cliff0['atNet'])}" in plain and f"1원 모자란 {fmt_won(cliff0['total'] - 1)}이면 혜택 0원에 연회비만 나가 1년 {signed_won(cliff0['beforeNet'])}(낙차 {fmt_won(cliff0['drop'])})" in plain,
+                    "생 HTML 함정 01 — 300,000원 +86,460원 vs 299,999원 −15,000원(낙차 101,460원)")
+            rep.add(f"내 1위 {best0_card['name']} · 손익분기 월 소비액 {fmt_won(be_best0)}" in plain and f"관리비·공과금 {fmt_won(best0_excl_spend)}({pct1(best0_excl_spend / m0['total'])})이 실적에서 빠져서예요" in plain,
+                    "생 HTML 함정 01 — 내 1위 NH 손익분기 434,211원(공과금 170,000원·30.9% 실적 제외 반영)")
+            rep.add(f"표기 할인율 착시 · AI 1위 {cards[ai_id0]['name']} 표기 {pct1(row_ai0['head'])} → 내 소비 실효 {pct1(row_ai0['eff'])}" in plain,
+                    "생 HTML 함정 02 — 표기 10.0% → 내 소비 실효 3.1%")
+            rep.add(f"할인 대상 항목에 다 넣으면 {pct1(row_ai0['uncapped'])}" in plain and f"월 한도에 {fmt_won(row_ai0['loss'])}이 잘려 내 소비 {fmt_won(m0['total'])} 기준 실효 {pct1(row_ai0['eff'])}예요" in plain and f"한도에 월 {fmt_won(row_best0['loss'])} 잘려 실효 {pct1(row_best0['eff'])}" in plain,
+                    "생 HTML 함정 02 — 대상 항목 5.8%·한도 잘림 15,000원 → 실효 3.1% · NH 50.0% → 4.5%(한도 15,900원)")
+            mtbl = re.search(r'<table class="trap-table" id="trap-2-table">(.*?)</table>', raw_html, flags=re.S)
+            tbl_html = mtbl.group(1) if mtbl else ""
+            rep.add(tbl_html.count("<tr") == 9 and tbl_html.count("data-card-id=") == 8 and "한도 잘림(월)" in plain and "50.0%" in tbl_html and "15,900원" in tbl_html and "삼성 MILEAGE" in tbl_html,
+                    "생 HTML 함정 02 교차표 — 카드 8장(표기·실효·한도 잘림) 베이크", f"rows={tbl_html.count('data-card-id=')}")
+            traps_html = raw_html[raw_html.find('id="traps"'):raw_html.find('id="findings"')]
+            traps_html_text = html_lib.unescape(traps_html)
+            rep.add(ai_url0 in traps_html_text and cards[ai_id0]["sources"][0]["url"] in traps_html_text and cards[m0["best_id"]]["sources"][0]["url"] in traps_html_text and traps_html.count("<a ") >= 3,
+                    "숨은 함정 블록에 GenRank 원문 + 양쪽 카드사 공식 약관 링크 3개", f"links={traps_html.count('<a ')}")
+
+            ctx_t, page_t, err_t = new_page(DESKTOP)
+            page_t.goto(base_url, wait_until="domcontentloaded")
+            page_t.wait_for_selector("#result-main:not([hidden])", timeout=8000)
+            page_t.wait_for_timeout(900)
+            tr0 = page_t.evaluate("""() => ({
+              title: document.querySelector('#traps-title').innerText,
+              count: document.querySelectorAll('#traps .trap').length,
+              l1: document.querySelector('#trap-1-line').innerText,
+              c1: document.querySelector('#trap-1-case').innerText,
+              s1: document.querySelector('#trap-1-second').innerText,
+              meta: document.querySelector('#trap-1-meta').innerText,
+              src1: [...document.querySelectorAll('#trap-1-src a')].map(a => a.href),
+              l2: document.querySelector('#trap-2-line').innerText,
+              c2: document.querySelector('#trap-2-case').innerText,
+              foot: document.querySelector('#trap-2-foot').innerText,
+              src2: document.querySelector('#trap-2-src').innerText,
+              tbl: [...document.querySelectorAll('#trap-2-table tbody tr')].map(r => ({id: r.dataset.cardId, cls: r.className, cells: [...r.children].map(c => c.innerText.trim())})),
+              h: Math.round(document.querySelector('#traps').getBoundingClientRect().height)
+            })""")
+            exp_l1 = f"전월 실적 절벽 · AI 1위 {cards[ai_id0]['name']}, {fmt_won(cliff0['total'])} 밑이면 혜택 0원 · 1년 {signed_won(cliff0['beforeNet'])}"
+            exp_c1 = (f"약관 전월 실적 {fmt_won(cards[ai_id0]['performance']['threshold'])} · 연회비 {fmt_won(cards[ai_id0]['annual_fee'])}. "
+                      f"딱 {fmt_won(cliff0['total'])}이면 1년 {signed_won(cliff0['atNet'])}, 1원 모자란 {fmt_won(cliff0['total'] - 1)}이면 혜택 0원에 연회비만 나가 1년 {signed_won(cliff0['beforeNet'])}(낙차 {fmt_won(cliff0['drop'])}). "
+                      f"내 소비 {fmt_won(m0['total'])}은 손익분기 {fmt_won(be_ai0)}보다 {fmt_won(m0['total'] - be_ai0)} 위(실적 충족)예요.")
+            rep.add(tr0["title"] == "약관 교차로 찾은 숨은 함정 2" and tr0["count"] == 2 and tr0["h"] > 300,
+                    "첫 화면 '약관 교차로 찾은 숨은 함정 2' 블록 — 제목·함정 2항목 렌더", f"h={tr0['h']}px")
+            rep.add(tr0["l1"] == exp_l1 and tr0["c1"] == exp_c1,
+                    "함정 01 — 전월 실적 절벽 문장·사례(300,000원 +86,460원 / 299,999원 −15,000원 / 낙차 101,460원)가 독립 미러와 일치", tr0["l1"])
+            rep.add(f"손익분기 월 소비액 {fmt_won(be_best0)}" in tr0["s1"] and f"관리비·공과금 {fmt_won(best0_excl_spend)}({pct1(best0_excl_spend / m0['total'])})이 실적에서 빠져서예요" in tr0["s1"] and "지금 실적 380,000원(80,000원 여유)" in tr0["s1"],
+                    "함정 01 — 내 1위 NH 손익분기 434,211원·공과금 30.9% 실적 제외·80,000원 여유가 미러와 일치", tr0["s1"])
+            rep.add("실적 절벽 카드 4장(신한카드 Mr.Life · 신한카드 Deep Oil · 신한 SOL트래블 체크 · NH 올바른 FLEX)" in tr0["meta"] and "무실적 4장" in tr0["meta"],
+                    "함정 01 — 실적 절벽 카드 4장·무실적 4장 분류(약관 threshold 기준)", tr0["meta"])
+            exp_l2 = f"표기 할인율 착시 · AI 1위 {cards[ai_id0]['name']} 표기 {pct1(row_ai0['head'])} → 내 소비 실효 {pct1(row_ai0['eff'])}"
+            exp_c2 = (f"AI 1위 {cards[ai_id0]['name']} · 약관 표기 최고 {pct1(row_ai0['head'])}여도 할인 대상 항목에 다 넣으면 {pct1(row_ai0['uncapped'])}, "
+                      f"월 한도에 {fmt_won(row_ai0['loss'])}이 잘려 내 소비 {fmt_won(m0['total'])} 기준 실효 {pct1(row_ai0['eff'])}예요. "
+                      f"내 1위 {best0_card['name']} · 표기 {pct1(row_best0['head'])} → 대상 항목 {pct1(row_best0['uncapped'])} → 한도에 월 {fmt_won(row_best0['loss'])} 잘려 실효 {pct1(row_best0['eff'])}.")
+            rep.add(tr0["l2"] == exp_l2 and tr0["c2"] == exp_c2,
+                    "함정 02 — 표기 10.0% → 대상 항목 5.8% → 한도 15,000원 잘림 → 실효 3.1% · NH 50.0% → 4.5% 문장이 미러와 일치", tr0["l2"])
+            exp_rows = [{"id": r["id"], "cells": [r["short"], pct1(r["head"]), pct1(r["eff"]), fmt_won(int(r["loss"]))]} for r in m0["rows"]]
+            got_rows = [{"id": r["id"], "cells": r["cells"]} for r in tr0["tbl"]]
+            rep.add(len(got_rows) == 8 and got_rows == exp_rows,
+                    "동적 교차표 8행 — 카드별 표기·실효·한도 잘림이 독립 미러와 일치(격차 큰 순)", str(got_rows[:2]))
+            rep.add([r["id"] for r in tr0["tbl"] if "is-ai" in r["cls"]] == [ai_id0] and [r["id"] for r in tr0["tbl"] if "is-best" in r["cls"]] == [m0["best_id"]],
+                    "교차표에서 GenRank AI 1위 행(빨강)·내 소비 1위 행(밑줄) 표시", f"ai={ai_id0} best={m0['best_id']}")
+            rep.add(ai_url0 in tr0["src1"] and cards[ai_id0]["sources"][0]["url"] in tr0["src1"] and cards[m0["best_id"]]["sources"][0]["url"] in tr0["src1"],
+                    "함정 01 출처 링크 3개 — GenRank 종합 순위·Mr.Life 공식 약관·NH 공식 약관", f"{len(tr0['src1'])}개")
+            rep.add("출처: 카드사 공식 약관 8종" in tr0["src2"] and "격차 큰 순" in tr0["foot"] and "빨간 카드명 = GenRank AI 1위" in tr0["foot"] and "밑줄 카드명 = 내 소비 1위" in tr0["foot"],
+                    "함정 02 각주 — 표기·실효·한도 잘림 정의와 행 표시 범례")
+
+            # 동적: 소액 소비 프리셋 → 절벽 아래(−15,000원) · 실효 0.0%
+            page_t.click('.preset-btn[data-preset="small"]')
+            page_t.wait_for_timeout(500)
+            ms = mirror_traps(rules, cards, presets["small"]["spend"], tracked)
+            cliffs = js_cliff(cards[ai_id0], presets["small"]["spend"], assumptions)
+            bes = js_break_even(cards[ai_id0], presets["small"]["spend"], assumptions)
+            trs = page_t.evaluate("""() => ({l1: document.querySelector('#trap-1-line').innerText, c1: document.querySelector('#trap-1-case').innerText, s1: document.querySelector('#trap-1-second').innerText, l2: document.querySelector('#trap-2-line').innerText, c2: document.querySelector('#trap-2-case').innerText, tbl: [...document.querySelectorAll('#trap-2-table tbody tr')].map(r => ({id: r.dataset.cardId, cells: [...r.children].map(c => c.innerText.trim())}))})""")
+            exp_c1s = (f"약관 전월 실적 {fmt_won(cards[ai_id0]['performance']['threshold'])} · 연회비 {fmt_won(cards[ai_id0]['annual_fee'])}. "
+                       f"딱 {fmt_won(cliffs['total'])}이면 1년 {signed_won(cliffs['atNet'])}, 1원 모자란 {fmt_won(cliffs['total'] - 1)}이면 혜택 0원에 연회비만 나가 1년 {signed_won(cliffs['beforeNet'])}(낙차 {fmt_won(cliffs['drop'])}). "
+                       f"지금 내 소비 {fmt_won(ms['total'])}은 손익분기 {fmt_won(bes)}에 {fmt_won(bes - ms['total'])} 부족해 1년 {signed_won(ms['det'][ai_id0]['net'])}이에요.")
+            rep.add(trs["c1"] == exp_c1s and ms["det"][ai_id0]["net"] == -15000 and cliffs["total"] == 300000,
+                    "소액 소비(260,000원)로 바꾸면 함정 01 — 40,000원 부족 · 1년 −15,000원으로 즉시 다시 판정", trs["c1"][-60:])
+            exp_rows_s = [{"id": r["id"], "cells": [r["short"], pct1(r["head"]), pct1(r["eff"]), fmt_won(int(r["loss"]))]} for r in ms["rows"]]
+            rep.add(trs["l2"] == f"표기 할인율 착시 · AI 1위 {cards[ai_id0]['name']} 표기 {pct1(ms['row_by_id'][ai_id0]['head'])} → 내 소비 실효 0.0%" and trs["tbl"] == exp_rows_s and "실적을 못 채워 이번 계산에선 혜택 0원 · 실효 0.0%" in trs["c2"],
+                    "소액 소비 — 실적 미달로 AI 1위 실효 0.0% · 교차표 8행(미러와 일치) 즉시 갱신", trs["l2"])
+
+            # 동적: 주유 많은 직장인 → Deep Oil 효율 변화 · NH 손익분기 405,634원
+            page_t.click('.preset-btn[data-preset="driver"]')
+            page_t.wait_for_timeout(500)
+            md = mirror_traps(rules, cards, presets["driver"]["spend"], tracked)
+            cliffd = js_cliff(cards[ai_id0], presets["driver"]["spend"], assumptions)
+            be_bestd = js_break_even(cards[md["best_id"]], presets["driver"]["spend"], assumptions)
+            trd = page_t.evaluate("""() => ({c1: document.querySelector('#trap-1-case').innerText, s1: document.querySelector('#trap-1-second').innerText, l2: document.querySelector('#trap-2-line').innerText, tbl: [...document.querySelectorAll('#trap-2-table tbody tr')].map(r => ({id: r.dataset.cardId, cells: [...r.children].map(c => c.innerText.trim())}))})""")
+            rep.add(f"딱 {fmt_won(cliffd['total'])}이면 1년 {signed_won(cliffd['atNet'])}" in trd["c1"] and f"(낙차 {fmt_won(cliffd['drop'])})" in trd["c1"] and "내 소비 960,000원은 손익분기 300,000원보다 660,000원 위" in trd["c1"],
+                    "주유 많은 직장인(960,000원) — 실적 절벽 직후 +82,968원·낙차 97,968원으로 즉시 갱신", trd["c1"][:80])
+            bestd_card = cards[md["best_id"]]
+            bestd_excl = sum_cat(presets["driver"]["spend"], bestd_card["performance"].get("excluded_categories", []))
+            rep.add(f"손익분기 월 소비액 {fmt_won(be_bestd)}" in trd["s1"] and f"관리비·공과금 {fmt_won(bestd_excl)}({pct1(bestd_excl / md['total'])})이 실적에서 빠져서예요" in trd["s1"] and be_bestd == 405634,
+                    "주유 많은 직장인 — 관리비·공과금 250,000원(26.0%) 제외 반영해 NH 손익분기 405,634원으로 갱신", trd["s1"][:70])
+            exp_rows_d = [{"id": r["id"], "cells": [r["short"], pct1(r["head"]), pct1(r["eff"]), fmt_won(int(r["loss"]))]} for r in md["rows"]]
+            rep.add(trd["tbl"] == exp_rows_d and trd["l2"] == f"표기 할인율 착시 · AI 1위 {cards[ai_id0]['name']} 표기 {pct1(md['row_by_id'][ai_id0]['head'])} → 내 소비 실효 {pct1(md['row_by_id'][ai_id0]['eff'])}" and md["row_by_id"]["shinhan-deep-oil"]["eff"] > md["row_by_id"]["shinhan-deep-oil"]["head"] * 0.2,
+                    "주유 많은 직장인 — 교차표 8행·실효 2.5%(독립 미러 일치) 즉시 갱신", trd["l2"])
+
+            # 동적: 입력 1칸 수정(관리비·공과금 0원) → NH 손익분기 300,000원·실적 380,000원
+            page_t.click('.preset-btn[data-preset="starter"]')
+            page_t.wait_for_timeout(400)
+            page_t.fill("#num-utilities", "0")
+            page_t.wait_for_timeout(600)
+            spend_custom = dict(presets["starter"]["spend"])
+            spend_custom["utilities"] = 0
+            mc = mirror_traps(rules, cards, spend_custom, tracked)
+            bec = js_break_even(cards[mc["best_id"]], spend_custom, assumptions)
+            trc = page_t.evaluate("""() => ({total: document.querySelector('#spend-total').innerText, c1: document.querySelector('#trap-1-case').innerText, s1: document.querySelector('#trap-1-second').innerText, l2: document.querySelector('#trap-2-line').innerText, tbl: [...document.querySelectorAll('#trap-2-table tbody tr')].map(r => ({id: r.dataset.cardId, cells: [...r.children].map(c => c.innerText.trim())}))})""")
+            exp_rows_c = [{"id": r["id"], "cells": [r["short"], pct1(r["head"]), pct1(r["eff"]), fmt_won(int(r["loss"]))]} for r in mc["rows"]]
+            rep.add(trc["total"] == "380,000원" and f"내 소비 380,000원은 손익분기 {fmt_won(bec)}보다 {fmt_won(380000 - bec)} 위(실적 충족)예요" in trc["c1"] and f"손익분기 월 소비액 {fmt_won(bec)}" in trc["s1"] and "지금 실적 380,000원(80,000원 여유)" in trc["s1"] and bec == 300000,
+                    "관리비·공과금 0원으로 고치면 NH 손익분기 434,211 → 300,000원 · 실적 380,000원으로 즉시 재계산", trc["s1"][:70])
+            rep.add(trc["tbl"] == exp_rows_c and trc["l2"] == f"표기 할인율 착시 · AI 1위 {cards[ai_id0]['name']} 표기 {pct1(mc['row_by_id'][ai_id0]['head'])} → 내 소비 실효 {pct1(mc['row_by_id'][ai_id0]['eff'])}",
+                    "입력 1칸 수정에도 교차표 8행·표기/실효 할인율이 독립 미러와 같이 갱신", trc["l2"])
+            page_t.reload(wait_until="domcontentloaded")
+            page_t.wait_for_selector("#result-main:not([hidden])", timeout=8000)
+            page_t.wait_for_timeout(700)
+            page_t.click('.preset-btn[data-preset="starter"]')
+            page_t.wait_for_timeout(450)
+
+            # 동적: 전월실적 '거의 못 채움' → 실적 카드 실효 0.0%
+            page_t.check('input[name="performance"][value="no"]')
+            page_t.wait_for_timeout(500)
+            m_no = mirror_traps(rules, cards, presets["starter"]["spend"], tracked, mode="no")
+            trno = page_t.evaluate("""() => ({l2: document.querySelector('#trap-2-line').innerText, tbl: [...document.querySelectorAll('#trap-2-table tbody tr')].map(r => ({id: r.dataset.cardId, cells: [...r.children].map(c => c.innerText.trim())}))})""")
+            exp_rows_no = [{"id": r["id"], "cells": [r["short"], pct1(r["head"]), pct1(r["eff"]), fmt_won(int(r["loss"]))]} for r in m_no["rows"]]
+            rep.add(trno["tbl"] == exp_rows_no and pct1(m_no["row_by_id"][ai_id0]["eff"]) == "0.0%" and "표기 10.0% → 내 소비 실효 0.0%" in trno["l2"],
+                    "전월실적 '거의 못 채움' 선택 → 실적 카드 실효 0.0%로 교차표·문장 즉시 갱신", trno["l2"])
+            page_t.check('input[name="performance"][value="yes"]')
+            page_t.wait_for_timeout(300)
+            ov_t = page_t.evaluate("() => ({sw: document.documentElement.scrollWidth, iw: innerWidth})")
+            rep.add(ov_t["sw"] <= ov_t["iw"] + 1, "D4 숨은 함정 블록 포함 데스크톱 가로 넘침 0", f"{ov_t['sw']}/{ov_t['iw']}")
+            rep.add(len(err_t) == 0, "D4 숨은 함정 데스크톱 세션 콘솔·페이지 오류 없음", "; ".join(err_t[:3]))
+            ctx_t.close()
+
+            # 모바일 390×844: 숨은 함정 블록 가독성·넘침·터치 + 스크린샷 갱신(숨은 함정·발견 3·다음 주)
+            ctx_tm, page_tm, err_tm = new_page(MOBILE)
+            page_tm.goto(base_url, wait_until="domcontentloaded")
+            page_tm.wait_for_selector("#result-main:not([hidden])", timeout=8000)
+            page_tm.wait_for_timeout(900)
+            m_tm = page_tm.evaluate("""() => {
+              const tr = document.querySelector('#traps').getBoundingClientRect();
+              const tbl = document.querySelector('#trap-2-table').getBoundingClientRect();
+              const cells = [...document.querySelectorAll('#trap-2-table th, #trap-2-table td')];
+              const clipped = cells.filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.innerText);
+              const fonts = [...document.querySelectorAll('#traps *')].filter(e => [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())).map(e => parseFloat(getComputedStyle(e).fontSize));
+              const links = [...document.querySelectorAll('#traps a')].map(a => Math.round(a.getBoundingClientRect().height));
+              return {sw: document.documentElement.scrollWidth, iw: innerWidth, h: Math.round(tr.height), w: Math.round(tr.width), tw: Math.round(tbl.width), right: Math.round(tbl.right), clipped, minFont: Math.min(...fonts), links, rows: document.querySelectorAll('#trap-2-table tbody tr').length};
+            }""")
+            rep.add(m_tm["sw"] <= m_tm["iw"] + 1 and m_tm["h"] > 300 and m_tm["tw"] <= m_tm["w"] and m_tm["right"] <= m_tm["iw"] and len(m_tm["clipped"]) == 0 and m_tm["minFont"] >= 13 and min(m_tm["links"]) >= 44 and m_tm["rows"] == 8,
+                    "모바일 390 — 숨은 함정 블록·교차표 8행 노출 · 가로 넘침/잘림 0 · 최소 글자 13px · 링크 터치 44px+", f"h={m_tm['h']} tw={m_tm['tw']} minFont={m_tm['minFont']} minLink={min(m_tm['links'])}")
+            aref = page_tm.evaluate("() => [...document.querySelectorAll('#traps .finding-src')].map(a => Math.round(a.getBoundingClientRect().height))")
+            rep.add(min(aref) >= 44, "모바일 숨은 함정 출처 링크 터치 높이 44px+", str(aref))
+            page_tm.evaluate("() => document.querySelector('#traps').scrollIntoView({block: 'start'})")
+            page_tm.wait_for_timeout(350)
+            page_tm.screenshot(path=str(ROOT / "data" / "ui-mobile-390-traps.png"), full_page=False)
+            page_tm.evaluate("() => document.querySelector('#findings').scrollIntoView({block: 'start'})")
+            page_tm.wait_for_timeout(350)
+            page_tm.screenshot(path=str(ROOT / "data" / "ui-mobile-390-findings.png"), full_page=False)
+            page_tm.evaluate("() => document.querySelector('#revisit').scrollIntoView({block: 'center'})")
+            page_tm.wait_for_timeout(350)
+            page_tm.screenshot(path=str(ROOT / "data" / "ui-mobile-390-revisit.png"), full_page=False)
+            rep.add(len(err_tm) == 0, "D4 숨은 함정 모바일 세션 콘솔·페이지 오류 없음", "; ".join(err_tm[:3]))
+            ctx_tm.close()
+
+            # README 최상단 '심사위원 5초 확인' 근거(실제 코드·파일과 대조)
+            readme = (ROOT / "README.md").read_text(encoding="utf-8")
+            head_part = readme[:12000]
+            rep.add("심사위원 5초 확인" in head_part and readme.find("심사위원 5초 확인") < readme.find("## 사용 도구와 실행 방법"),
+                    "README 최상단에 '심사위원 5초 확인' 절이 실행 방법 절보다 먼저 배치")
+            rep.add("index.html" in head_part and "python3 -m http.server 8000" in head_part and "python3 scripts/verify_ui.py" in head_part and head_part.count("```") >= 6,
+                    "README 5초 확인 — 정적 HTML 열기·로컬 서버(python3 -m http.server 8000)·Playwright 검증 3줄 명령 코드블록")
+            app_lines = (ROOT / "app.js").read_text(encoding="utf-8").splitlines()
+            refs = re.findall(r"app\.js:(\d+)\s+function\s+([A-Za-z_][A-Za-z0-9_]*)", readme)
+            refs_ok = len(refs) >= 6 and all(0 < int(ln) <= len(app_lines) and ("function " + fn) in app_lines[int(ln) - 1] for ln, fn in refs)
+            rep.add(refs_ok and all(fn in {r[1] for r in refs} for fn in ["setBanner", "showSkeleton", "showEmpty", "showFatal", "isStaleSnapshot", "refresh"]),
+                    "README 상태 UI 근거 — app.js 실제 줄 번호·함수명 일치(setBanner·showSkeleton·showEmpty·showFatal·isStaleSnapshot·refresh)", f"{len(refs)}개 인용")
+            rep.add(all(t in head_part for t in ["showSkeleton", "showEmpty", "showFatal", "isStaleSnapshot", "refresh", "?mock=empty", "?mock=slow", "?mock=error", "?mock=fatal", "?mock=stale"]) and "인라인 스냅샷" in head_part,
+                    "README 5초 확인 — 빈 결과·느린 응답·오류·폴백 함수/줄과 ?mock= 테스트 항목 인용")
+            wf = (ROOT / ".github" / "workflows" / "refresh.yml").read_text(encoding="utf-8")
+            rep.add('- cron: "15 15 * * 0"' in readme and '- cron: "15 15 * * 0"' in wf and "schedule:" in wf and "workflow_dispatch:" in wf and "on:" in wf,
+                    "README 5초 확인 — refresh.yml on.schedule.cron \"15 15 * * 0\" 원문 코드블록 인용(파일과 일치)")
+            card_og_lines = []
+            for cid in cards:
+                html_c = (ROOT / "cards" / tracked[cid]["slug"] / "index.html").read_text(encoding="utf-8")
+                mm = re.search(r'<meta property="og:image" content="[^"]+">', html_c)
+                if mm:
+                    card_og_lines.append(mm.group(0))
+            q_og_lines = []
+            for qq in snap["questions"]:
+                html_q = (ROOT / "questions" / qq["slug"] / "index.html").read_text(encoding="utf-8")
+                mm = re.search(r'<meta property="og:image" content="[^"]+">', html_q)
+                if mm:
+                    q_og_lines.append(mm.group(0))
+            card_og_quoted = next((ln for ln in card_og_lines if ln in readme and "/og/cards/" in ln), None)
+            q_og_quoted = next((ln for ln in q_og_lines if ln in readme and "/og/questions/" in ln), None)
+            rep.add(len(card_og_lines) == 8 and card_og_quoted is not None,
+                    "README 5초 확인 — 카드 하위 페이지 실제 og:image 메타 태그 원문 인용(og/cards/*.png)", (card_og_quoted or "")[:96])
+            rep.add(len(q_og_lines) == 8 and q_og_quoted is not None,
+                    "README 5초 확인 — 질문 하위 페이지 실제 og:image 메타 태그 원문 인용(og/questions/*.png)", (q_og_quoted or "")[:96])
+            rep.add(readme.count("og/cards/") >= 8 and readme.count("og/questions/") >= 8, "README에 카드 8·질문 8 개별 OG 경로 모두 기재", f"cards={readme.count('og/cards/')} questions={readme.count('og/questions/')}")
+            rep.add("약관 교차로 찾은 숨은 함정" in readme and "손익분기" in readme and "434,211" in readme and "101,460" in readme,
+                    "README에 D4 약관 교차 숨은 함정(손익분기 434,211원·낙차 101,460원) 반영")
+            rep.add("D4 · 2026-12-22" in readme or "D4" in head_part, "README 상단에 D4 보강 절 표기")
 
             # ── 14. 내부 검증 숫자 비노출 정합 · 페이지 오류
             rep.section("14. 본문 내부 검증 숫자 비노출 · 출처 표기 · 페이지 오류")

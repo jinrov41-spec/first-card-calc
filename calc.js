@@ -21,8 +21,8 @@
     if (!tiers || !tiers.length) return null;
     for (var i = 0; i < tiers.length; i += 1) {
       var t = tiers[i];
-      var maxOk = t.max === null || t.max === undefined || eligibleSpend <= t.max;
-      if (eligibleSpend >= t.min && maxOk) return Number(t.cap || 0);
+      var maxOk = t.max === null || t.max === undefined || eligibleSpend <= t.max + 1e-6;
+      if (eligibleSpend >= t.min - 1e-6 && maxOk) return Number(t.cap || 0);
     }
     return 0;
   }
@@ -107,7 +107,7 @@
     var excludedSpend = sumCategory(spend, excluded);
     var eligibleSpend = totalSpend - excludedSpend;
 
-    var enough = threshold === 0 ? true : eligibleSpend >= threshold;
+    var enough = threshold === 0 ? true : eligibleSpend >= threshold - 1e-6;
     var monthsCounted;
     if (threshold === 0) {
       monthsCounted = 12;
@@ -199,7 +199,121 @@
     };
   }
 
-  var api = { computeCard: computeCard, computeAll: computeAll, tierCap: tierCap };
+  // ── 약관 교차 분석(GenRank 순위 × 카드사 공식 약관 × 내 소비) ──
+  function sumSpend(spend) {
+    var t = 0;
+    var keys = Object.keys(spend || {});
+    for (var i = 0; i < keys.length; i += 1) t += Number(spend[keys[i]] || 0);
+    return t;
+  }
+
+  // 지금 소비 비율 그대로 총액만 total로 줄이거나 늘린 소비 벡터
+  function scaleSpend(spend, total) {
+    var t0 = sumSpend(spend);
+    var out = {};
+    var keys = Object.keys(spend || {});
+    if (t0 <= 0) {
+      for (var i = 0; i < keys.length; i += 1) out[keys[i]] = 0;
+      return out;
+    }
+    for (var k = 0; k < keys.length; k += 1) {
+      out[keys[k]] = Number(spend[keys[k]] || 0) * total / t0;
+    }
+    return out;
+  }
+
+  // 표기 최고 할인율: 입력 항목별로 그 항목에 겹치는 % 할인·적립률의 합(가정 share 무시) 중 최댓값
+  function headlineRate(card, categoryIds) {
+    var cats = categoryIds || [];
+    var bestRate = 0;
+    var bestCategory = null;
+    var groups = card.groups || [];
+    for (var c = 0; c < cats.length; c += 1) {
+      var cat = cats[c];
+      var sum = 0;
+      for (var g = 0; g < groups.length; g += 1) {
+        var grules = groups[g].rules || [];
+        for (var r = 0; r < grules.length; r += 1) {
+          var rule = grules[r];
+          var rc = rule.categories || [];
+          if (rc.indexOf(cat) < 0) continue;
+          var kind = rule.kind || 'percent';
+          if (kind === 'per_liter') continue;
+          if (kind === 'tiered_benefit') sum += Number(rule.first_rate || 0);
+          else sum += Number(rule.rate || 0);
+        }
+      }
+      if (sum > bestRate) { bestRate = sum; bestCategory = cat; }
+    }
+    return { rate: bestRate, category: bestCategory };
+  }
+
+  // 손익분기 월 소비액: 지금 소비 비율 그대로 매달 실적을 채운다고 보고, 1년 순혜택이 0원 이상이 되는 최소 월 소비액(원)
+  function breakEvenTotal(card, spend, opts) {
+    opts = opts || {};
+    var total0 = sumSpend(spend);
+    if (total0 <= 0) return null;
+    var assumptions = opts.assumptions || {};
+    function netAt(T) {
+      return computeCard(card, scaleSpend(spend, T), { assumptions: assumptions, performance: 'yes' }).net;
+    }
+    if (netAt(0) >= 0) return 0;
+    var hi = Math.max(5000000, Math.ceil(total0 * 20));
+    if (netAt(hi) < 0) return null;
+    var lo = 0;
+    while (lo < hi) {
+      var mid = Math.floor((lo + hi) / 2);
+      if (netAt(mid) >= 0) hi = mid; else lo = mid + 1;
+    }
+    return lo;
+  }
+
+  // 전월 실적 절벽: 실적 문턱을 딱 채우는 최소 월 소비액과 그 직전(1원 모자람)·직후(딱 채움) 1년 순혜택
+  function cliffInfo(card, spend, opts) {
+    opts = opts || {};
+    var perf = card.performance || {};
+    var threshold = Number(perf.threshold || 0);
+    var total0 = sumSpend(spend);
+    if (threshold <= 0 || total0 <= 0) return null;
+    var assumptions = opts.assumptions || {};
+    function cardAt(T) {
+      return computeCard(card, scaleSpend(spend, T), { assumptions: assumptions, performance: 'yes' });
+    }
+    function met(T) {
+      return cardAt(T).enoughForThreshold;
+    }
+    var hi = Math.max(threshold, 1000);
+    var guard = 0;
+    while (!met(hi) && guard < 40) { hi *= 2; guard += 1; }
+    if (!met(hi)) return null;
+    var lo = 0;
+    while (lo < hi) {
+      var mid = Math.floor((lo + hi) / 2);
+      if (met(mid)) hi = mid; else lo = mid + 1;
+    }
+    var T = lo;
+    var at = cardAt(T);
+    var before = T > 0 ? cardAt(T - 1) : at;
+    return {
+      total: T,
+      eligibleAt: at.eligibleSpend,
+      atNet: at.net,
+      beforeNet: T > 0 ? before.net : 0,
+      drop: T > 0 ? (at.net - before.net) : at.net,
+      fee: Number(card.annual_fee || 0)
+    };
+  }
+
+  var api = {
+    computeCard: computeCard,
+    computeAll: computeAll,
+    tierCap: tierCap,
+    sumSpend: sumSpend,
+    scaleSpend: scaleSpend,
+    headlineRate: headlineRate,
+    breakEvenTotal: breakEvenTotal,
+    cliffInfo: cliffInfo
+  };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.FirstCardCalc = api;
 })(typeof window !== 'undefined' ? window : globalThis);

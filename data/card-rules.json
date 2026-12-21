@@ -434,7 +434,7 @@
     {
       "id": "samsung-mileage-platinum",
       "name": "삼성카드 & MILEAGE PLATINUM (스카이패스)",
-      "short_name": "MILEAGE PLATINUM",
+      "short_name": "삼성 MILEAGE",
       "issuer": "삼성카드",
       "kind": "신용카드",
       "annual_fee": 47000,

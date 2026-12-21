@@ -738,6 +738,7 @@
     var pulse = !first && state.lastSpendKey !== '' && state.lastSpendKey !== spendKey;
     renderHero(result, dur);
     renderCompare(result, dur);
+    renderTraps(result);
     renderFindings(result);
     renderWhyAi(result);
     renderLedgerHead(result);
@@ -982,6 +983,168 @@
 
     el.innerHTML = '<h2 id="findings-title" class="findings-title">이번 주 AI 카드 추천 판정 · 발견 ' + (2 + (li3 ? 1 : 0)) + '</h2>' +
       '<ol class="findings-list">' + li1 + li2 + li3 + '</ol>';
+  }
+
+  // ── 약관 교차로 찾은 숨은 함정 2 (GenRank AI 순위 × 카드사 공식 약관 8종 × 내 소비) ──
+  function pct1(rate) {
+    var p = Number(rate || 0) * 100;
+    return (Math.round(p * 10) / 10).toFixed(1) + '%';
+  }
+  function capLossInfo(c) {
+    var ruleLoss = 0, groupLoss = 0, uncapped = 0;
+    (c.breakdown || []).forEach(function (g) {
+      if (!g.paid) return;
+      groupLoss += Math.max(0, g.raw - g.amount);
+      (g.lines || []).forEach(function (l) {
+        uncapped += Number(l.rawAmount || 0);
+        ruleLoss += Math.max(0, Number(l.rawAmount || 0) - Number(l.amount || 0));
+      });
+    });
+    return { ruleLoss: ruleLoss, groupLoss: groupLoss, total: ruleLoss + groupLoss, uncapped: uncapped };
+  }
+  function catLabel(rules, id) {
+    var list = (rules && rules.input_categories) || [];
+    for (var i = 0; i < list.length; i += 1) if (list[i].id === id) return list[i].label;
+    return id;
+  }
+  function renderTraps(result) {
+    var el = $('traps');
+    if (!el || !result || !result.best || !result.aiTop) return;
+    var Calc = window.FirstCardCalc;
+    var rules = state.rules || {};
+    var snap = state.snapshot || {};
+    var assumptions = result.assumptions || {};
+    var catIds = (rules.input_categories || []).map(function (c) { return c.id; });
+    var best = result.best;
+    var ai = result.aiTop;
+    var total = result.totalSpend;
+    var w = weekMeta();
+    var basisDate = ((rules.meta || {}).basis_date || '');
+
+    // 01 전월 실적 절벽 · 손익분기 월 소비액
+    var cliff = Calc.cliffInfo(ai.card, state.spend, { assumptions: assumptions });
+    var beAi = Calc.breakEvenTotal(ai.card, state.spend, { assumptions: assumptions });
+    var beBest = Calc.breakEvenTotal(best.card, state.spend, { assumptions: assumptions });
+    var thresholdCards = result.cards.filter(function (c) { return c.threshold > 0; });
+    var noThresholdCount = result.cards.length - thresholdCards.length;
+    var t1Line = '';
+    var t1Case = '';
+    if (cliff) {
+      t1Line = '전월 실적 절벽 · AI 1위 ' + ai.card.name + ', ' + fmt(cliff.total) + ' 밑이면 혜택 0원 · 1년 ' + signed(cliff.beforeNet);
+      var beUse = beAi === null ? cliff.total : beAi;
+      t1Case = '약관 전월 실적 ' + fmt(ai.threshold) + ' · 연회비 ' + fmt(ai.annualFee) + '. 딱 ' + fmt(cliff.total) + '이면 1년 ' + signed(cliff.atNet) +
+        ', 1원 모자란 ' + fmt(cliff.total - 1) + '이면 혜택 0원에 연회비만 나가 1년 ' + signed(cliff.beforeNet) + '(낙차 ' + fmt(cliff.drop) + '). ' +
+        (total >= beUse
+          ? '내 소비 ' + fmt(total) + '은 손익분기 ' + fmt(beUse) + '보다 ' + fmt(total - beUse) + ' 위(실적 충족)예요.'
+          : '지금 내 소비 ' + fmt(total) + '은 손익분기 ' + fmt(beUse) + '에 ' + fmt(beUse - total) + ' 부족해 1년 ' + signed(ai.net) + '이에요.');
+    } else {
+      t1Line = '연회비 손익분기 · AI 1위 ' + ai.card.name + (beAi !== null ? ', 월 ' + fmt(beAi) + ' 이상이면 연회비 ' + fmt(ai.annualFee) + ' 본전' : '');
+      t1Case = total > 0 && beAi !== null
+        ? 'AI 1위 ' + ai.card.name + ' · 전월 실적 조건이 없어 월 ' + fmt(beAi) + ' 이상 쓰면 연회비 ' + fmt(ai.annualFee) + ' 본전이에요. 지금 ' + fmt(total) + ' 소비 → 1년 ' + signed(ai.net) + '.'
+        : '소비 금액을 넣으면 AI 1위 ' + ai.card.name + '의 손익분기를 계산해 드려요.';
+    }
+    var t1Second = '';
+    if (best.threshold > 0) {
+      var excl = (best.card.performance && best.card.performance.excluded_categories) || [];
+      var exclLabels = excl.map(function (id) { return catLabel(rules, id); }).join('·');
+      var beBestTxt = beBest === null ? '계산 불가' : fmt(beBest);
+      t1Second = '내 1위 ' + best.card.name + ' · 손익분기 월 소비액 ' + beBestTxt + ' · 전월 실적 ' + fmt(best.threshold) +
+        (excl.length ? ': ' + exclLabels + ' ' + fmt(best.excludedSpend) + '(' + pct1(total > 0 ? best.excludedSpend / total : 0) + ')이 실적에서 빠져서예요. ' : ' 기준이에요. ') +
+        (best.eligibleSpend >= best.threshold
+          ? '지금 실적 ' + fmt(best.eligibleSpend) + '(' + fmt(best.eligibleSpend - best.threshold) + ' 여유).'
+          : '지금 실적 ' + fmt(best.eligibleSpend) + '(' + fmt(best.threshold - best.eligibleSpend) + ' 부족 → 1년 ' + signed(best.net) + ').');
+    } else if (best.annualFee === 0) {
+      t1Second = '내 1위 ' + best.card.name + ' · 전월 실적도 연회비도 0원이라 손익분기 없이 항상 이득이에요. 지금 1년 ' + signed(best.net) + '.';
+    } else if (beBest !== null) {
+      t1Second = '내 1위 ' + best.card.name + ' · 전월 실적 조건이 없어 월 ' + fmt(beBest) + ' 이상 쓰면 연회비 ' + fmt(best.annualFee) + ' 본전이에요. ' +
+        (total >= beBest ? '지금 ' + fmt(total) + ' → ' + fmt(total - beBest) + ' 위.' : '지금 ' + fmt(total) + ' → ' + fmt(beBest - total) + ' 부족.');
+    }
+    var t1Meta = '실적 절벽 카드 ' + thresholdCards.length + '장(' + thresholdCards.map(function (c) { return c.card.name; }).join(' · ') + ') · 무실적 ' + noThresholdCount + '장 · 카드사 공식 약관 전월 실적·연회비 기준';
+    var aiOverall = (snap.tracked_overall || {})[ai.id] || {};
+    var aiUrl = aiOverall.slug ? genrankEntityUrl(aiOverall.slug) : genrankCategoryUrl();
+    var aiSrc = (ai.card.sources && ai.card.sources[0]) ? ai.card.sources[0] : null;
+    var bestSrc = (best.card.sources && best.card.sources[0]) ? best.card.sources[0] : null;
+    var t1Src = '<a class="finding-src" href="' + esc(aiUrl) + '" target="_blank" rel="noopener">출처: GenRank.com API 응답 ' + esc(w.label) + ' 종합 순위 ↗</a>' +
+      (aiSrc ? ' · <a class="finding-src" href="' + esc(aiSrc.url) + '" target="_blank" rel="noopener">' + esc(ai.card.name) + ' 공식 약관 ↗</a>' : '') +
+      (bestSrc && best.id !== ai.id ? ' · <a class="finding-src" href="' + esc(bestSrc.url) + '" target="_blank" rel="noopener">' + esc(best.card.name) + ' 공식 약관 ↗</a>' : '');
+
+    // 02 표기 할인율 vs 실효 할인율 착시
+    var rows = result.cards.map(function (c) {
+      var head = Calc.headlineRate(c.card, catIds);
+      var eff = total > 0 ? (c.annualBenefit / (total * 12)) : 0;
+      var loss = capLossInfo(c);
+      var uncappedRate = total > 0 ? (loss.uncapped / total) : 0;
+      return { c: c, head: head.rate, headCat: head.category, eff: eff, uncappedRate: uncappedRate, loss: loss.total };
+    });
+    rows.sort(function (a, b) {
+      var ga = a.head - a.eff;
+      var gb = b.head - b.eff;
+      if (gb !== ga) return gb - ga;
+      if (b.loss !== a.loss) return b.loss - a.loss;
+      return a.c.card.name < b.c.card.name ? -1 : 1;
+    });
+    function rowOf(id) {
+      for (var i = 0; i < rows.length; i += 1) if (rows[i].c.id === id) return rows[i];
+      return null;
+    }
+    var aiRow = rowOf(ai.id);
+    var bestRow = rowOf(best.id);
+    var otherRow = (best.id !== ai.id) ? bestRow : (rows.filter(function (r) { return r.c.id !== ai.id; })[0] || bestRow);
+    var otherLabel = (best.id !== ai.id) ? ('내 1위 ' + best.card.name) : ('다음으로 격차 큰 카드 ' + otherRow.c.card.name);
+    var t2Line = '표기 할인율 착시 · AI 1위 ' + ai.card.name + ' 표기 ' + pct1(aiRow.head) + ' → 내 소비 실효 ' + pct1(aiRow.eff);
+    var t2Case = '';
+    if (total > 0) {
+      if (aiRow.eff === 0 && ai.threshold > 0 && (ai.monthsCounted === 0 || !ai.enoughForThreshold)) {
+        t2Case = 'AI 1위 ' + ai.card.name + ' · 약관 표기 최고 ' + pct1(aiRow.head) + '인데 전월 실적을 못 채워 이번 계산에선 혜택 0원 · 실효 0.0%예요. ';
+      } else {
+        t2Case = 'AI 1위 ' + ai.card.name + ' · 약관 표기 최고 ' + pct1(aiRow.head) + '여도 ' +
+          (aiRow.uncappedRate > 0 ? '할인 대상 항목에 다 넣으면 ' + pct1(aiRow.uncappedRate) + ', ' : '') +
+          '월 한도에 ' + fmt(aiRow.loss) + '이 잘려 내 소비 ' + fmt(total) + ' 기준 실효 ' + pct1(aiRow.eff) + '예요. ';
+      }
+      if (otherRow) {
+        t2Case += otherLabel + ' · 표기 ' + pct1(otherRow.head) +
+          (otherRow.uncappedRate > 0 ? ' → 대상 항목 ' + pct1(otherRow.uncappedRate) : '') +
+          ' → 한도에 월 ' + fmt(otherRow.loss) + ' 잘려 실효 ' + pct1(otherRow.eff) + '.';
+      }
+    } else {
+      t2Case = '소비 금액을 넣으면 카드 8장의 표기 할인율과 내 소비 기준 실효 할인율을 비교해 드려요.';
+    }
+    var rowHtml = rows.map(function (r) {
+      var cls = [];
+      if (r.c.id === ai.id) cls.push('is-ai');
+      if (r.c.id === best.id) cls.push('is-best');
+      return '<tr' + (cls.length ? ' class="' + cls.join(' ') + '"' : '') + ' data-card-id="' + esc(r.c.id) + '">' +
+        '<th scope="row">' + esc(r.c.card.short_name || r.c.card.name) + '</th>' +
+        '<td class="num">' + esc(pct1(r.head)) + '</td>' +
+        '<td class="num">' + esc(pct1(r.eff)) + '</td>' +
+        '<td class="num">' + esc(fmt(r.loss)) + '</td>' +
+        '</tr>';
+    }).join('');
+    var t2Foot = '표기 = 약관 할인·적립률 중 최고(삼성 MILEAGE는 1마일=15원 가정으로 3.0%) · 실효 = 1년 혜택 ÷ (월 소비×12) · 한도 잘림 = 월 한도 적용 전 이론 혜택 − 실제 월 혜택 · 격차 큰 순 · 빨간 카드명 = GenRank AI 1위 · 밑줄 카드명 = 내 소비 1위';
+
+    el.innerHTML =
+      '<h2 id="traps-title" class="traps-title">약관 교차로 찾은 숨은 함정 2</h2>' +
+      '<p class="traps-lede">GenRank AI 1위와 카드사 공식 약관 8종의 <b>전월 실적·월 통합할인한도·연회비</b>를 내 소비에 교차로 넣어 계산했어요. AI 순위만 봐서는 안 보이는 두 가지예요.</p>' +
+      '<ol class="traps-list">' +
+        '<li class="trap" id="trap-1">' +
+          '<p class="trap-line"><span class="trap-no num" aria-hidden="true">01</span> <strong id="trap-1-line">' + esc(t1Line) + '</strong></p>' +
+          '<p class="trap-case num" id="trap-1-case">' + esc(t1Case) + '</p>' +
+          '<p class="trap-case num" id="trap-1-second">' + esc(t1Second) + '</p>' +
+          '<p class="trap-meta num" id="trap-1-meta">' + esc(t1Meta) + '</p>' +
+          '<p class="trap-src" id="trap-1-src">' + t1Src + '</p>' +
+        '</li>' +
+        '<li class="trap" id="trap-2">' +
+          '<p class="trap-line"><span class="trap-no num" aria-hidden="true">02</span> <strong id="trap-2-line">' + esc(t2Line) + '</strong></p>' +
+          '<p class="trap-case num" id="trap-2-case">' + esc(t2Case) + '</p>' +
+          '<table class="trap-table" id="trap-2-table">' +
+            '<caption class="sr-only">카드 8장 표기 최고 할인율·내 소비 실효 할인율·월 한도에 잘린 금액</caption>' +
+            '<thead><tr><th scope="col">카드</th><th scope="col">표기</th><th scope="col">실효</th><th scope="col">한도 잘림(월)</th></tr></thead>' +
+            '<tbody>' + rowHtml + '</tbody>' +
+          '</table>' +
+          '<p class="trap-foot num" id="trap-2-foot">' + esc(t2Foot) + '</p>' +
+          '<p class="trap-src" id="trap-2-src">출처: 카드사 공식 약관 8종(각 카드사 공식 상품 페이지 확인 ' + esc(basisDate) + ') × 내 소비 ' + esc(fmt(total)) + '</p>' +
+        '</li>' +
+      '</ol>';
   }
 
   function renderWhyAi(result) {
