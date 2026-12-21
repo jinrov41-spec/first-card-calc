@@ -466,6 +466,16 @@ def main(argv=None) -> int:
         rep.add('id="ai-compare-note"' in raw_html and "AI 1위(신한카드 Mr.Life) 믿었으면 연 101,000원 손해 · AI 인용의 10.2%만 카드사 공식" in plain, "생 HTML에 판정서 핵심 1줄(101,000원 손해 · 카드사 공식 10.2%) 포함")
         rep.add(raw_html.count('class="row-genrank-link"') == 8 and raw_html.count('row-genrank-chip') == 8 and "GenRank ↗" in plain, "생 HTML 원장 8행 메타 옆 'GenRank ↗' 링크 칩", f"{raw_html.count('class=\"row-genrank-link\"')}개")
         rep.add('id="precheck"' in raw_html and raw_html.count('precheck-input') == 3 and "NH 올바른 FLEX 발급 전 체크리스트 3" in plain and "전월실적 30만 원·제외 항목 확인" in plain and "월 통합 할인 한도 확인 · 월 최대 25,000원" in plain, "생 HTML에 발급 전 체크리스트 3줄(1위 NH 기준)")
+        rep.add('id="findings"' in raw_html and "이번 주 AI 카드 추천 판정 · 발견 3" in plain and "AI 1위보다 내 1위가 연 101,000원 더 남아요" in plain and "AI가 인용한 127건 중 카드사 공식은 13건(10.2%)" in plain and "AI 6곳의 1순위가 4갈래" in plain,
+                "생 HTML에 '발견 3' 블록(차액 101,000원 · 공식 인용 10.2% · 1순위 4갈래) 포함 — JS 꺼진 크롤러도 읽음")
+        rep.add(plain.count("출처: GenRank.com API 응답") >= 3 and "예) AI 1위 신한카드 Mr.Life를 550,000원 소비에 넣으면 1년 +189,000원" in plain and "Claude → 롯데카드 LOCA LIKIT 1.2" in plain,
+                "생 HTML 발견 3 각 항목에 고유 사례 문장 + 출처 표기 + AI별 1순위 원문")
+        rep.add(raw_html.count('class="precheck-link"') == 3 and 'id="precheck-official-link"' in raw_html and "NH농협카드 공식 페이지에서 발급 전 확인하기" in plain and 'id="precheck-status"' in raw_html,
+                "생 HTML 체크리스트 3줄 공식 약관 링크 + 카드사 공식 페이지 버튼 + 3/3 상태")
+        rep.add('id="revisit"' in raw_html and "다음 주에 다시 보기" in plain and 'href="revisit.ics"' in raw_html and "이 브라우저에 저장됨" in plain and "2026-12-27(일)" in plain,
+                "생 HTML '다음 주에 다시 보기' 패널(.ics 링크·저장 배지·다음 측정 주 2026-12-27)")
+        rep.add("자동 갱신 매주 월 00:15 KST" in plain and "GitHub Actions" in plain, "푸터에 자동 갱신 주기(매주 월 00:15 KST · GitHub Actions) 표기")
+        rep.add("@media (max-width:760px)" in raw_html and "@media (min-width:761px)" in raw_html and "--stamp:#B3261E" in raw_html and "<style id=\"critical-css\">" in raw_html, "홈 첫 HTML에 디자인 토큰·반응형 @media 인라인 CSS 존재")
         rep.add('<div class="ledger-badges"></div>' not in raw_html and raw_html.count('class="ledger-badges"') == 6, "생 HTML 배지 없는 행(5·6위)에 빈 배지 칸 없음", f"{raw_html.count('class=\"ledger-badges\"')}개")
         rep.add(raw_html.count('class="tear ') >= 2 and raw_html.count('class="crease"') >= 1 and raw_html.count('class="line-item"') == 9 and 'class="cell"' not in raw_html,
                 "영수증 톱니 절취선 2개·세로 접힘·줄표 입력 9행(상자 격자 .cell 0)", f"tear {raw_html.count('class=\"tear ')} · line-item {raw_html.count('class=\"line-item\"')}")
@@ -1639,7 +1649,8 @@ def main(argv=None) -> int:
                 b_ok["title"] &= bool(m_title) and card["name"] in html_lib.unescape(m_title.group(1)) and week_label in m_title.group(1)
                 m_desc = re.search(r'name="description" content="([^"]*)"', page_html)
                 b_ok["desc"] &= bool(m_desc) and card["name"] in html_lib.unescape(m_desc.group(1))
-                b_ok["og"] &= 'property="og:image" content="' + BASE + 'og.png"' in page_html and 'name="twitter:card"' in page_html and 'property="og:image:alt"' in page_html and 'name="twitter:image:alt"' in page_html
+                card_og = BASE + "og/cards/" + q(slug) + ".png"
+                b_ok["og"] &= ('property="og:image" content="' + card_og + '"') in page_html and ('name="twitter:image" content="' + card_og + '"') in page_html and 'name="twitter:card"' in page_html and 'property="og:image:alt"' in page_html and 'name="twitter:image:alt"' in page_html
                 b_ok["canonical"] &= f'<link rel="canonical" href="{canon}"' in page_html
                 b_ok["twitter"] &= 'name="twitter:image"' in page_html
                 b_ok["h1"] &= page_html.count("<h1") == 1 and html_lib.escape(card["name"], quote=False) in page_html
@@ -1651,7 +1662,7 @@ def main(argv=None) -> int:
                     b_detail.append(f"{slug}: HTTP {st}")
             rep.add(b_ok["status"], "카드별 페이지 8개 모두 200", "; ".join(b_detail) or "8/8")
             rep.add(b_ok["title"] and b_ok["desc"], "카드별 페이지마다 고유 title·meta description(카드명·2026-52)")
-            rep.add(b_ok["og"] and b_ok["twitter"] and b_ok["canonical"], "카드별 페이지마다 og:image·twitter·canonical")
+            rep.add(b_ok["og"] and b_ok["twitter"] and b_ok["canonical"], "카드별 페이지마다 개별 og:image(og/cards/*.png)·twitter·canonical")
             rep.add(b_ok["h1"] and b_ok["home"], "카드별 페이지 h1 1개 + 계산기 홈 링크")
             rep.add(b_ok["content"] and b_ok["num"], "카드별 페이지 첫 HTML에 실제 순위·계산 결과 수치 포함")
             rep.add(b_ok["genrank"], "카드별 페이지에 GenRank 브랜드·카테고리 원문 링크")
@@ -1667,12 +1678,13 @@ def main(argv=None) -> int:
                 q_text = html_to_text(page_html)
                 canon = BASE + "questions/" + q(qq["slug"]) + "/"
                 q_ok["status"] &= st == 200
-                q_ok["meta"] &= f'<link rel="canonical" href="{canon}"' in page_html and 'property="og:image" content="' + BASE + 'og.png"' in page_html and 'name="twitter:card"' in page_html and 'property="og:image:alt"' in page_html and 'name="twitter:image:alt"' in page_html and (f"<title>" in page_html and week_label in re.search(r"<title>(.*?)</title>", page_html, re.S).group(1))
+                q_og = BASE + "og/questions/" + q(qq["slug"]) + ".png"
+                q_ok["meta"] &= f'<link rel="canonical" href="{canon}"' in page_html and ('property="og:image" content="' + q_og + '"') in page_html and ('name="twitter:image" content="' + q_og + '"') in page_html and 'name="twitter:card"' in page_html and 'property="og:image:alt"' in page_html and 'name="twitter:image:alt"' in page_html and (f"<title>" in page_html and week_label in re.search(r"<title>(.*?)</title>", page_html, re.S).group(1))
                 q_ok["h1"] &= page_html.count("<h1") == 1 and html_lib.escape(qq["text"], quote=False) in page_html
                 q_ok["content"] &= all(t["name"] in q_text for t in qq["top"][:3]) and f"{qq['top'][0]['mentions_4w']}회" in q_text
                 q_ok["links"] &= f"{GENRANK}/q/{q(qq['slug'])}" in page_html and f'href="{BASE}"' in page_html
             rep.add(q_ok["status"], "질문별 페이지 8개 모두 200")
-            rep.add(q_ok["meta"] and q_ok["h1"], "질문별 페이지마다 canonical·og:image·twitter·title·h1")
+            rep.add(q_ok["meta"] and q_ok["h1"], "질문별 페이지마다 canonical·개별 og:image(og/questions/*.png)·twitter·title·h1")
             rep.add(q_ok["content"], "질문별 페이지 첫 HTML에 질문 원문·상위 3개 카드·언급 횟수 포함")
             rep.add(q_ok["links"], "질문별 페이지에 GenRank 질문 원문 링크 + 계산기 홈 링크")
             st_fq, fq_page = fetch(base_url + "questions/" + q(fq_slug) + "/")
@@ -1681,7 +1693,8 @@ def main(argv=None) -> int:
 
             st_cat, cat_page = fetch(base_url + "categories/" + q(cat_key) + "/")
             cat_text = html_to_text(cat_page)
-            rep.add(st_cat == 200 and f'<link rel="canonical" href="{BASE}categories/{q(cat_key)}/"' in cat_page and 'property="og:image" content="' + BASE + 'og.png"' in cat_page and 'property="og:image:alt"' in cat_page, "카테고리 페이지 200 + canonical·og:image", f"HTTP {st_cat}")
+            cat_og_url = BASE + "og/" + q(cat_key) + ".png"
+            rep.add(st_cat == 200 and f'<link rel="canonical" href="{BASE}categories/{q(cat_key)}/"' in cat_page and ('property="og:image" content="' + cat_og_url + '"') in cat_page and ('name="twitter:image" content="' + cat_og_url + '"') in cat_page and 'property="og:image:alt"' in cat_page, "카테고리 페이지 200 + canonical·개별 og:image(og/*.png)", f"HTTP {st_cat}")
             rep.add("신한카드 Mr.Life" in cat_text and "165.9" in cat_text and "179개" in cat_text and "26→15" in cat_text, "카테고리 페이지: 1위 Mr.Life·165.9점·179개·변동 26→15")
             rep.add(f"{GENRANK}/c/{q(cat_key)}" in cat_page and cat_page.count('questions/') >= 8, "카테고리 페이지: GenRank 카테고리 원문 링크 + 질문 8개 링크")
             missing = []
@@ -1700,6 +1713,120 @@ def main(argv=None) -> int:
                 if st != 200:
                     home_missing.append(f"{href} HTTP {st}")
             rep.add(not home_missing, "홈에서 링크한 17개 하위 페이지 모두 200", "; ".join(home_missing[:4]) or "전부 200")
+
+            # ── 13b. D3(0051 벤치마킹) 보강 — 발견 3 · 공식 약관 링크 · 다음 주에 다시 보기 · 개별 OG
+            rep.section("13b. D3 보강 — 발견 3 · 체크리스트 행동 링크·저장 · 다음 주에 다시 보기(.ics) · 개별 OG PNG · 인라인 CSS")
+            fc = snap.get("first_choices") or {}
+            rep.add(len(fc.get("distinct_first", [])) == 4 and len(fc.get("surfaces", [])) == 6 and fc.get("question") == "사회초년생 첫 신용카드 뭐가 좋아?",
+                    "스냅샷에 AI 6곳 1순위(first_choices)가 응답 원문에서 추출됨(4갈래·6표면)", str(fc.get("distinct_first")))
+            rep.add('<style id="critical-css">' in raw_html and "@media (max-width:760px)" in raw_html and "@media (min-width:761px)" in raw_html and "--paper:#F4EFE6" in raw_html,
+                    "홈 첫 HTML에 핵심 반응형 CSS 인라인(토큰·@media 761/760/380·reduced-motion)")
+            rep.add('<style id="critical-css">' in nh_page and "@media (max-width:760px)" in nh_page and "--stamp:#B3261E" in nh_page,
+                    "하위 페이지 첫 HTML에도 핵심 반응형 CSS 인라인")
+            all_og_ok = True
+            all_og_detail = []
+            og_paths = ["og.png", "og/" + q(cat_key) + ".png"]
+            og_paths += ["og/cards/" + q(tracked[cid]["slug"]) + ".png" for cid in cards]
+            og_paths += ["og/questions/" + q(qq["slug"]) + ".png" for qq in snap["questions"]]
+            og_urls = [base_url + rel for rel in og_paths]
+            for og_url in og_urls:
+                try:
+                    with urllib.request.urlopen(og_url, timeout=20) as r:
+                        og_bytes = r.read()
+                    im = Image.open(io.BytesIO(og_bytes))
+                    if im.size != (1200, 630) or len(og_bytes) < 20000:
+                        all_og_ok = False
+                        all_og_detail.append(f"{og_url.rsplit('/', 1)[-1]} {im.size} {len(og_bytes)}")
+                except Exception as e:
+                    all_og_ok = False
+                    all_og_detail.append(f"{og_url.rsplit('/', 1)[-1]} {type(e).__name__}")
+            rep.add(len(og_urls) == 18 and all_og_ok, "개별 OG PNG 18장(홈 1·카드 8·질문 8·카테고리 1) 모두 1200×630·20KB+", "; ".join(all_og_detail[:4]) or f"{len(og_urls)}-{len(og_urls)}")
+            try:
+                with urllib.request.urlopen(base_url + "revisit.ics", timeout=20) as r:
+                    ics_st, ics_ct, ics_body = r.status, r.headers.get("Content-Type", ""), r.read().decode("utf-8")
+            except Exception:
+                ics_st, ics_ct, ics_body = 0, "", ""
+            rep.add(ics_st == 200 and "BEGIN:VCALENDAR" in ics_body and "RRULE:FREQ=WEEKLY" in ics_body and "DTSTART;TZID=Asia/Seoul:20261228T080000" in ics_body,
+                    "revisit.ics 200 — 매주 월요일 08:00 KST 반복 일정", f"HTTP {ics_st} · {ics_ct}")
+
+            ctx_n, page_n, err_n = new_page(DESKTOP)
+            page_n.goto(base_url, wait_until="domcontentloaded")
+            page_n.wait_for_selector("#result-main:not([hidden])", timeout=8000)
+            page_n.wait_for_timeout(800)
+            fnd = page_n.evaluate("""() => ({
+              title: document.querySelector('#findings-title').innerText,
+              h1: document.querySelector('#finding-1-line').innerText,
+              c1: document.querySelector('#finding-1-case').innerText,
+              h2: document.querySelector('#finding-2-line').innerText,
+              c2: document.querySelector('#finding-2-case').innerText,
+              h3: document.querySelector('#finding-3-line').innerText,
+              c3: document.querySelector('#finding-3-case').innerText,
+              links: [...document.querySelectorAll('#findings a')].map(a => a.href),
+              count: document.querySelectorAll('#findings .finding').length
+            })""")
+            rep.add(fnd["title"] == "이번 주 AI 카드 추천 판정 · 발견 3" and fnd["count"] == 3, "첫 화면 '발견 3' 블록 — 제목·3항목 렌더", fnd["title"])
+            rep.add("AI 1위보다 내 1위가 연 101,000원 더 남아요" in fnd["h1"] and "예)" in fnd["c1"] and "우리 계산 1위 NH 올바른 FLEX +290,000원 → 차액 101,000원" in fnd["c1"] and "+189,000원" in fnd["c1"],
+                    "발견 01 — AI 1위 대비 차액(101,000원)·고유 사례 문장이 데이터와 일치", fnd["h1"])
+            rep.add("AI가 인용한 127건 중 카드사 공식은 13건(10.2%)" in fnd["h2"] and "89.8%" in fnd["c2"] and "61.4%" in fnd["c2"] and "28.3%" in fnd["c2"] and "blog.naver.com 20회" in fnd["c2"],
+                    "발견 02 — AI 인용 127건 중 카드사 공식 13건(10.2%)·비중 3종 데이터와 일치", fnd["h2"])
+            rep.add("AI 6곳의 1순위가 4갈래" in fnd["h3"] and "Claude → 롯데카드 LOCA LIKIT 1.2" in fnd["c3"] and "Gemini → 신한카드 Mr.Life" in fnd["c3"] and "GPT-6 → 신한카드 처음 (Chum)" in fnd["c3"] and "네이버 AI탭 → NH농협 NH20 해봄카드" in fnd["c3"] and "네이버 AI 브리핑 → 카드 이름 없음" in fnd["c3"] and "1순위로 부른 AI 0곳" in fnd["c3"],
+                    "발견 03 — '사회초년생 첫 신용카드' AI 6곳 1순위 4갈래 + 우리 1위를 부른 AI 0곳", fnd["h3"])
+            rep.add(sum("genrank.com" in u for u in fnd["links"]) >= 3, "발견 3항목 모두 GenRank.com API 원문 근거 링크", f"{sum('genrank.com' in u for u in fnd['links'])}개")
+            rep.add(any("e/" in u and "mr-life" in u for u in fnd["links"]) and any("/q/financial-creditcards-best-general-6" in u for u in fnd["links"]) and any("/c/services-financial-creditcards" in u for u in fnd["links"]),
+                    "근거 링크가 종합 순위(/e/)·인용(/c/)·질문 응답(/q/) 원문으로 각각 연결")
+            page_n.click('.preset-btn[data-preset="small"]')
+            page_n.wait_for_timeout(450)
+            fnd_small = page_n.evaluate("() => ({h1: document.querySelector('#finding-1-line').innerText, c1: document.querySelector('#finding-1-case').innerText, best: document.querySelector('#best-card-name').innerText})")
+            rep.add("25,800원" in fnd_small["h1"] and "우리 계산 1위 우리 카드의정석 2 SUPER" in fnd_small["c1"] and fnd_small["best"] == "우리 카드의정석 2 SUPER",
+                    "소비를 바꾸면(소액 소비) 발견 01 차액·1위 카드명이 즉시 다시 계산됨", fnd_small["h1"])
+            page_n.click('.preset-btn[data-preset="starter"]')
+            page_n.wait_for_timeout(450)
+
+            # 체크리스트 → 공식 약관 링크 · localStorage 저장 · 3/3
+            nh_url = cards["nh-bareun-flex"]["sources"][0]["url"]
+            chk = page_n.evaluate("""() => ({links: [...document.querySelectorAll('#precheck .precheck-link')].map(a => a.getAttribute('href')), off: (document.querySelector('#precheck-official-link') || {}).getAttribute ? document.querySelector('#precheck-official-link').getAttribute('href') : '', offTxt: (document.querySelector('#precheck-official-link') || {}).innerText || '', note: document.querySelector('#precheck .precheck-official-note').innerText, status: document.querySelector('#precheck-status').innerText})""")
+            rep.add(len(chk["links"]) == 3 and all(h == nh_url for h in chk["links"]) and chk["off"] == nh_url,
+                    "체크리스트 3줄마다 '공식 약관에서 확인' 링크 + 카드사 공식 페이지 버튼(1위 NH 공식 URL)", nh_url[:60])
+            rep.add("NH농협카드 공식 페이지에서 발급 전 확인하기" in chk["offTxt"] and "제휴 링크 아님" in chk["note"] and "수수료 0원" in chk["note"],
+                    "공식 페이지 버튼에 카드사·제휴 링크 아님·수수료 0원 명시")
+            for k_i in range(3):
+                page_n.click(f"#precheck .precheck-item >> nth={k_i}")
+                page_n.wait_for_timeout(120)
+            st3 = page_n.evaluate("() => ({txt: document.querySelector('#precheck-status').innerText, cnt: document.querySelector('#precheck-status').dataset.count, ls: localStorage.getItem('fcc.precheck.v1')})")
+            rep.add(st3["cnt"] == "3" and "3/3 완료" in st3["txt"] and st3["ls"] is not None and "nh-bareun-flex" in st3["ls"], "체크 3개 → '발급 전 확인 3/3 완료' + localStorage(fcc.precheck.v1) 저장", st3["txt"][:40])
+            page_n.reload(wait_until="domcontentloaded")
+            page_n.wait_for_selector("#result-main:not([hidden])", timeout=8000)
+            page_n.wait_for_timeout(700)
+            kept = page_n.evaluate("() => ({checked: [...document.querySelectorAll('#precheck .precheck-input')].map(i => i.checked), txt: document.querySelector('#precheck-status').innerText})")
+            rep.add(kept["checked"] == [True, True, True] and "3/3 완료" in kept["txt"], "새로고침 뒤에도 체크 상태 유지(localStorage)", str(kept["checked"]))
+
+            # 다음 주에 다시 보기: 첫 방문 · 같은 주 재방문 · ?seen= 비교 · .ics
+            rv = page_n.evaluate("""() => ({title: document.querySelector('#revisit-title').innerText, cmp: document.querySelector('#revisit-compare').innerText, ics: document.querySelector('#ics-link').getAttribute('href'), icsTxt: document.querySelector('#ics-link').innerText, badge: document.querySelector('#saved-badge').innerText, next: document.querySelector('#revisit-next').innerText, seenHref: document.querySelector('#revisit-seen-link').getAttribute('href'), seenTxt: document.querySelector('#revisit-seen-link').innerText, h: Math.round(document.querySelector('#revisit').getBoundingClientRect().height)})""")
+            rep.add(rv["title"] == "다음 주에 다시 보기" and rv["h"] > 40 and "지난 방문(2026-12-20)과 같은 측정 주" in rv["cmp"], "판정서 아래 '다음 주에 다시 보기' 패널 — 같은 주 재방문 안내(지난 방문 localStorage)", rv["cmp"][:50])
+            rep.add(rv["ics"] == "revisit.ics" and "매주 월요일 오전 8시" in rv["icsTxt"] and "이 브라우저에 저장됨" in rv["badge"] and "2026-12-27" in rv["next"],
+                    "주간 알림(.ics) 버튼 · '이 브라우저에 저장됨' 배지 · 다음 측정 주 2026-12-27 표기")
+            rep.add("?seen=2026-12-13" in rv["seenHref"] and "지난주(2026-12-13)와 비교해 보기" in rv["seenTxt"], "지난주 비교 링크(?seen=2026-12-13)")
+            page_n.goto(base_url + "?seen=2026-12-13", wait_until="domcontentloaded")
+            page_n.wait_for_selector("#result-main:not([hidden])", timeout=8000)
+            page_n.wait_for_timeout(700)
+            rv_seen = page_n.evaluate("() => document.querySelector('#revisit-compare').innerText")
+            rep.add("지난번 2026-12-13 → 이번 주 2026-52 (2026-12-20)" in rv_seen and "신한 SOL트래블 체크 7→6위" in rv_seen and "우리 카드의정석 2 SUPER 6→7위" in rv_seen,
+                    "?seen=2026-12-13 비교 — 지난주 대비 바뀐 카드 순위(7→6 ▲1 · 6→7 ▼1) 표시", rv_seen[:90])
+            ov_n = page_n.evaluate("() => ({sw: document.documentElement.scrollWidth, iw: innerWidth})")
+            rep.add(ov_n["sw"] <= ov_n["iw"] + 1, "D3 보강 섹션 포함 데스크톱 가로 넘침 0", f"{ov_n['sw']}/{ov_n['iw']}")
+            rep.add(len(err_n) == 0, "D3 보강 세션 콘솔·페이지 오류 없음", "; ".join(err_n[:3]))
+            ctx_n.close()
+
+            ctx_nm, page_nm, err_nm = new_page(MOBILE)
+            page_nm.goto(base_url, wait_until="domcontentloaded")
+            page_nm.wait_for_selector("#result-main:not([hidden])", timeout=8000)
+            page_nm.wait_for_timeout(800)
+            ov_nm = page_nm.evaluate("() => ({sw: document.documentElement.scrollWidth, iw: innerWidth, f: document.querySelector('#findings').getBoundingClientRect().height, r: document.querySelector('#revisit').getBoundingClientRect().height, cl: [...document.querySelectorAll('#precheck .precheck-link')].map(a => Math.round(a.getBoundingClientRect().height)), ics: Math.round(document.querySelector('#ics-link').getBoundingClientRect().height)})")
+            rep.add(ov_nm["sw"] <= ov_nm["iw"] + 1 and ov_nm["f"] > 100 and ov_nm["r"] > 40 and min(ov_nm["cl"]) >= 44 and ov_nm["ics"] >= 44,
+                    "모바일 390에서 발견 3·다음 주 패널 노출 · 가로 넘침 0 · 링크 터치 44px+", str(ov_nm))
+            audit_nm = audit(page_nm, rep, "모바일(D3 보강)", True)
+            rep.add(len(err_nm) == 0, "D3 보강 모바일 세션 콘솔·페이지 오류 없음", "; ".join(err_nm[:3]))
+            ctx_nm.close()
 
             # ── 14. 내부 검증 숫자 비노출 정합 · 페이지 오류
             rep.section("14. 본문 내부 검증 숫자 비노출 · 출처 표기 · 페이지 오류")

@@ -4,6 +4,30 @@
 
 첫 월급을 받고 첫 신용카드를 만들기 직전, 전날 밤 내 소비로 직접 따져보는 카드 손익계산서입니다. 이번 주 GenRank 신용카드 8장(종합 1~7위 + ‘사회초년생 첫 신용카드’ 질문 2위)에 **내 월 소비 9항목**을 넣으면, 카드사 공식 약관 기준 **1년 순혜택(연간 혜택−연회비)** 과 **내 소비 기준 1위 카드**를 바로 계산합니다. GenRank 2026-52 종합 1위(신한카드 Mr.Life)가 내 소비에선 이득인지 손해인지도 도장으로 판정합니다. 기본 프리셋은 **첫 월급 기준 55만 원대 소비**이고, 기존 78만 원 프리셋도 그대로 고를 수 있습니다.
 
+<p>
+  <img src="data/ui-mobile-390.png" width="300" alt="모바일 390×844 첫 화면 — 내 소비 1위 NH 올바른 FLEX +290,000원과 GenRank 1위 Mr.Life 비교">
+  <img src="data/ui-mobile-390-findings.png" width="300" alt="모바일 390×844 이번 주 AI 카드 추천 판정 · 발견 3 — 차액 101,000원 · 카드사 공식 10.2% · AI 6곳 1순위 4갈래">
+</p>
+<p>
+  <img src="data/ui-mobile-390-ledger.png" width="300" alt="모바일 390×844 카드별 손익계산서 8장">
+  <img src="data/ui-mobile-390-revisit.png" width="300" alt="모바일 390×844 발급 전 체크리스트 3(공식 약관 링크·공식 페이지 버튼)과 다음 주에 다시 보기(.ics·저장 배지)">
+</p>
+<p><img src="data/ui-desktop-1280.png" width="720" alt="데스크톱 1280×800 첫 화면 — 좌 입력·우 판정서 2단"></p>
+
+> 위 5장은 Playwright Chromium으로 **실제 화면을 390×844(모바일)·1280×800(데스크톱)에서 렌더 캡처**한 파일입니다(`data/*.png`). 모바일 캡처는 DPR 2(실기기 밀도)로 찍었습니다.
+
+### 0051 AI 출석부 벤치마킹 보강 (D3 · 2026-12-22)
+
+| 보강 | 반영 | 심사 조건 |
+|---|---|---|
+| **발견 3 블록** | 첫 화면 판정서에 `이번 주 AI 카드 추천 판정 · 발견 3` — ① AI 1위보다 내 1위가 연 101,000원 더 남아요(소비를 바꾸면 즉시 갱신) ② AI가 인용한 127건 중 카드사 공식은 13건(10.2%) ③ “사회초년생 첫 신용카드 뭐가 좋아?” AI 6곳의 1순위가 4갈래(Claude→롯데카드 LOCA LIKIT 1.2 · Gemini→신한카드 Mr.Life · GPT-6→신한카드 처음 (Chum) · 네이버 AI탭→NH농협 NH20 해봄카드). 각 항목에 고유 사례(`예) …`)와 GenRank.com API 원문 링크 | 데이터의 새 쓰임·독창성·핵심 기능 |
+| **스크린샷 + CSS 증거** | README에 모바일 390×844 실렌더 4장·데스크톱 1장 삽입, 아래 ‘디자인과 휴대폰’ 절에 실제 CSS 규칙 인용, 홈·하위 17페이지 첫 HTML에 핵심 토큰·`@media`를 `<style id="critical-css">`로 인라인 | 디자인과 만듦새 |
+| **개별 OG PNG 18장** | `make_og.py`가 홈 `og.png` + 카드 8 `og/cards/*.png` + 질문 8 `og/questions/*.png` + 카테고리 `og/services-financial-creditcards.png`를 1200×630으로 렌더. 각 페이지 `og:image`·`twitter:image`·`og:image:alt`가 그 페이지의 실제 숫자(순위·점수·순혜택·언급)를 그린 자기 그림을 가리킴 | 검색 노출 |
+| **체크리스트 → 행동** | 발급 전 체크리스트 3줄마다 `공식 약관에서 확인 ↗`(카드사 공식 URL) + `1위 카드사 공식 페이지에서 발급 전 확인하기 ↗`(제휴 링크 아님·수수료 0원) + 체크 상태 `localStorage(fcc.precheck.v1)` 저장 + 3/3이면 `발급 전 확인 3/3 완료` 안내 | 핵심 기능 |
+| **다음 주에 다시 보기** | 판정서 아래 패널 — `localStorage(fcc.lastWeekStart.v1)` 마지막 방문 주 비교, `?seen=2026-12-13` 링크로 지난주 대비 순위 변동(신한 SOL트래블 체크 7→6위 ▲1 · 우리 카드의정석 2 SUPER 6→7위 ▼1), `revisit.ics`(매주 월요일 08:00 KST 반복), `이 브라우저에 저장됨 · 서버 전송 0` 배지 | 사용자와 문제 |
+| **자동 갱신 표기** | 푸터·README 상단에 `자동 갱신 매주 월 00:15 KST(GitHub Actions)`·다음 측정 주 2026-12-27 표기 | GenRank.com 연결 |
+
+
 ### 호출하는 GenRank API v2 전체 URL (`scripts/fetch_genrank.py` · GET만)
 
 모든 요청은 아래 **전체 URL**로 보냅니다(`Authorization: Bearer $GENRANK_API_KEY` 헤더, GET만, 페이지 스크래핑 없음).
@@ -24,6 +48,16 @@
 2. **브라우저 안에서만 로컬 계산 — 개인정보 수집 0**: 입력한 소비는 서버로 보내지 않고 브라우저에서만 계산합니다. 로그인·회원가입·쿠키 추적·개인정보 수집이 없으며, 공유 주소에도 소비 금액만 들어갑니다.
 3. **매주 월요일 GenRank API 자동 갱신**: GitHub Actions(`.github/workflows/refresh.yml`)가 매주 월요일 00:15 KST에 GenRank API v2 스냅샷을 받아 화면용 데이터와 정적 페이지를 다시 만듭니다. API 키는 GitHub Actions Secret에만 있습니다.
 4. **다른 카테고리로 확장 가능**: `data/week-latest.json`의 카테고리 키·질문·카드 규칙을 바꾸면 같은 계산·영수증·정적 페이지 구조로 다른 소비재 카테고리에도 적용할 수 있습니다.
+
+### 데이터 갱신 (자동)
+
+| 항목 | 내용 |
+|---|---|
+| 스케줄 | `.github/workflows/refresh.yml` — cron `15 15 * * 0`(월요일 00:15 KST) + `workflow_dispatch`, 키는 `secrets.GENRANK_API_KEY` |
+| 순서 | `scripts/fetch_genrank.py` → `scripts/sync_rules_js.py` → `scripts/build_pages.py` → `scripts/bake_static.py` → 바뀐 주만 커밋 |
+| 최신 스냅샷 | `data/week-latest.json` · `data/week-2026-12-20.json` · 원본 `data/raw/2026-12-20.json` — 측정 주 2026-52 (2026-12-20), SHA-256 `2bc00cc74ef1be88…` |
+| 주 확인 | `https://www.genrank.com/api/v2/runs?language=ko&weeks=4`로 완료된 주를 보고 주가 바뀐 경우에만 커밋(`scripts/fetch_genrank.py`) |
+| 다음 측정 주 | 2026-12-27(일) — 화면 `#revisit-next`와 푸터에 표시 |
 
 ## 심사 감점 4곳 보강 (2026-12-21)
 
@@ -68,11 +102,13 @@ cd first-card-calc && python3 -m http.server 8000   # http://127.0.0.1:8000/
 2. **02 내 소비 판정서**
    - **Hero — 내 소비 기준 1년 순혜택 1위**: 카드명(→ GenRank 브랜드 페이지 링크) · `GenRank 2026-52 종합 24위 ↗` · **`+290,000원`**(모바일 32px · 데스크톱 40px, 판정서 최대 글자) · 연필 밑줄 · `연간 혜택 300,000원 − 연회비 10,000원` · 사람 말투 핵심 1줄(`월 한도 25,000원 꽉 차 한도까지 받아요 · 전월실적 충족`)
    - **보조 비교 — GenRank 2026-52 종합 1위가 내 소비에선**: `신한카드 Mr.Life +189,000원`(→ GenRank 브랜드 페이지) · 연간 혜택−연회비 · 원형 빨간 인주 도장 `이득/손해/본전` · **동적 판정 1줄**: `AI 1위(신한카드 Mr.Life) 믿었으면 연 101,000원 손해 · AI 인용의 10.2%만 카드사 공식` (입력 소비에 따라 손해액과 AI 1위 카드명이 바뀌고, AI 1위가 내 1위와 같으면 `AI 1위(신한카드 Mr.Life)가 내 1위와 같아요 · 손해 0원 …`으로 표시)
+   - **발견 3 — `이번 주 AI 카드 추천 판정 · 발견 3`**: ① `AI 1위보다 내 1위가 연 101,000원 더 남아요` + `예) AI 1위 신한카드 Mr.Life를 550,000원 소비에 넣으면 1년 +189,000원, 우리 계산 1위 NH 올바른 FLEX +290,000원 → 차액 101,000원.` ② `AI가 인용한 127건 중 카드사 공식은 13건(10.2%)` + 비교사이트·매체 61.4% · 포털·블로그·커뮤니티 28.3% ③ `“사회초년생 첫 신용카드 뭐가 좋아?” AI 6곳의 1순위가 4갈래` — 각 항목 끝에 `출처: GenRank.com API 응답 ↗` 링크(종합 순위 `/e/` · 인용 `/c/` · 질문 응답 `/q/financial-creditcards-best-general-6`). 입력을 바꾸면 ①의 차액·카드명이 즉시 다시 계산됩니다
    - **결과 바로 아래**: `약관 2026-12-20 기준 · 실제 발급 전 카드사 확인 필요` + `발급 링크·수수료 없음 · 내 브라우저 안에서만 계산(서버 전송 없음)`
    - **GenRank 1위 근거(기본 접힘 1줄)**: `GenRank 1위 · 165.9점 · 공식 인용 10.2% ▾` — 펼치면 종합 점수·4주 언급·출처 성향·AI 6곳별 언급 표·질문별 언급(각각 GenRank 원문 링크)
    - **카드별 손익계산서 8장**: **정렬 토글** `내 소비 순혜택순`(기본) / `GenRank 순위순` · **동적 축 수평 막대**(전부 플러스면 0원이 왼쪽 끝에서 오른쪽 100%, 음수 카드가 있을 때만 왼쪽 빨강 영역 열림 · 범례는 머리에 1회) · **차트와 설명 문구 동적 일치**(`.ledger-sub`: 전부 플러스면 왼쪽 빨간 막대 설명 없음, 음수 있을 때만 표시) · **월 한도 도달 이유 1줄**(`#ledger-cap-note`: NH 4개 항목 월 한도 합 25,000원에 꽉 차 소비가 늘어도 +290,000원 그대로) · 행마다 **배지 최대 1개**(내 소비 1위 / GenRank 1위 / 무실적 / 전월실적 미달 중 가장 중요한 하나, 배지 없는 행은 빈 칸 없음)·**사람 한마디**(`커피·배달에서 1위와 갈렸어요` 등) · 통계 줄 `·` 구분자 · 금액 21~22px 굵게, 메타 13px · **행마다 데이터 옆 `GenRank ↗` 링크 칩**(측정 주·종합 순위 옆에서 GenRank 브랜드 원문으로 바로 이동) · 입력을 바꾸면 순위가 바뀐 행에 **짧은 하이라이트 펄스** · `계산 과정`(구어체 기준 금액×할인율×가정·월 한도에 막힌 전→후·전월실적 산정 대상·카드사 공식 출처·‘카드별 페이지 보기’)
-   - **발급 전 체크리스트 3**: 1위 카드 약관 기준으로 클릭해 체크 표시하는 3줄 — `전월실적 30만 원·제외 항목 확인` · `국내/해외 연회비 선택 확인 · 국내 10,000원 / 해외 12,000원` · `월 통합 할인 한도 확인 · 월 최대 25,000원`(1위 카드가 바뀌면 금액·문구도 바뀜)
+   - **발급 전 체크리스트 3**: 1위 카드 약관 기준으로 클릭해 체크 표시하는 3줄 — `전월실적 30만 원·제외 항목 확인` · `국내/해외 연회비 선택 확인 · 국내 10,000원 / 해외 12,000원` · `월 통합 할인 한도 확인 · 월 최대 25,000원`(1위 카드가 바뀌면 금액·문구도 바뀜). 줄마다 `공식 약관에서 확인 ↗`(카드사 공식 URL)이 붙고, 아래 `1위 카드사 공식 페이지에서 발급 전 확인하기 ↗`(카드사 공식 · 제휴 링크 아님 · 수수료 0원) 버튼 → 체크 상태는 `localStorage(fcc.precheck.v1)`에 저장, 3/3이면 `발급 전 확인 3/3 완료`
    - **결과 하단**: `영수증 결과 한 장 저장(PNG)` 버튼(1080×1520 영수증 카드 이미지로 내려받기)
+   - **다음 주에 다시 보기**: 마지막 방문 주(`localStorage fcc.lastWeekStart.v1`)와 비교해 바뀐 카드 순위를 보여 주고(`?seen=2026-12-13` 링크로도 비교), `매주 월요일 오전 8시 알림 받기(.ics)`(`revisit.ics`, 매주 월 08:00 KST 반복) · `이 브라우저에 저장됨 · 서버 전송 0` 배지 · `다음 측정 주: 2026-12-27(일)` 표시
 3. **푸터** — `출처·근거 보기`(모달 · 내부 검증 숫자 없음) · `이 소비 링크 복사`(옆에 `주소엔 내 소비 금액만 담겨요`) · 측정 주·출처·면책 1줄 · **카드별 8·질문별 8·카테고리 1 페이지 링크는 접었다 펼치는 목록**(첫 HTML에 링크 그대로 유지)
 4. **모바일 하단 스티키 바** — `IntersectionObserver`로 **결과 섹션(내 소비 판정서/Hero)이 보이면 자동 숨김**, 위쪽 입력 구간만 보일 때(짧은 화면 등)만 노출. 한 화면에 도장 2개·결과 가림 0
 
@@ -130,6 +166,7 @@ cd first-card-calc && python3 -m http.server 8000   # http://127.0.0.1:8000/
 ## 데이터 출처·가정
 
 - **GenRank 스냅샷** `data/week-latest.json` — GenRank API v2(한국어, 방법론 7.2) 2026-52 주간 측정. SHA-256 무결성 재계산 일치. 179개 브랜드 · 질문 8개.
+- **발견 3의 숫자 출처**: ① 차액 = GenRank 종합 1위 카드(`categories/.../rankings`의 1위)와 내 소비 1위의 1년 순혜택 차이(약관 계산) ② 카드사 공식 13건(10.2%)·비교 61.4%·포털 28.3% = `categories/.../citations` 응답의 `source_mix` 그대로 ③ AI 6곳 1순위 4갈래 = `questions/financial-creditcards-best-general-6/results` 응답의 `responses[].entities[].rank == 1` 카드 이름을 그대로 추출한 스냅샷 `first_choices`(지어낸 이름 0).
 - **카드 혜택 규칙** `data/card-rules.json` — 카드 8장의 연회비·전월실적·구간별 월 한도·할인/적립률·제외 항목을 카드사 공식 페이지에서 직접 확인(기준일 2026-12-21). 추정치이며 카드사 공식 약관·상품설명서가 우선합니다.
 - **Calculation 가정**(화면 모달·각 카드 계산 과정에 동일 표시): 주유 리터당 할인은 휘발유 1,700원/ℓ 기준 환산 · 스카이패스 1마일=15원 · Mr.Life 주말 주유 2/7 가정 · **Mr.Life 카페·온라인 야간 결제 50% 가정** · 연회비는 국내전용(일반) 기준(모바일 단독 선택지 제외) · 입력 항목에 없는 혜택은 계산 제외(계산 과정에 명시)
 - **프리셋 6종 결과(2026-52)**: 사회초년생 55만 NH +290,000원 / Mr.Life +189,000원 / 우리 카드의정석 2 SUPER +61,200원 · 78만 소비 NH +290,000원 / Mr.Life +267,000원 · 주유 직장인 NH +290,000원 / +267,300원 · 여행형 NH +290,000원 / +285,000원 · 카페·배달 NH +278,000원 / +201,000원 · 소액 우리 카드의정석 2 SUPER +10,800원 / Mr.Life −15,000원(손해)
@@ -143,7 +180,7 @@ cd first-card-calc && python3 -m http.server 8000   # http://127.0.0.1:8000/
 | `https://www.genrank.com/api/v2/categories?language=ko&q=신용카드&limit=10` | 카테고리 키 확인 |
 | `https://www.genrank.com/api/v2/categories/services-financial-creditcards?language=ko` | 카테고리 정보(브랜드 179·질문 8) |
 | `https://www.genrank.com/api/v2/categories/services-financial-creditcards/questions?language=ko&limit=100` | 활성 질문 8개 |
-| `https://www.genrank.com/api/v2/questions/{slug}/results?language=ko` × 8 | 질문별 4주 언급 상위 10 (`credit-cards-offer-rewards-ko`, `financial-creditcards-best-general`, `financial-creditcards-best-general-2` ~ `-7`) |
+| `https://www.genrank.com/api/v2/questions/{slug}/results?language=ko` × 8 | 질문별 4주 언급 상위 10 + ‘사회초년생 첫 신용카드’ 응답 `responses[].entities[].rank`에서 AI 6곳 1순위(`first_choices`) 추출 (`credit-cards-offer-rewards-ko`, `financial-creditcards-best-general`, `financial-creditcards-best-general-2` ~ `-7`) |
 | `https://www.genrank.com/api/v2/categories/services-financial-creditcards/rankings?language=ko&limit=100&offset=0` (`&offset=100` 이어서) | 종합 1~25위 + 전체 179위(추적 8장 순위·변동) |
 | `https://www.genrank.com/api/v2/categories/services-financial-creditcards/matrix?language=ko&limit=15` | AI 6곳별 4주 언급/시도 (4주 192답변) |
 | `https://www.genrank.com/api/v2/categories/services-financial-creditcards/citations?language=ko&limit=50&urls=2` | 이번 주 답변 인용 도메인 50곳·성향 분류·상위 페이지 |
@@ -175,9 +212,65 @@ cd first-card-calc && python3 -m http.server 8000   # http://127.0.0.1:8000/
 - **원형 인주 도장**: -9° 기울어진 원형 빨간 도장(`이득`/`손해`/`본전`) + 인라인 SVG `#ink-bleed` 번짐 필터. 모바일 스티키 도장도 원형
 - **모션(값이 바뀐 순간에만, transform/opacity/stroke만)**: Hero·비교 금액·차액 `easeOutCubic` 카운트업(첫 로드 0ms, 변경 200ms) · 판정이 바뀔 때 도장 “쾅”(300ms) · 1위가 바뀔 때 연필 밑줄(520ms)·원장 1위 연필 동그라미(500ms) · 아코디언 0fr→1fr 240ms · 모달 열기 220ms/닫기 140ms · 입력 포커스 밑줄 180ms · 프리셋 스냅 스크롤. **`prefers-reduced-motion: reduce`에서 전부 즉시 최종 상태**
 
+### 디자인과 휴대폰 — CSS 근거 (`styles.css` · 첫 HTML 인라인)
+
+`styles.css`에서 토큰과 휴대폰 규칙을 그대로 옮긴 코드입니다(홈·하위 페이지 첫 HTML에도 같은 규칙이 `<style id="critical-css">`로 들어가 HTML만 읽어도 보입니다).
+
+```css
+:root {
+  --paper: #F4EFE6; --sheet: #F8F5EE; --ink: #1F1B16; --ink-2: #3B342B; --ink-3: #4C4438;
+  --rule: #D8CFBE; --rule-strong: #8F8370; --stamp: #B3261E; --input-bg: #ECE5D7;
+  --mono: "SF Mono", ui-monospace, Menlo, monospace;
+  --sans: Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+}
+body { background: var(--paper); color: var(--ink); font-family: var(--sans); }
+.num { font-variant-numeric: tabular-nums; }
+
+@media (min-width: 761px) {
+  .doc-body { display: grid; grid-template-columns: 372px minmax(0, 1fr); gap: 28px; }
+  .input-panel { position: sticky; top: 12px; }
+  .best-net { font-size: 40px; }
+  .sticky-result { display: none !important; }
+  .stamp { width: 84px; height: 84px; font-size: 22px; }
+}
+@media (max-width: 760px) {
+  .receipt-no { display: none; }
+  .cell-input { font-size: 13px; }
+  .wrap { padding-top: 0; }
+  .sticky-result:not([hidden]) { display: flex; }
+}
+@media (max-width: 380px) {
+  .best-net { font-size: 28px; }
+  .stamp { width: 60px; height: 60px; font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+```
+
+**흔한 AI 디자인 회피 체크** (Playwright `audit()`가 모바일·데스크톱 실제 렌더에서 매번 실측)
+
+- 보라·파랑 그라데이션 **0** (`backgroundImage`에 `gradient(` 0개) · 유리 효과 **0**
+- 이모지 아이콘 **0** (DOM·본문 모두) · 박스 그림자 카드 **0**
+- 색 띠를 두른 카드 **0** · 비슷한 카드/숫자 상자 격자 **0** — 숫자는 영수증 줄표·손익계산서 표·문장 안에만
+- 유채색은 인주 빨강 `#B3261E` 하나 · 둥근 모서리 6px 초과 0개(원형 인주 도장·펀치 구멍만) · 최소 글자 13px · 대비 ≥ 4.5:1 · 터치 대상 44px+
+- 대신 해진 영수증 흔적: 톱니 절취선 `.tear` 2개 · 세로 접힘 `.crease` · 가로 접힘선 `.fold` 2개 · 귀퉁이 접힘 `.dog-ear` · 펀치 구멍 3개 · 섬유 6% · 원형 인주 도장 · 영수증 줄표 9행
+
+## 주소와 개별 공유 그림(og)
+
+| 주소 | 페이지 파일 | `<title>` 예 | `og:image` (1200×630) | 개수 |
+|---|---|---|---|---:|
+| `/` | `index.html` | 첫 카드 손익계산서 · 내 소비로 1년 순혜택 1위 카드 찾기 | `og.png` | 1 |
+| `/cards/{slug}/` | `cards/{slug}/index.html` | 신한카드 Mr.Life · GenRank 2026-52 신용카드 종합 1위 · 첫 카드 손익계산서 | `og/cards/{slug}.png` — 카드명·순위·점수·1년 순혜택·도장 | 8 |
+| `/questions/{slug}/` | `questions/{slug}/index.html` | “사회초년생 첫 신용카드 뭐가 좋아?” · GenRank 2026-52 질문 순위 · 첫 카드 손익계산서 | `og/questions/{slug}.png` — 질문·언급 1위·상위 3개 | 8 |
+| `/categories/services-financial-creditcards/` | `categories/.../index.html` | GenRank 2026-52 신용카드 종합 순위 · 첫 카드 손익계산서 | `og/services-financial-creditcards.png` — 1위·점수·2·3위 | 1 |
+
+- 페이지마다 `<title>`·`meta description`·`canonical`·`og:title`·`og:description`·`og:image`(자기 그림)·`og:image:alt`·`og:url`·`twitter:title`·`twitter:description`·`twitter:image`·`twitter:image:alt`를 따로 가집니다.
+- `sitemap.xml` 18 URL(홈 + 17페이지, `lastmod` 2026-12-21) · `robots.txt` 허용 · `revisit.ics`(주간 알림).
+
 ---
 
-## 검증 (Playwright, 423/423 통과)
+## 검증 (Playwright, 463/463 통과)
 
 ```
 LD_LIBRARY_PATH=/workspace/libs/usr/lib/x86_64-linux-gnu:/workspace/tools/lo/sysroot/usr/lib/x86_64-linux-gnu \
@@ -186,9 +279,9 @@ LD_LIBRARY_PATH=/workspace/libs/usr/lib/x86_64-linux-gnu:/workspace/tools/lo/sys
   python3 scripts/verify_ui.py --url https://jinrov41-spec.github.io/first-card-calc/ --out data/ui-verification.txt
 ```
 
-- 결과 리포트: `data/ui-verification.txt` (**423/423 PASS**, 라이브) · `data/ui-verification-local.txt` (423/423 로컬) · 뷰포트 **390×844(모바일)** · **1280×800(데스크톱)**
-- 스크린샷: `data/ui-mobile-390.png` · `data/ui-mobile-390-ledger.png` · `data/ui-desktop-1280.png` · `data/ui-receipt-sample.png`(PNG 저장 샘플)
-- 검증 범위: 정적 HTML 메타(og·twitter·canonical·og:image 1200×630) · 외부 리뷰 5건 잔재 0 · non-JS 크롤러 뷰 · 스냅샷 SHA-256 · 독립 파이썬 재계산(프리셋 6종×8장=48 + 커스텀 1종 + 공유 URL 1종) · Hero 위계 · **판정서 핵심 1줄(손해액·공식 인용 10.2% 동적 갱신, AI 1위=내 1위면 '같아요 · 손해 0원')** · **발급 전 체크리스트 3줄(1위 카드 기준 동적 · 클릭 체크 표시 · 1위 변경 시 갱신)** · **원장 8행 'GenRank ↗' 링크 칩(터치 44px)** · 입력 Affordance(음영·2px 밑줄·연필 9개·포커스 링·최소 너비 72px) · 스티키 숨김/노출(390×844·DPR2·390×500) · 프리셋 그리드 비잘림(모바일·데스크톱) · 동적 축(전부 플러스 mode-pos 100% / 음수 mode-both) + 동적 설명 문구 일치 · 잘림 0·카드명 높이 균일·배지 행당 1개·빈 배지 칸 0·사람 한마디 · 통계 `·` 구분자 · 문단 인라인 링크 줄 간격·푸터 뒤 여백 · 한도 도달 이유 1줄(Hero·원장 헤더·카드별) · 정렬 토글 · 하이라이트 펄스 · PNG 저장(1080×1520) · 약관 기준일·신뢰 한 줄 · 내부 검증 숫자 비노출 · GenRank 링크 18+ · 모달 inert/스크롤 잠금/초점/ESC · 영수증 줄표·톱니·세로접힘(alpha ≤ 0.02·본문 뒤)·펀치홀·도장 · 상태 UI 5종 · 모바일/데스크톱 접근성(대비 4.5:1·13px·터치 44px·오버플로 0) · 첫 로드 깜빡임 0 · 아코디언 상태 유지·막대 재애니메이션 0·커서 보존 · reduced-motion · localStorage · 공유 URL·링크 복사 · 하위 17페이지 200·메타(og:image:alt 포함)·내용·링크 · sitemap 18 URL · robots.txt
+- 결과 리포트: `data/ui-verification.txt` (**463/463 PASS**, 라이브) · `data/ui-verification-local.txt` (463/463 로컬) · 뷰포트 **390×844(모바일)** · **1280×800(데스크톱)**
+- 스크린샷: `data/ui-mobile-390.png` · `data/ui-mobile-390-findings.png` · `data/ui-mobile-390-ledger.png` · `data/ui-mobile-390-revisit.png` · `data/ui-desktop-1280.png` · `data/ui-receipt-sample.png`(PNG 저장 샘플)
+- 검증 범위: 정적 HTML 메타(og·twitter·canonical·og:image 1200×630) · 외부 리뷰 5건 잔재 0 · non-JS 크롤러 뷰 · 스냅샷 SHA-256 · 독립 파이썬 재계산(프리셋 6종×8장=48 + 커스텀 1종 + 공유 URL 1종) · Hero 위계 · **판정서 핵심 1줄(손해액·공식 인용 10.2% 동적 갱신, AI 1위=내 1위면 '같아요 · 손해 0원')** · **발급 전 체크리스트 3줄(1위 카드 기준 동적 · 클릭 체크 표시 · 1위 변경 시 갱신)** · **원장 8행 'GenRank ↗' 링크 칩(터치 44px)** · 입력 Affordance(음영·2px 밑줄·연필 9개·포커스 링·최소 너비 72px) · 스티키 숨김/노출(390×844·DPR2·390×500) · 프리셋 그리드 비잘림(모바일·데스크톱) · 동적 축(전부 플러스 mode-pos 100% / 음수 mode-both) + 동적 설명 문구 일치 · 잘림 0·카드명 높이 균일·배지 행당 1개·빈 배지 칸 0·사람 한마디 · 통계 `·` 구분자 · 문단 인라인 링크 줄 간격·푸터 뒤 여백 · 한도 도달 이유 1줄(Hero·원장 헤더·카드별) · 정렬 토글 · 하이라이트 펄스 · PNG 저장(1080×1520) · 약관 기준일·신뢰 한 줄 · 내부 검증 숫자 비노출 · GenRank 링크 18+ · 모달 inert/스크롤 잠금/초점/ESC · 영수증 줄표·톱니·세로접힘(alpha ≤ 0.02·본문 뒤)·펀치홀·도장 · 상태 UI 5종 · 모바일/데스크톱 접근성(대비 4.5:1·13px·터치 44px·오버플로 0) · 첫 로드 깜빡임 0 · 아코디언 상태 유지·막대 재애니메이션 0·커서 보존 · reduced-motion · localStorage · 공유 URL·링크 복사 · **발견 3 블록(차액 101,000원 동적 · 인용 10.2% · 1순위 4갈래 · GenRank API 원문 링크 3)** · **체크리스트 공식 약관 링크 3·카드사 공식 페이지 버튼·localStorage 저장·3/3 완료** · **다음 주에 다시 보기(?seen= 비교 7→6▲/6→7▼ · revisit.ics 매주 월 08:00 KST · 저장 배지)** · **개별 OG PNG 18장 1200×630** · **홈·하위 첫 HTML 인라인 critical CSS** · 하위 17페이지 200·메타(개별 og:image·og:image:alt 포함)·내용·링크 · sitemap 18 URL · robots.txt · revisit.ics
 - 콘솔·페이지 오류 0
 
 ---
@@ -197,7 +290,7 @@ LD_LIBRARY_PATH=/workspace/libs/usr/lib/x86_64-linux-gnu:/workspace/tools/lo/sys
 
 | 초 | 화면/동작 | 보여 줄 것 |
 |---:|---|---|
-| 0–8 | 첫 화면 → 기본 프리셋 ‘사회초년생 · 첫 월급 55만’ | 영수증 줄표 9행(음영·밑줄·연필)·합계 550,000원·**내 소비 1위 NH 올바른 FLEX +290,000원**·GenRank 1위 Mr.Life +189,000원 `이득` 도장·`AI 1위(신한카드 Mr.Life) 믿었으면 연 101,000원 손해 · AI 인용의 10.2%만 카드사 공식`·약관 기준일 |
+| 0–8 | 첫 화면 → 기본 프리셋 ‘사회초년생 · 첫 월급 55만’ | 영수증 줄표 9행(음영·밑줄·연필)·합계 550,000원·**내 소비 1위 NH 올바른 FLEX +290,000원**·GenRank 1위 Mr.Life +189,000원 `이득` 도장·`AI 1위(신한카드 Mr.Life) 믿었으면 연 101,000원 손해 · AI 인용의 10.2%만 카드사 공식`·약관 기준일·`발견 3`(차액 101,000원 · 공식 13건(10.2%) · AI 6곳 1순위 4갈래) |
 | 8–16 | 영수증 줄표의 ‘카페’를 60,000원으로 수정 | 합계·Hero 금액·판정서가 즉시 다시 계산, 순위가 바뀐 행에 하이라이트 펄스, 주소창에 `?spend=…&perf=yes` 반영 |
 | 16–24 | 프리셋 그리드에서 ‘소액 소비’ 탭 → 정렬 토글 `GenRank 순위순` | 도장이 **손해**로 바뀌며 “쾅”, Hero 우리 카드의정석 2 SUPER +10,800원, Mr.Life −15,000원, 동적 축이 열리며 왼쪽 빨간 막대 4개, GenRank 순위순으로 Mr.Life가 맨 위 |
 | 24–32 | 전월실적 ‘거의 못 채움’ | Mr.Life 혜택 0 → −15,000원 손해, 이유 1줄 |
@@ -214,9 +307,9 @@ LD_LIBRARY_PATH=/workspace/libs/usr/lib/x86_64-linux-gnu:/workspace/tools/lo/sys
 ## AI 도구 사용 범위
 
 - **코드·스타일·문구 작성**: Anthropic Claude 기반 코딩 에이전트를 사용해 HTML/CSS/JS 계산기·영수증 디자인·정적 페이지 생성·Playwright 검증 스크립트를 작성·수정했습니다.
-- **데이터·수치**: 카드 혜택 규칙(`data/card-rules.json`)의 연회비·전월실적·한도·할인율·제외 항목과 공식 URL은 카드사 공식 상품 페이지에서 직접 대조해 입력했고, 계산 결과는 `scripts/verify_ui.py`가 파이썬으로 독립 재구현해 화면 값과 48개 조합 + 커스텀 1종 + 공유 URL 1종을 비교합니다(423/423 통과).
+- **데이터·수치**: 카드 혜택 규칙(`data/card-rules.json`)의 연회비·전월실적·한도·할인율·제외 항목과 공식 URL은 카드사 공식 상품 페이지에서 직접 대조해 입력했고, 계산 결과는 `scripts/verify_ui.py`가 파이썬으로 독립 재구현해 화면 값과 48개 조합 + 커스텀 1종 + 공유 URL 1종을 비교합니다(463/463 통과).
 - **GenRank 데이터**: `scripts/fetch_genrank.py`가 GenRank API v2 응답을 그대로 저장한 스냅샷만 사용하며, 화면의 후보·순위·점수·4주 언급·인용 출처·질문별 언급은 모두 이 스냅샷에서 나옵니다. AI가 임의로 순위를 만들지 않습니다.
-- **이미지**: `scripts/make_og.py`가 같은 디자인의 `og.png`(1200×630)를 Playwright로 렌더합니다. 그 외 이미지 생성 도구는 사용하지 않습니다(그래픽은 인라인 SVG·CSS).
+- **이미지**: `scripts/make_og.py`가 같은 디자인의 `og.png`와 하위 17페이지 개별 `og/*.png`(각 1200×630, 그 페이지의 실제 숫자)를 Playwright로 렌더합니다. `data/ui-*.png` 스크린샷도 Playwright가 실제 렌더 화면을 캡처한 것입니다. 그 외 이미지 생성 도구는 사용하지 않습니다(그래픽은 인라인 SVG·CSS).
 
 ---
 
@@ -231,11 +324,11 @@ cd first-card-calc && python3 -m http.server 8000
 # 주간 스냅샷 갱신 (키는 환경변수로만; 저장소·화면에 남기지 않음)
 GENRANK_API_KEY=... python3 scripts/fetch_genrank.py --out-dir data
 python3 scripts/sync_rules_js.py
-python3 scripts/build_pages.py      # 카드·질문·카테고리 17페이지 + sitemap + robots
+python3 scripts/build_pages.py      # 카드·질문·카테고리 17페이지 + sitemap + robots + revisit.ics
 python3 scripts/bake_static.py      # 사회초년생 프리셋 결과를 index.html에 구움 (Playwright 필요)
 python3 scripts/verify_ui.py --out data/ui-verification.txt
 
-# 공유 그림 재생성 (디자인 바뀔 때만)
+# 공유 그림 재생성 (홈 og.png + 하위 17페이지 og/*.png · 디자인·숫자 바뀔 때)
 python3 scripts/make_og.py
 ```
 
@@ -253,7 +346,9 @@ first-card-calc/
 ├── subpage.css                # 카드별·질문별·카테고리 정적 페이지 스타일
 ├── calc.js                    # 순수 계산 함수(한도·구간·전월실적·제외 항목, lines에 기준·율·가정 포함)
 ├── app.js                     # 줄표 입력·Hero·보조 비교·0원 막대·근거(1줄)·원장·모달·상태 UI·공유 URL·모션
-├── og.png                     # 공유 그림 1200×630
+├── og.png                     # 홈 공유 그림 1200×630
+├── og/                        # 개별 공유 그림 17장 — cards/<slug>.png 8 · questions/<slug>.png 8 · <카테고리>.png 1
+├── revisit.ics                # 매주 월요일 08:00 KST 주간 알림 캘린더
 ├── robots.txt / sitemap.xml   # 크롤링 허용 + 18 URL
 ├── cards/<slug>/index.html    # 카드별 정적 페이지 8개 (순위·점수·언급·혜택·프리셋 계산 결과)
 ├── questions/<slug>/index.html# 질문별 정적 페이지 8개 (질문 원문·상위 10개·링크)
@@ -263,15 +358,15 @@ first-card-calc/
 │   ├── week-2026-12-20.js/.json
 │   ├── raw/2026-12-20.json    # API 응답 원시본(키 없음)
 │   ├── card-rules.json / .js  # 카드 혜택 규칙 8장 + 프리셋 + 가정
-│   ├── ui-verification.txt    # Playwright 검증 리포트 (라이브 423/423)
-│   ├── ui-verification-local.txt # 로컬 423/423
-│   └── ui-desktop-1280.png · ui-mobile-390.png · ui-mobile-390-ledger.png · ui-receipt-sample.png
+│   ├── ui-verification.txt    # Playwright 검증 리포트 (라이브 463/463)
+│   ├── ui-verification-local.txt # 로컬 463/463
+│   └── ui-desktop-1280.png · ui-mobile-390.png · ui-mobile-390-findings.png · ui-mobile-390-ledger.png · ui-mobile-390-revisit.png · ui-receipt-sample.png
 ├── scripts/
 │   ├── fetch_genrank.py       # GenRank API v2 주간 스냅샷 수집
 │   ├── sync_rules_js.py       # card-rules.json → card-rules.js
-│   ├── build_pages.py         # 카드/질문/카테고리 17페이지 + sitemap.xml + robots.txt
+│   ├── build_pages.py         # 카드/질문/카테고리 17페이지(개별 og:image·인라인 CSS) + sitemap.xml + robots.txt + revisit.ics
 │   ├── bake_static.py         # 사회초년생 결과를 index.html에 굽기
-│   ├── make_og.py             # og.png 1200×630 생성
+│   ├── make_og.py             # 홈 og.png + 하위 17페이지 개별 og/*.png 1200×630 생성
 │   └── verify_ui.py           # Playwright + 독립 재계산 + 디자인·접근성·모션·SEO 검증
 └── .github/workflows/refresh.yml
 ```

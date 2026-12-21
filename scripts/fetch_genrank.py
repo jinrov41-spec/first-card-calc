@@ -213,6 +213,44 @@ def aggregate_question(question_obj: dict, result: dict) -> dict:
     }
 
 
+def first_choices(questions: list[dict], question_results: dict) -> dict | None:
+    """‘사회초년생 첫 신용카드’ 질문에서 AI 6곳이 각각 1순위로 부른 카드를 응답 원문에서 그대로 뽑는다.
+
+    화면의 ‘AI 6곳의 1순위가 몇 갈래’ 발견은 이 값만 쓴다(지어낸 이름 0).
+    """
+    q = next((x for x in questions if "사회초년생" in (x.get("text") or "")), None)
+    if not q:
+        return None
+    res = question_results.get(q["slug"]) or {}
+    model_names = {m["model_id"]: m.get("name") for m in res.get("models", [])}
+    by_model = {r.get("model_id"): r for r in res.get("responses", [])}
+    surfaces = []
+    for m in res.get("models", []):
+        resp = by_model.get(m["model_id"]) or {}
+        ents = resp.get("entities") or []
+        rank1 = next((e for e in ents if e.get("rank") == 1), None)
+        ranks = [e.get("rank") for e in ents if isinstance(e.get("rank"), int)]
+        surfaces.append({
+            "model_id": m["model_id"],
+            "name": m.get("name") or model_names.get(m["model_id"], m["model_id"]),
+            "first": rank1.get("name") if rank1 else None,
+            "first_slug": rank1.get("slug") if rank1 else None,
+            "top_rank": min(ranks) if ranks else None,
+            "top_name": ents[ranks.index(min(ranks))].get("name") if ranks else None,
+            "entities": len(ents),
+        })
+    distinct = []
+    for s in surfaces:
+        if s["first"] and s["first"] not in distinct:
+            distinct.append(s["first"])
+    return {
+        "question": q.get("text"),
+        "slug": q.get("slug"),
+        "surfaces": surfaces,
+        "distinct_first": distinct,
+    }
+
+
 def build_snapshot(client: GenRankClient) -> dict:
     generated_at = dt.datetime.now(KST).isoformat(timespec="seconds")
 
@@ -378,6 +416,7 @@ def build_snapshot(client: GenRankClient) -> dict:
          "questions_completed": r.get("questions_completed"), "completed_at": r.get("completed_at")}
         for r in runs.get("runs", [])
     ]
+    first_choices_out = first_choices(questions[:8], question_results)
 
     snapshot = {
         "schema": "first-card-calc/snapshot@1",
@@ -418,6 +457,7 @@ def build_snapshot(client: GenRankClient) -> dict:
             },
         },
         "questions": questions_out,
+        "first_choices": first_choices_out,
         "evidence": evidence,
         "history": history_out,
         "runs": runs_out,

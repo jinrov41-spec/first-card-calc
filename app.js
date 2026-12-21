@@ -11,6 +11,7 @@
   var LS_SPEND = 'fcc.spend.v1';
   var LS_PERF = 'fcc.performance.v1';
   var LS_WEEK = 'fcc.lastWeekStart.v1';
+  var LS_PRECHECK = 'fcc.precheck.v1';
   var GENRANK_BASE = 'https://www.genrank.com/ko-kr';
   var GENRANK_CATEGORY_SLUG = 'services-financial-creditcards';
 
@@ -37,7 +38,9 @@
     stickyAllowed: false,
     stickyInputVisible: false,
     stickyResultVisible: false,
-    stickyObserver: null
+    stickyObserver: null,
+    prevSeen: null,
+    seenParam: null
   };
   var liveTimer = 0;
   var stampTimer = 0;
@@ -735,12 +738,14 @@
     var pulse = !first && state.lastSpendKey !== '' && state.lastSpendKey !== spendKey;
     renderHero(result, dur);
     renderCompare(result, dur);
+    renderFindings(result);
     renderWhyAi(result);
     renderLedgerHead(result);
     renderLedger(result, bestChanged && !first, pulse);
     renderChecklist(result);
     renderPagesNav();
     renderNextWeek();
+    renderRevisit(result);
     setIssueWeek();
     renderSticky(result);
     triggerMotion(result, first, bestChanged);
@@ -894,6 +899,89 @@
       html = 'AI 1위(' + esc(ai.card.name) + ')와 내 1위 1년 순혜택이 같아요 · 손해 0원' + esc(tail);
     }
     el.innerHTML = html;
+  }
+
+  // ── 이번 주 AI 카드 추천 판정 · 발견 3 (모든 숫자는 GenRank API 응답·공개 약관 계산에서 그대로) ──
+  function shortModelName(name) {
+    var s = String(name || '');
+    if (s.indexOf('Claude') === 0) return 'Claude';
+    if (s.indexOf('Gemini') === 0) return 'Gemini';
+    if (s.indexOf('GPT') === 0) return 'GPT-6';
+    if (s === 'Google AI Overviews') return 'Google AI 개요';
+    if (s === 'Naver AI Briefing') return '네이버 AI 브리핑';
+    if (s === 'Naver AI Tab') return '네이버 AI탭';
+    return s;
+  }
+  function renderFindings(result) {
+    var el = $('findings');
+    if (!el || !result || !result.best || !result.aiTop) return;
+    var snap = state.snapshot;
+    var w = weekMeta();
+    var best = result.best;
+    var ai = result.aiTop;
+    var overall = (snap.tracked_overall || {})[ai.id] || {};
+    var aiScore = overall.score !== undefined ? Number(overall.score).toFixed(1) : '-';
+    var aiRank = overall.rank !== undefined ? overall.rank : 1;
+    var aiUrl = overall.slug ? genrankEntityUrl(overall.slug) : genrankCategoryUrl();
+    var delta = Math.max(0, result.deltaVsBest);
+    var same = best.id === ai.id;
+
+    var mix = (snap.citations && snap.citations.source_mix) || null;
+    var totalCit = mix ? Number(mix.total_domain_responses || 0) : 0;
+    var official = mix ? Number(mix.official || 0) : 0;
+    var officialPct = citationOfficialPct();
+    var compPct = totalCit ? pct(Number(mix.comparison || 0), totalCit) : null;
+    var portalPct = totalCit ? pct(Number(mix.portal_community || 0), totalCit) : null;
+    var nonOfficial = totalCit ? Math.round((1 - official / totalCit) * 1000) / 10 : null;
+    var doms = (snap.citations && snap.citations.domains) || [];
+    var topDomains = doms.slice(0, 2).map(function (d) { return d.domain + ' ' + d.responses + '회'; }).join(' · ');
+
+    var fc = snap.first_choices || null;
+    var surfHtml = '';
+    var distinctCount = 0;
+    var bestFirst = 0;
+    if (fc && fc.surfaces) {
+      distinctCount = (fc.distinct_first || []).length;
+      surfHtml = fc.surfaces.map(function (s) {
+        var pick;
+        if (s.first) pick = esc(s.first);
+        else if (s.top_rank) pick = esc('1순위 없음(' + s.top_rank + '위부터)');
+        else pick = '카드 이름 없음';
+        return '<span class="finding-pick"><b>' + esc(shortModelName(s.name)) + '</b> → ' + pick + '</span>';
+      }).join(' · ');
+      bestFirst = fc.surfaces.filter(function (s) { return s.first === best.card.name; }).length;
+    }
+
+    var li1 = '<li class="finding" id="finding-1">' +
+      '<p class="finding-line"><span class="finding-no num" aria-hidden="true">01</span> <strong id="finding-1-line">' +
+      (same
+        ? 'AI 1위와 내 1위가 같아요 · 차이 <span class="finding-num num">0원</span>'
+        : 'AI 1위보다 내 1위가 연 <span class="finding-num num">' + esc(fmt(delta)) + '</span> 더 남아요') +
+      '</strong></p>' +
+      '<p class="finding-case num" id="finding-1-case">예) AI 1위 ' + esc(ai.card.name) + '를 ' + esc(fmt(result.totalSpend)) + ' 소비에 넣으면 1년 ' + esc(signed(ai.net)) + ', 우리 계산 1위 ' + esc(best.card.name) + ' ' + esc(signed(best.net)) + ' → 차액 ' + esc(fmt(delta)) + '. ' +
+      '<a class="finding-src" href="' + esc(aiUrl) + '" target="_blank" rel="noopener">출처: GenRank.com API 응답 ' + esc(w.label) + ' 종합 순위 ↗</a></p>' +
+      '</li>';
+
+    var li2 = '';
+    if (totalCit > 0) {
+      li2 = '<li class="finding" id="finding-2">' +
+        '<p class="finding-line"><span class="finding-no num" aria-hidden="true">02</span> <strong id="finding-2-line">AI가 인용한 ' + esc(comma(totalCit)) + '건 중 카드사 공식은 <span class="finding-num num">' + esc(String(official)) + '건(' + esc(String(officialPct)) + '%)</span></strong></p>' +
+        '<p class="finding-case num" id="finding-2-case">나머지 ' + esc(String(nonOfficial)) + '%는 비교사이트·매체 ' + esc(String(compPct)) + '% · 포털·블로그·커뮤니티 ' + esc(String(portalPct)) + '%. 가장 많이 인용된 곳: ' + esc(topDomains) + '. ' +
+        '<a class="finding-src" href="' + esc(genrankCategoryUrl()) + '" target="_blank" rel="noopener">출처: GenRank.com API 응답 source_mix ↗</a></p>' +
+        '</li>';
+    }
+
+    var li3 = '';
+    if (fc && fc.surfaces && fc.surfaces.length) {
+      li3 = '<li class="finding" id="finding-3">' +
+        '<p class="finding-line"><span class="finding-no num" aria-hidden="true">03</span> <strong id="finding-3-line">“' + esc(fc.question) + '” AI 6곳의 1순위가 <span class="finding-num num">' + esc(String(distinctCount)) + '갈래</span></strong></p>' +
+        '<p class="finding-case" id="finding-3-case">' + surfHtml + ' <span class="num" id="finding-3-best">우리 계산 1위 ' + esc(best.card.name) + ' · 1순위로 부른 AI ' + esc(String(bestFirst)) + '곳.</span> ' +
+        '<a class="finding-src" href="' + esc(genrankQuestionUrl(fc.slug)) + '" target="_blank" rel="noopener">출처: GenRank.com API 응답 responses[].entities[].rank ↗</a></p>' +
+        '</li>';
+    }
+
+    el.innerHTML = '<h2 id="findings-title" class="findings-title">이번 주 AI 카드 추천 판정 · 발견 ' + (2 + (li3 ? 1 : 0)) + '</h2>' +
+      '<ol class="findings-list">' + li1 + li2 + li3 + '</ol>';
   }
 
   function renderWhyAi(result) {
@@ -1324,6 +1412,8 @@
   }
   function precheckItems(result) {
     var card = result.best.card;
+    var srcs = card.sources || [];
+    var officialUrl = (srcs[0] && srcs[0].url) || '';
     var perf = card.performance || {};
     var threshold = Number(perf.threshold || 0);
     var item1 = threshold > 0
@@ -1350,9 +1440,9 @@
       ? '월 통합 할인 한도 확인 · 월 최대 ' + fmt(cap.sum)
       : '월 통합 할인 한도 없음 확인';
     return [
-      { key: 'perf', text: item1 },
-      { key: 'fee', text: item2 },
-      { key: 'cap', text: item3 }
+      { key: 'perf', text: item1, url: officialUrl, linkLabel: '공식 약관에서 확인' },
+      { key: 'fee', text: item2, url: officialUrl, linkLabel: '공식 약관에서 확인' },
+      { key: 'cap', text: item3, url: officialUrl, linkLabel: '공식 약관에서 확인' }
     ];
   }
   function renderChecklist(result) {
@@ -1371,8 +1461,27 @@
         '<input class="sr-only precheck-input" type="checkbox" data-precheck-key="' + esc(it.key) + '"' + (on ? ' checked' : '') + '>' +
         '<span class="precheck-box" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><path d="M2.5 8.5 L6.5 12.2 L13.6 4.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>' +
         '<span class="precheck-text">' + esc(it.text) + '</span>' +
-        '</label></li>';
+        '</label>' +
+        (it.url ? '<a class="precheck-link" href="' + esc(it.url) + '" target="_blank" rel="noopener">' + esc(it.linkLabel) + ' ↗</a>' : '') +
+        '</li>';
     }).join('');
+    var off = $('precheck-official');
+    if (off) {
+      var firstUrl = (precheckItems(result)[0] || {}).url || '';
+      var issuer = best.card.issuer || '카드사';
+      off.innerHTML = firstUrl ? '<a id="precheck-official-link" class="precheck-official-btn" href="' + esc(firstUrl) + '" target="_blank" rel="noopener">' + esc(issuer) + ' 공식 페이지에서 발급 전 확인하기 ↗</a> <span class="precheck-official-note">카드사 공식 · 제휴 링크 아님 · 수수료 0원</span>' : '';
+    }
+    renderPrecheckStatus(best.id);
+  }
+  function renderPrecheckStatus(cardId) {
+    var st = $('precheck-status');
+    if (!st) return;
+    var saved = state.precheck[cardId] || {};
+    var n = ['perf', 'fee', 'cap'].filter(function (k) { return !!saved[k]; }).length;
+    st.textContent = n >= 3
+      ? '발급 전 확인 3/3 완료 · 이 소비 링크를 복사해 두면 다음 주에 그대로 다시 열 수 있어요.'
+      : '발급 전 확인 ' + n + '/3 · 각 줄의 ‘공식 약관에서 확인’을 눌러 카드사 페이지에서 확인하세요.';
+    st.setAttribute('data-count', String(n));
   }
   function bindPrecheck() {
     var box = $('precheck');
@@ -1385,6 +1494,8 @@
       if (!cardId || !key) return;
       if (!state.precheck[cardId]) state.precheck[cardId] = {};
       state.precheck[cardId][key] = !!inp.checked;
+      storeSet(LS_PRECHECK, state.precheck);
+      renderPrecheckStatus(cardId);
     });
   }
 
@@ -1433,6 +1544,66 @@
     note.textContent = state.savedLoaded
       ? '지난 방문에서 저장한 소비와 전월실적을 이 브라우저(localStorage)에서 불러왔어요. 서버로 보내지 않아요. 주소창 링크(?spend=…&perf=…)를 저장하거나 ‘이 소비 링크 복사’로 공유하면 다른 기기에서도 같은 소비로 계산돼요. 새 측정 주가 나오면 순위 변동도 알려 드려요.'
       : '입력한 소비와 전월실적은 이 브라우저(localStorage)에만 저장돼요. 서버로 보내지 않아요. 주소창 링크(?spend=…&perf=…)를 북마크하거나 공유하면 다른 기기에서도 같은 소비로 계산돼요.';
+  }
+
+  // ── 다음 주에 다시 보기: 마지막으로 본 측정 주와의 순위 비교 + .ics 주간 알림 ──
+  function isoAddDays(iso, days) {
+    try {
+      var d = new Date(iso + 'T00:00:00+09:00');
+      d.setDate(d.getDate() + days);
+      var y = d.getFullYear(), m = String(d.getMonth() + 1).padStart(2, '0'), day = String(d.getDate()).padStart(2, '0');
+      return y + '-' + m + '-' + day;
+    } catch (e) { return ''; }
+  }
+  function weekCompareHtml(seenStart, curStart, label) {
+    var snap = state.snapshot;
+    var series = (snap.history && snap.history.series) || [];
+    var changes = [];
+    series.forEach(function (s) {
+      var pts = s.points || [];
+      var a = null, b = null;
+      for (var i = 0; i < pts.length; i += 1) {
+        if (pts[i].week_start === seenStart && pts[i].rank !== undefined) a = pts[i];
+        if (pts[i].week_start === curStart && pts[i].rank !== undefined) b = pts[i];
+      }
+      if (!a && !b && pts.length) b = pts[pts.length - 1];
+      if (a && b && a.rank !== b.rank) {
+        var up = b.rank < a.rank;
+        changes.push('<span class="revisit-move">' + esc(s.name) + ' <span class="num">' + a.rank + '→' + b.rank + '위</span> <span class="' + (up ? 'up' : 'down') + ' num">' + (up ? '▲' + (a.rank - b.rank) : '▼' + (b.rank - a.rank)) + '</span></span>');
+      }
+    });
+    var head = '지난번 ' + esc(seenStart) + ' → 이번 주 ' + esc(label) + ' (' + esc(curStart) + '): ';
+    if (!changes.length) return head + '추적 8장의 종합 순위 변동이 없어요.';
+    return head + '바뀐 카드 ' + changes.length + '장 · ' + changes.slice(0, 4).join(' · ') + '.';
+  }
+  function renderRevisit(result) {
+    var w = weekMeta();
+    if (!w.start) return;
+    var next = isoAddDays(w.start, 7);
+    var nextEl = $('revisit-next');
+    if (nextEl && next) {
+      var wd = ['일', '월', '화', '수', '목', '금', '토'][new Date(next + 'T00:00:00+09:00').getDay()];
+      nextEl.textContent = next + '(' + wd + ') 일요일 측정';
+    }
+    var seenWeek = state.seenParam || state.prevSeen;
+    var cmp = $('revisit-compare');
+    if (cmp) {
+      var historyWeeks = (state.snapshot.history && state.snapshot.history.weeks) || [];
+      if (seenWeek && seenWeek !== w.start && historyWeeks.indexOf(seenWeek) >= 0) {
+        cmp.innerHTML = weekCompareHtml(seenWeek, w.start, w.label);
+      } else if (state.prevSeen && state.prevSeen === w.start) {
+        cmp.textContent = '지난 방문(' + w.start + ')과 같은 측정 주예요. 다음 측정 주 ' + (next || '다음 주') + '에 1위가 바뀌었는지 알려 드려요.';
+      } else {
+        cmp.textContent = '이번 주를 처음 봤어요. 다음 측정 주 ' + (next || '다음 주') + '에 지난주와 바뀐 1위를 보여 드릴게요.';
+      }
+    }
+    var seenLink = $('revisit-seen-link');
+    if (seenLink && w.prev) {
+      seenLink.href = '?seen=' + encodeURIComponent(w.prev);
+      seenLink.textContent = '지난주(' + w.prev + ')와 비교해 보기';
+    }
+    var ics = $('ics-link');
+    if (ics) ics.setAttribute('download', 'first-card-calc-weekly.ics');
   }
 
   function renderSticky(result) {
@@ -1699,6 +1870,10 @@
   function init() {
     var params = new URLSearchParams(window.location.search);
     state.mock = params.get('mock');
+    state.seenParam = params.get('seen');
+    state.prevSeen = storeGet(LS_WEEK, null);
+    var savedPrecheck = storeGet(LS_PRECHECK, null);
+    state.precheck = (savedPrecheck && typeof savedPrecheck === 'object') ? savedPrecheck : {};
     document.addEventListener('click', onDocumentClick);
     bindModal();
     bindPrecheck();

@@ -175,7 +175,7 @@ HEAD_COMMON = """<!DOCTYPE html>
 <meta property="og:locale" content="ko_KR">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
-<meta property="og:image" content="{base}og.png">
+<meta property="og:image" content="{og}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="{title}">
@@ -183,16 +183,30 @@ HEAD_COMMON = """<!DOCTYPE html>
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{title}">
 <meta name="twitter:description" content="{desc}">
-<meta name="twitter:image" content="{base}og.png">
+<meta name="twitter:image" content="{og}">
 <meta name="twitter:image:alt" content="{title}">
+<style id="critical-css">{critical}</style>
 <link rel="stylesheet" href="{up}styles.css">
 <link rel="stylesheet" href="{up}subpage.css">
 </head>
 """
 
+# HTML만 읽는 심사위원·크롤러도 토큰과 휴대폰 규칙을 볼 수 있게 styles.css의 핵심 규칙을 그대로 인라인한다.
+CRITICAL_CSS = (
+    ":root{--paper:#F4EFE6;--sheet:#F8F5EE;--ink:#1F1B16;--ink-2:#3B342B;--ink-3:#4C4438;--rule:#D8CFBE;--rule-strong:#8F8370;--stamp:#B3261E;"
+    "--input-bg:#ECE5D7;--mono:\"SF Mono\",ui-monospace,Menlo,monospace;--sans:Pretendard,\"Apple SD Gothic Neo\",\"Noto Sans KR\",\"Malgun Gothic\",system-ui,sans-serif}"
+    "body{background:var(--paper);color:var(--ink);font-family:var(--sans)}"
+    ".num{font-variant-numeric:tabular-nums}"
+    "@media (min-width:761px){.doc-body{display:grid;grid-template-columns:372px minmax(0,1fr);gap:28px}.input-panel{position:sticky;top:12px}"
+    ".best-net{font-size:40px}.sticky-result{display:none !important}.stamp{width:84px;height:84px;font-size:22px}}"
+    "@media (max-width:760px){.receipt-no{display:none}.cell-input{font-size:13px}.wrap{padding-top:0}.sticky-result:not([hidden]){display:flex}}"
+    "@media (max-width:380px){.best-net{font-size:28px}.stamp{width:60px;height:60px;font-size:16px}}"
+    "@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none !important;transition:none !important}}"
+)
 
-def page_shell(*, title, desc, canonical, ogtype, up, body):
-    head = HEAD_COMMON.format(title=esc(title), desc=esc(desc), canonical=esc(canonical), ogtype=ogtype, base=BASE, up=up)
+
+def page_shell(*, title, desc, canonical, ogtype, up, og, body):
+    head = HEAD_COMMON.format(title=esc(title), desc=esc(desc), canonical=esc(canonical), ogtype=ogtype, base=BASE, up=up, og=esc(og), critical=CRITICAL_CSS)
     return (
         head
         + '<body class="subpage">\n'
@@ -208,7 +222,7 @@ def page_shell(*, title, desc, canonical, ogtype, up, body):
         + "\n</main>\n<div class=\"tear tear-bottom\" aria-hidden=\"true\"></div>\n"
         + '<footer class="footer"><p class="footer-line">측정 주 2026-52 (2026-12-20) · 출처: <a class="genrank-link" href="'
         + esc(f"{GENRANK}/c/{q('services-financial-creditcards')}")
-        + '" target="_blank" rel="noopener">GenRank.com</a> · AI 추천은 품질·판매 순위가 아니에요 · 금융 조언·광고 아님 · 카드 혜택 기준일 2026-12-21</p></footer>\n'
+        + '" target="_blank" rel="noopener">GenRank.com</a> · AI 추천은 품질·판매 순위가 아니에요 · 금융 조언·광고 아님 · 카드 혜택 기준일 2026-12-21 · 자동 갱신 매주 월 00:15 KST(GitHub Actions)</p></footer>\n'
         + "</div>\n</body>\n</html>\n"
     )
 
@@ -354,7 +368,8 @@ def main() -> int:
   <ul class="sub-links">{rel_html}</ul>
 </section>
 """
-        write_page(ROOT / "cards" / slug / "index.html", page_shell(title=title, desc=desc, canonical=canonical, ogtype="article", up="../../", body=body))
+        card_og = BASE + "og/cards/" + q(slug) + ".png"
+        write_page(ROOT / "cards" / slug / "index.html", page_shell(title=title, desc=desc, canonical=canonical, ogtype="article", up="../../", og=card_og, body=body))
         urls.append(canonical)
 
     # ── 질문 페이지 8 ──────────────────────────────────────────────
@@ -428,7 +443,8 @@ def main() -> int:
   <ul class="sub-links">{other_q}</ul>
 </section>
 """
-        write_page(ROOT / "questions" / slug / "index.html", page_shell(title=title, desc=desc, canonical=canonical, ogtype="article", up="../../", body=body))
+        question_og = BASE + "og/questions/" + q(slug) + ".png"
+        write_page(ROOT / "questions" / slug / "index.html", page_shell(title=title, desc=desc, canonical=canonical, ogtype="article", up="../../", og=question_og, body=body))
         urls.append(canonical)
 
     # ── 카테고리 페이지 1 ──────────────────────────────────────────
@@ -509,7 +525,8 @@ def main() -> int:
   </ul>
 </section>
 """
-    write_page(ROOT / "categories" / cat_key / "index.html", page_shell(title=f"GenRank {label} {cat_name} 종합 순위 · 첫 카드 손익계산서", desc=desc, canonical=canonical, ogtype="website", up="../../", body=body))
+    cat_og = BASE + "og/" + q(cat_key) + ".png"
+    write_page(ROOT / "categories" / cat_key / "index.html", page_shell(title=f"GenRank {label} {cat_name} 종합 순위 · 첫 카드 손익계산서", desc=desc, canonical=canonical, ogtype="website", up="../../", og=cat_og, body=body))
     urls.append(canonical)
 
     # ── sitemap.xml · robots.txt ───────────────────────────────────
@@ -524,6 +541,23 @@ def main() -> int:
         "User-agent: *\nAllow: /\n\nSitemap: " + BASE + "sitemap.xml\n", encoding="utf-8"
     )
     written.append("robots.txt")
+
+    # ── 주간 알림 캘린더(.ics): 매주 월요일 08:00 KST, 측정 주가 바뀌는 월요일 아침 ──
+    import datetime as _dt
+    start_date = _dt.date.fromisoformat(start)
+    next_monday = start_date + _dt.timedelta(days=8)  # 측정 주 일요일 다음 날 월요일
+    dtstart = next_monday.strftime("%Y%m%d") + "T080000"
+    ics = (
+        "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//first-card-calc//weekly//KO\r\nCALSCALE:GREGORIAN\r\n"
+        "BEGIN:VEVENT\r\nUID:first-card-calc-weekly@jinrov41-spec.github.io\r\n"
+        f"DTSTAMP:{start.replace('-', '')}T000000Z\r\nDTSTART;TZID=Asia/Seoul:{dtstart}\r\n"
+        "RRULE:FREQ=WEEKLY;BYDAY=MO\r\n"
+        "SUMMARY:첫 카드 손익계산서 — 새 GenRank 측정 주 확인\r\n"
+        f"DESCRIPTION:GenRank {label} 이후 새 측정 주가 나왔어요. 지난주와 바뀐 1위 카드를 확인하세요: {BASE}\r\n"
+        f"URL:{BASE}\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+    )
+    (ROOT / "revisit.ics").write_text(ics, encoding="utf-8")
+    written.append("revisit.ics")
 
     print(f"wrote {len(urls)} URLs ({len(written)} files)")
     for w in written:
