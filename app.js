@@ -975,7 +975,7 @@
     if (fc && fc.surfaces && fc.surfaces.length) {
       li3 = '<li class="finding" id="finding-3">' +
         '<p class="finding-line"><span class="finding-no num" aria-hidden="true">03</span> <strong id="finding-3-line">“' + esc(fc.question) + '” AI 6곳의 1순위가 <span class="finding-num num">' + esc(String(distinctCount)) + '갈래</span></strong></p>' +
-        '<p class="finding-case" id="finding-3-case">' + surfHtml + ' <span class="num" id="finding-3-best">우리 계산 1위 ' + esc(best.card.name) + ' · 1순위로 부른 AI ' + esc(String(bestFirst)) + '곳.</span> ' +
+        '<p class="finding-case" id="finding-3-case">' + surfHtml + ' · <span class="num" id="finding-3-best">우리 계산 1위 ' + esc(best.card.name) + ' · 1순위로 부른 AI ' + esc(String(bestFirst)) + '곳.</span> ' +
         '<a class="finding-src" href="' + esc(genrankQuestionUrl(fc.slug)) + '" target="_blank" rel="noopener">출처: GenRank.com API 응답 responses[].entities[].rank ↗</a></p>' +
         '</li>';
     }
