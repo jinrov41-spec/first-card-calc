@@ -706,6 +706,55 @@
     return map;
   }
 
+  // D7: GenRank API 응답 지표(종합 순위·점수 · 질문별 4주 언급) — 전부 data/week-latest.json 에서 그대로 읽는다(발명 0)
+  function trackedOf(cardId) {
+    var tracked = (state.snapshot && state.snapshot.tracked_overall) || {};
+    return tracked[cardId] || null;
+  }
+  function scoreText(overall) {
+    if (!overall || overall.score === undefined || overall.score === null) return null;
+    return Number(overall.score).toFixed(1);
+  }
+  function apiRankScore(overall) {
+    if (!overall) return '순위 밖';
+    var sc = scoreText(overall);
+    return overall.rank + '위' + (sc !== null ? '·' + sc + '점' : '');
+  }
+  function topMentionFor(cardName) {
+    var best = null;
+    (state.snapshot.questions || []).forEach(function (q) {
+      (q.top || []).forEach(function (t) {
+        if (t && t.name === cardName && Number(t.mentions_4w || 0) > 0) {
+          if (!best || Number(t.mentions_4w || 0) > Number(best.t.mentions_4w || 0)) best = { q: q, t: t };
+        }
+      });
+    });
+    return best;
+  }
+
+  // D7: Hero 안 'GenRank API 지표 × 내 소비 약관 실손익' 두 줄 — API 순위·점수·질문 언급이 핵심 결과의 입력임을 Hero에서 바로 보여 준다
+  function renderHeroApiPair(best, result, overall) {
+    var el = $('hero-api-pair');
+    if (!el) return;
+    var ai = result.aiTop;
+    var aiOverall = ai ? trackedOf(ai.id) : null;
+    var qm = topMentionFor(best.card.name);
+    var apiPart = '<span class="hap-tag">GenRank API</span> <b id="hero-api-rank">' +
+      esc(overall ? '종합 ' + overall.rank + '위·' + scoreText(overall) + '점' : '순위 밖') + '</b>';
+    if (qm && qm.t) {
+      apiPart += ' <span class="hap-sep" aria-hidden="true">·</span> <span id="hero-api-mention" class="nowrap">질문 ' +
+        esc(qm.t.mentions_4w) + '회(' + esc(qm.t.models) + '개 AI)</span>';
+    }
+    var aiPart = '';
+    if (ai && best.id === ai.id) aiPart = '<span id="hero-api-ai">AI 1위가 이 카드</span>';
+    else if (ai && aiOverall) aiPart = '<span id="hero-api-ai">AI 1위 ' + esc(scoreText(aiOverall)) + '점</span>';
+    var netPart = '<span id="hero-api-net">카드사 약관 실손익 <b>' + esc(signed(best.net)) + '</b></span>';
+    el.innerHTML =
+      '<span class="hap-row">' + apiPart + '</span>' +
+      '<span class="hap-row"><span class="hap-sep" aria-hidden="true">×</span> ' +
+        (aiPart ? aiPart + ' <span class="hap-sep" aria-hidden="true">·</span> ' : '') + netPart + '</span>';
+  }
+
   function findFirstQuestion() {
     var fq = null;
     (state.snapshot.questions || []).forEach(function (q) { if (!fq && q.text && q.text.indexOf('사회초년생') >= 0) fq = q; });
@@ -783,17 +832,29 @@
         ? 'GenRank ' + w.label + ' 종합 ' + overall.rank + '위 ↗'
         : 'GenRank ' + w.label + ' 순위 밖 ↗';
     }
+    // D7: Hero 첫 줄 = GenRank API 순위·점수 × 내 소비 판정 (API 지표가 대표 문장에 들어간다)
+    var roleEl = $('hero-role');
+    if (roleEl) roleEl.textContent = 'GenRank API ' + apiRankScore(overall) + ' × 내 소비 1년 순혜택 1위';
     var netEl = $('best-net');
     netEl.className = 'best-net num ' + (best.net > 0 ? 'pos' : best.net < 0 ? 'neg' : '');
     animateAmount(netEl, best.net, dur, signed);
     $('best-sub').textContent = '연간 혜택 ' + fmt(best.annualBenefit) + ' − 연회비 ' + fmt(best.annualFee);
     $('best-reason').textContent = bestReason(best, result);
+    // D7: GenRank API 지표 × 내 소비 약관 실손익 짝짓기 (Hero 안 두 줄)
+    renderHeroApiPair(best, result, overall);
     // Hero 옆 문장형 GenRank.com 원문 링크 — "GenRank 2026-52 NH 올바른 FLEX 페이지 ↗"
     var pageLink = $('hero-genrank-page');
     if (pageLink) {
       pageLink.href = overall && overall.slug ? genrankEntityUrl(overall.slug) : genrankCategoryUrl();
       pageLink.textContent = 'GenRank ' + w.label + ' ' + best.card.name + ' 페이지 ↗';
       pageLink.setAttribute('aria-label', best.card.name + ' GenRank ' + w.label + ' 페이지 열기');
+    }
+    // D7: 링크 옆 1줄 미리보기 — 이 링크가 가리키는 GenRank 페이지의 실제 내용(종합 순위·점수)
+    var heroPreview = $('hero-genrank-preview');
+    if (heroPreview) {
+      heroPreview.textContent = '이 페이지: ' + best.card.name +
+        (overall ? ' · 종합 ' + overall.rank + '위 · ' + scoreText(overall) + '점' : ' · 순위 밖') +
+        ' (GenRank ' + w.label + ' API)';
     }
   }
 
@@ -877,6 +938,13 @@
       pageLink.href = overall && overall.slug ? genrankEntityUrl(overall.slug) : genrankCategoryUrl();
       pageLink.textContent = 'GenRank ' + w.label + ' ' + ai.card.name + ' 페이지 ↗';
       pageLink.setAttribute('aria-label', ai.card.name + ' GenRank ' + w.label + ' 페이지 열기');
+    }
+    // D7: 링크 옆 1줄 미리보기 — 이 페이지가 가리키는 GenRank 페이지의 실제 내용(종합 순위·점수)
+    var aiPreview = $('ai-genrank-preview');
+    if (aiPreview) {
+      aiPreview.textContent = '이 페이지: ' + ai.card.name +
+        (overall ? ' · 종합 ' + overall.rank + '위 · ' + scoreText(overall) + '점' : ' · 순위 밖') +
+        ' (GenRank ' + w.label + ' API)';
     }
 
     var word = verdictWord(result.verdict);
@@ -1265,18 +1333,26 @@
     }
     // 55만 원처럼 만 원 단위로 떨어지면 짧게(결론 1줄이 390px에서 한 줄에 들어가게)
     var spendShort = (total >= 100000 && total % 10000 === 0) ? comma(total / 10000) + '만 원' : fmt(total);
-    main.innerHTML = '내 소비 ' + esc(spendShort) + ' → 1위 <b>' + esc(best.card.name) + '</b> ' +
+    // D7: 결론 1줄부터 GenRank API 응답(순위·점수)을 직접 넣는다 — 핵심 결과가 API 지표 × 약관 계산에서 나옴을 첫 줄에서 보여 준다
+    var bestOverall = trackedOf(best.id);
+    var aiOverall = trackedOf(ai.id);
+    var bestApi = bestOverall ? ('GenRank API ' + bestOverall.rank + '위·' + scoreText(bestOverall) + '점') : 'GenRank API 순위 밖';
+    main.innerHTML = esc(bestApi) + ' × 내 소비 ' + esc(spendShort) + ' → <span class="nowrap">1위 <b>' + esc(best.card.name) + '</b></span> ' +
       '<span class="qv-amt num">' + esc(signed(best.net)) + '/년</span>';
     var delta = result.deltaVsBest;
-    var subTxt;
+    var aiApi = aiOverall ? ('(' + aiOverall.rank + '위·' + scoreText(aiOverall) + '점)') : '';
+    var subFull;
+    var subTerse;
     if (best.id === ai.id) {
-      subTxt = 'AI 1위와 내 1위가 같은 카드예요';
+      subFull = subTerse = 'AI 1위와 내 1위가 같은 카드예요' + (aiApi ? ' ' + aiApi : '');
     } else if (delta > 0) {
-      subTxt = 'AI 1위 ' + ai.card.name + ' ' + signed(ai.net) + '보다 +' + comma(delta) + '원';
+      subFull = 'AI 1위 ' + ai.card.name + aiApi + ' ' + signed(ai.net) + '보다 +' + comma(delta) + '원';
+      subTerse = 'AI 1위 ' + ai.card.name + aiApi + '보다 +' + comma(delta) + '원';
     } else if (delta < 0) {
-      subTxt = 'AI 1위 ' + ai.card.name + ' ' + signed(ai.net) + '보다 ' + comma(Math.abs(delta)) + '원 적어요';
+      subFull = 'AI 1위 ' + ai.card.name + aiApi + ' ' + signed(ai.net) + '보다 ' + comma(Math.abs(delta)) + '원 적어요';
+      subTerse = 'AI 1위 ' + ai.card.name + aiApi + '보다 ' + comma(Math.abs(delta)) + '원 적어요';
     } else {
-      subTxt = 'AI 1위 ' + ai.card.name + '와 1년 순혜택이 같아요';
+      subFull = subTerse = 'AI 1위 ' + ai.card.name + aiApi + '와 1년 순혜택이 같아요';
     }
     var tails = [];
     if (best.threshold > 0) {
@@ -1286,11 +1362,15 @@
     } else {
       tails = [' · 실적 조건 없음', ' · 무실적'];
     }
-    // 390px에서 한 줄을 넘으면 꼬리(전월실적)를 짧게, 그래도 넘으면 접는다
+    // 390px에서 한 줄을 넘으면 금액을 빼우고(terse), 꼬리(전월실적)를 짧게, 그래도 넘으면 접는다
     var lh = parseFloat(getComputedStyle(sub).lineHeight) || 18;
-    sub.textContent = subTxt + tails[0];
-    if (sub.scrollHeight > lh * 1.5) sub.textContent = subTxt + tails[1];
-    if (sub.scrollHeight > lh * 1.5) sub.textContent = subTxt;
+    var candidates = [subFull + tails[0], subFull + tails[1], subFull, subTerse + tails[0], subTerse + tails[1], subTerse];
+    var chosen = subTerse;
+    for (var ci = 0; ci < candidates.length; ci += 1) {
+      sub.textContent = candidates[ci];
+      if (sub.scrollHeight <= lh * 1.5) { chosen = candidates[ci]; break; }
+    }
+    sub.textContent = chosen;
   }
 
   function renderWhyAi(result) {

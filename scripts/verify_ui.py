@@ -1417,8 +1417,8 @@ def main(argv=None) -> int:
             qv_r = page_m.evaluate(RECT_JS, "#quick-verdict")
             qv_txt = " ".join(page_m.inner_text("#quick-verdict").split())
             qv_meta = page_m.evaluate("""() => { const m = document.querySelector('#qv-main'); const s = document.querySelector('#qv-sub'); const ml = parseFloat(getComputedStyle(m).lineHeight); const sl = parseFloat(getComputedStyle(s).lineHeight); return {mainLines: Math.round(m.getBoundingClientRect().height / ml), subLines: Math.round(s.getBoundingClientRect().height / sl), fs: parseFloat(getComputedStyle(m).fontSize)}; }""")
-            rep.add(qv_r["top"] >= 0 and qv_r["bottom"] <= 200 and qv_meta["mainLines"] == 1 and qv_meta["subLines"] == 1 and "내 소비 55만 원 → 1위 NH 올바른 FLEX +290,000원/년" in qv_txt and "AI 1위 신한카드 Mr.Life +189,000원보다 +101,000원" in qv_txt,
-                    "첫 화면 맨 위 '결론 1줄' — 55만 원 → 1위 NH 올바른 FLEX +290,000원/년 · AI 1위보다 +101,000원 (제목 바로 아래·입력 위·1+1줄)", f"quick-verdict {qv_r['top']}~{qv_r['bottom']} · {qv_meta}")
+            rep.add(qv_r["top"] >= 0 and qv_r["bottom"] <= 200 and qv_meta["mainLines"] == 2 and qv_meta["subLines"] == 1 and "GenRank API 24위·33.9점 × 내 소비 55만 원 → 1위 NH 올바른 FLEX +290,000원/년" in qv_txt and "AI 1위 신한카드 Mr.Life(1위·165.9점)보다 +101,000원" in qv_txt,
+                    "첫 화면 맨 위 '결론 1줄' — GenRank API 24위·33.9점 × 내 소비 55만 원 → 1위 NH 올바른 FLEX +290,000원/년 · AI 1위(1위·165.9점)보다 +101,000원 (제목 바로 아래·입력 위·2+1줄)", f"quick-verdict {qv_r['top']}~{qv_r['bottom']} · {qv_meta}")
             rows_r = page_m.evaluate(RECT_JS, "#spend-rows")
             rep.add(rows_r["top"] >= 0 and rows_r["bottom"] <= 844 and qv_r["bottom"] < rows_r["top"], "첫 화면 안에 소비 입력 9행(결론 1줄 아래)", f"{rows_r['top']}~{rows_r['bottom']}")
             user_r = page_m.evaluate(RECT_JS, "#user-line")
@@ -1535,8 +1535,8 @@ def main(argv=None) -> int:
               const lines = el => Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight));
               return { mainLines: lines(m), subLines: lines(s), qvBottom: Math.round(document.getElementById('quick-verdict').getBoundingClientRect().bottom), hero: Math.round(document.getElementById('hero-card').getBoundingClientRect().bottom), nextActions: Math.round(document.getElementById('next-actions').getBoundingClientRect().bottom), aiNet: Math.round(document.getElementById('ai-top-net').getBoundingClientRect().bottom), cmp: Math.round(document.getElementById('ai-compare').getBoundingClientRect().bottom), stamp: Math.round(document.getElementById('verdict-stamp').getBoundingClientRect().bottom), stickyHidden: document.getElementById('sticky-result').hidden, sw: document.documentElement.scrollWidth, iw: innerWidth };
             }""")
-            rep.add(hd["mainLines"] == 1 and hd["subLines"] == 1 and hd["qvBottom"] <= 200 and hd["hero"] <= 844 and hd["nextActions"] <= 844 and hd["aiNet"] <= 844 and hd["stickyHidden"] is True and hd["sw"] <= hd["iw"] + 1,
-                    "고밀도 화면(DPR 2 · 390px)에서도 결론 1줄 1+1줄 유지 · Hero·지금 할 일·비교 금액 844px 안 + 스티키 숨김", str(hd))
+            rep.add(hd["mainLines"] == 2 and hd["subLines"] == 1 and hd["qvBottom"] <= 200 and hd["hero"] <= 844 and hd["nextActions"] <= 844 and hd["aiNet"] <= 844 and hd["stickyHidden"] is True and hd["sw"] <= hd["iw"] + 1,
+                    "고밀도 화면(DPR 2 · 390px)에서도 결론 1줄 2+1줄 유지 · Hero·지금 할 일·비교 금액 844px 안 + 스티키 숨김", str(hd))
             ctx_hd.close()
 
             # 스티키 바는 입력 구간만 보일 때(짧은 화면)에만 나타나고, 결과가 보이면 다시 숨는다
@@ -2279,8 +2279,8 @@ def main(argv=None) -> int:
 
             # ── 13d. D5 보강 — 맨 위 결론 1줄 · 함정 02 접힘 · 출처 링크 스타일 · README 5초 확인 API 9종
             rep.section("13d. D5 보강 — 맨 위 결론 1줄 · 함정 02 접힘 · 출처 링크 테라코타 · README 5초 확인 API 9종")
-            rep.add('id="quick-verdict"' in raw_html and 'id="qv-main"' in raw_html and "내 소비 55만 원 → 1위" in plain and "+290,000원/년" in plain and "AI 1위 신한카드 Mr.Life +189,000원보다 +101,000원" in plain,
-                    "생 HTML 맨 위 '결론 1줄' 베이크 — 내 소비 55만 원 → 1위 NH 올바른 FLEX +290,000원/년 · AI 1위보다 +101,000원")
+            rep.add('id="quick-verdict"' in raw_html and 'id="qv-main"' in raw_html and "GenRank API 24위·33.9점 × 내 소비 55만 원 → 1위 NH 올바른 FLEX +290,000원/년" in plain and "+290,000원/년" in plain and "AI 1위 신한카드 Mr.Life(1위·165.9점) +189,000원보다 +101,000원" in plain,
+                    "생 HTML 맨 위 '결론 1줄' 베이크 — GenRank API 24위·33.9점 × 내 소비 55만 원 → 1위 NH 올바른 FLEX +290,000원/년 · AI 1위(1위·165.9점)보다 +101,000원")
             rep.add(raw_html.find('id="hero-title"') < raw_html.find('id="quick-verdict"') < raw_html.find('id="input-panel"') < raw_html.find('id="hero-card"'),
                     "결론 1줄은 제목 바로 아래 · 소비 입력 · Hero 보다 먼저(첫 화면 맨 위)")
             rep.add(raw_html.find('id="quick-verdict"') < raw_html.find('id="user-line"') and "첫 월급 받고 첫 신용카드 만들기 직전" in plain,
@@ -2291,22 +2291,22 @@ def main(argv=None) -> int:
             page_q.wait_for_selector("#result-main:not([hidden])", timeout=8000)
             page_q.wait_for_timeout(800)
             qv0 = page_q.evaluate("""() => { const r = s => document.querySelector(s).getBoundingClientRect(); return {main: document.querySelector('#qv-main').innerText.replace(/\\s+/g, ' ').trim(), sub: document.querySelector('#qv-sub').innerText.replace(/\\s+/g, ' ').trim(), top: Math.round(r('#quick-verdict').top), inputTop: Math.round(r('#input-panel').top), heroTop: Math.round(r('#hero-card').top), links: document.querySelectorAll('#quick-verdict a').length}; }""")
-            rep.add(qv0["main"] == "내 소비 55만 원 → 1위 NH 올바른 FLEX +290,000원/년" and qv0["sub"].startswith("AI 1위 신한카드 Mr.Life +189,000원보다 +101,000원") and qv0["top"] < qv0["inputTop"] < qv0["heroTop"],
-                    "데스크톱 결론 1줄 — 제목 아래·입력·Hero 위에 렌더(문구 일치)", f"{qv0['main']} / {qv0['sub']}")
+            rep.add(qv0["main"] == "GenRank API 24위·33.9점 × 내 소비 55만 원 → 1위 NH 올바른 FLEX +290,000원/년" and qv0["sub"].startswith("AI 1위 신한카드 Mr.Life(1위·165.9점) +189,000원보다 +101,000원") and qv0["top"] < qv0["inputTop"] < qv0["heroTop"],
+                    "데스크톱 결론 1줄 — GenRank API 순위·점수 포함 문구 일치 · 제목 아래·입력·Hero 위에 렌더", f"{qv0['main']} / {qv0['sub']}")
             page_q.click('.preset-btn[data-preset="small"]')
             page_q.wait_for_timeout(450)
             qv1 = page_q.evaluate("""() => ({main: document.querySelector('#qv-main').innerText.replace(/\\s+/g, ' ').trim(), sub: document.querySelector('#qv-sub').innerText.replace(/\\s+/g, ' ').trim()})""")
             b_small = compute_card(cards["woori-jeongseok2-super"], presets["small"]["spend"], "yes", assumptions)
             a_small = compute_card(cards["shinhan-mr-life"], presets["small"]["spend"], "yes", assumptions)
-            exp_q1 = f"내 소비 {int(sum(presets['small']['spend'].values()) // 10000)}만 원 → 1위 우리 카드의정석 2 SUPER {signed_won(b_small['net'])}/년"
-            rep.add(qv1["main"] == exp_q1 and f"AI 1위 신한카드 Mr.Life {signed_won(a_small['net'])}보다 {signed_won(b_small['net'] - a_small['net'])}" in qv1["sub"],
-                    "소액 소비(26만 원)로 바꾸면 결론 1줄 즉시 갱신 — 1위 우리 카드의정석 2 SUPER +10,800원/년 · AI 1위 −15,000원보다 +25,800원", f"{qv1['main']} / {qv1['sub']}")
+            exp_q1 = f"GenRank API 7위·77.5점 × 내 소비 {int(sum(presets['small']['spend'].values()) // 10000)}만 원 → 1위 우리 카드의정석 2 SUPER {signed_won(b_small['net'])}/년"
+            rep.add(qv1["main"] == exp_q1 and f"AI 1위 신한카드 Mr.Life(1위·165.9점) {signed_won(a_small['net'])}보다 {signed_won(b_small['net'] - a_small['net'])}" in qv1["sub"],
+                    "소액 소비(26만 원)로 바꾸면 결론 1줄 즉시 갱신 — GenRank API 7위·77.5점 → 1위 우리 카드의정석 2 SUPER +10,800원/년 · AI 1위 −15,000원보다 +25,800원", f"{qv1['main']} / {qv1['sub']}")
             page_q.click('.preset-btn[data-preset="starter"]')
             page_q.wait_for_timeout(400)
             page_q.fill("#num-utilities", "0")
             page_q.wait_for_timeout(500)
             qv2 = page_q.evaluate("""() => ({main: document.querySelector('#qv-main').innerText.replace(/\\s+/g, ' ').trim(), total: document.querySelector('#spend-total').innerText.trim()})""")
-            rep.add(qv2["total"] == "380,000원" and qv2["main"].startswith("내 소비 38만 원 → 1위 "),
+            rep.add(qv2["total"] == "380,000원" and qv2["main"].startswith("GenRank API 24위·33.9점 × 내 소비 38만 원 → 1위 "),
                     "입력 1칸(관리비·공과금 0원)을 고치면 결론 1줄의 내 소비 금액·1위도 함께 갱신", f"{qv2['main']} ({qv2['total']})")
             page_q.reload(wait_until="domcontentloaded")
             page_q.wait_for_selector("#result-main:not([hidden])", timeout=8000)
@@ -2467,6 +2467,122 @@ def main(argv=None) -> int:
                     "README 링크 표가 5초 확인 블록 안 · API 9종 절 바로 다음(2b) — API 9종 목록은 그대로 유지")
             rep.add(("D6 보강" in head_part) and ("지금 할 일" in head_part) and ("#next-actions" in head_part) and ("#hero-genrank-page" in head_part),
                     "README 상단에 D6 보강 절(명시적 문장형 GenRank 링크 · 지금 할 일 3단계) 표기")
+
+            # ── 13f. D7 보강 — GenRank API 지표를 Hero·#quick-verdict에 직접 · 링크 옆 1줄 미리보기 · README 상단 실제 화면
+            rep.section("13f. D7 보강 — GenRank API 순위·점수·질문 언급을 Hero·#quick-verdict에 직접 · 링크 옆 1줄 미리보기 · README 상단 실제 화면")
+            nh_o = tracked["nh-bareun-flex"]
+            ml_o = tracked["shinhan-mr-life"]
+            wo_o = tracked["woori-jeongseok2-super"]
+
+            def _sc(o):
+                return f"{float(o['score']):.1f}"
+
+            def _top_mentions(card_name):
+                best_m = None
+                for qq in snap["questions"]:
+                    for tt in qq.get("top", []):
+                        if tt.get("name") == card_name and int(tt.get("mentions_4w", 0)) > 0:
+                            if best_m is None or int(tt["mentions_4w"]) > int(best_m["mentions_4w"]):
+                                best_m = tt
+                return best_m
+
+            def _norm(s):
+                return " ".join(s.split())
+
+            nh_m = _top_mentions("NH 올바른 FLEX")
+            wo_m = _top_mentions("우리 카드의정석 2 SUPER")
+            exp_role = f"GenRank API {nh_o['rank']}위·{_sc(nh_o)}점 × 내 소비 1년 순혜택 1위"
+            exp_pair = f"GenRank API 종합 {nh_o['rank']}위·{_sc(nh_o)}점 · 질문 {nh_m['mentions_4w']}회({nh_m['models']}개 AI) × AI 1위 {_sc(ml_o)}점 · 카드사 약관 실손익 +290,000원"
+            exp_hprev = f"이 페이지: NH 올바른 FLEX · 종합 {nh_o['rank']}위 · {_sc(nh_o)}점 (GenRank {week_label} API)"
+            exp_aprev = f"이 페이지: 신한카드 Mr.Life · 종합 {ml_o['rank']}위 · {_sc(ml_o)}점 (GenRank {week_label} API)"
+            pair_slice = raw_html[raw_html.find('<p id="hero-api-pair"'):raw_html.find('<p class="hero-genrank-line"')]
+            pair_plain = _norm(html_to_text(pair_slice))
+            rep.add('id="hero-api-pair"' in raw_html and pair_plain == exp_pair,
+                    "생 HTML Hero 안 'GenRank API 지표 × 약관 실손익' 두 줄 베이크 — 순위·점수·질문 언급 전부 week-latest.json 실제 값", pair_plain[:96])
+            rep.add(f'<p id="hero-role" class="hero-role">{exp_role}</p>' in raw_html,
+                    "생 HTML Hero 첫 줄 = GenRank API 순위·점수 × 내 소비 1년 순혜택 1위", exp_role)
+            rep.add(f'id="hero-genrank-preview" class="genrank-page-preview">{exp_hprev}</span>' in raw_html and f'id="ai-genrank-preview" class="genrank-page-preview">{exp_aprev}</span>' in raw_html,
+                    "생 HTML 문장형 링크 옆 1줄 미리보기 2개 — 이 페이지의 실제 카드명·종합 순위·점수(GenRank API 값)", f"{exp_hprev} / {exp_aprev}")
+            rep.add("GenRank API 24위·33.9점 × 내 소비 55만 원 → 1위" in plain,
+                    "생 HTML 맨 위 결론 1줄에도 GenRank API 순위·점수 포함 — 크롤러·JS 꺼짐 상태에서도 읽힘")
+
+            ctx_7, page_7, err_7 = new_page(DESKTOP)
+            page_7.goto(base_url, wait_until="domcontentloaded")
+            page_7.wait_for_selector("#result-main:not([hidden])", timeout=8000)
+            page_7.wait_for_timeout(700)
+            d7 = page_7.evaluate("""() => {
+              const t = s => { const e = document.querySelector(s); return e ? e.innerText.replace(/\\s+/g, ' ').trim() : null; };
+              const hl = document.querySelector('#hero-genrank-page'); const al = document.querySelector('#ai-genrank-page');
+              const el = document.querySelector('#hero-api-pair');
+              return {
+                role: t('#hero-role'), pair: t('#hero-api-pair'), hprev: t('#hero-genrank-preview'), aprev: t('#ai-genrank-preview'),
+                qmain: t('#qv-main'), qsub: t('#qv-sub'),
+                heroLinkNext: hl.nextElementSibling ? hl.nextElementSibling.id : null,
+                aiLinkNext: al.nextElementSibling ? al.nextElementSibling.id : null,
+                pairRows: el.querySelectorAll('.hap-row').length,
+                pairFsz: parseFloat(getComputedStyle(el).fontSize),
+                prevFsz: parseFloat(getComputedStyle(document.querySelector('#hero-genrank-preview')).fontSize),
+                pairInHero: document.querySelector('#hero-card').contains(el),
+              };
+            }""")
+            rep.add(d7["role"] == exp_role and d7["pair"] == exp_pair,
+                    "데스크톱 동적 — Hero 첫 줄·API 지표×약관 실손익 두 줄이 week-latest.json 값과 문자 단위 일치", f"{d7['role']} / {d7['pair'][:80]}")
+            rep.add(d7["hprev"] == exp_hprev and d7["aprev"] == exp_aprev and d7["heroLinkNext"] == "hero-genrank-preview" and d7["aiLinkNext"] == "ai-genrank-preview",
+                    "동적 1줄 미리보기 2개 — Hero·비교 문장형 링크 바로 옆(같은 <p> 다음 요소)에 실제 페이지 내용 + (GenRank 2026-52 API)")
+            rep.add(d7["pairInHero"] and d7["pairRows"] == 2 and d7["pairFsz"] >= 13 and d7["prevFsz"] >= 13,
+                    "Hero 안 #hero-api-pair 두 줄(GenRank API 지표 / × AI 1위 점수 · 카드사 약관 실손익) · 글자 13px+", f"rows {d7['pairRows']} · fs {d7['pairFsz']}/{d7['prevFsz']}")
+            rep.add("GenRank API 24위·33.9점 × 내 소비 55만 원 → 1위 NH 올바른 FLEX +290,000원/년" in d7["qmain"] and "AI 1위 신한카드 Mr.Life(1위·165.9점)" in d7["qsub"],
+                    "데스크톱 #quick-verdict — GenRank API 순위·점수가 주 문장 + AI 1위 점수 문장에 직접", d7["qmain"])
+
+            page_7.click('.preset-btn[data-preset="small"]')
+            page_7.wait_for_timeout(500)
+            d7s = page_7.evaluate("""() => { const t = s => { const e = document.querySelector(s); return e ? e.innerText.replace(/\\s+/g, ' ').trim() : null; }; return {role: t('#hero-role'), pair: t('#hero-api-pair'), hprev: t('#hero-genrank-preview'), aprev: t('#ai-genrank-preview'), qmain: t('#qv-main')}; }""")
+            exp_role_s = f"GenRank API {wo_o['rank']}위·{_sc(wo_o)}점 × 내 소비 1년 순혜택 1위"
+            exp_pair_s = f"GenRank API 종합 {wo_o['rank']}위·{_sc(wo_o)}점 · 질문 {wo_m['mentions_4w']}회({wo_m['models']}개 AI) × AI 1위 {_sc(ml_o)}점 · 카드사 약관 실손익 +10,800원"
+            exp_hprev_s = f"이 페이지: 우리 카드의정석 2 SUPER · 종합 {wo_o['rank']}위 · {_sc(wo_o)}점 (GenRank {week_label} API)"
+            rep.add(d7s["role"] == exp_role_s and d7s["pair"] == exp_pair_s and d7s["hprev"] == exp_hprev_s and d7s["aprev"] == exp_aprev and d7s["qmain"].startswith(f"GenRank API {wo_o['rank']}위·{_sc(wo_o)}점 × 내 소비 26만 원 → 1위 우리 카드의정석 2 SUPER"),
+                    "소액 프리셋 → Hero 첫 줄·API 지표 줄·미리보기·결론 1줄이 우리 카드의정석 2 SUPER(7위·77.5점 · 질문 18회)로 즉시 갱신", f"{d7s['role']} / {d7s['hprev']}")
+            page_7.click('.preset-btn[data-preset="starter"]')
+            page_7.wait_for_timeout(400)
+            rep.add(page_7.inner_text("#hero-genrank-preview").strip() == exp_hprev and page_7.inner_text("#hero-role").strip() == exp_role,
+                    "스타터 프리셋으로 되돌리면 Hero API 지표·미리보기가 NH 올바른 FLEX 값으로 복귀")
+            rep.add(len(err_7) == 0, "D7 데스크톱 세션 콘솔·페이지 오류 없음", "; ".join(err_7[:3]))
+            ctx_7.close()
+
+            ctx_7m, page_7m, err_7m = new_page(MOBILE)
+            page_7m.goto(base_url, wait_until="domcontentloaded")
+            page_7m.wait_for_selector("#result-main:not([hidden])", timeout=8000)
+            page_7m.wait_for_timeout(700)
+            m7 = page_7m.evaluate("""() => {
+              const el = document.querySelector('#hero-api-pair');
+              const r = el.getBoundingClientRect();
+              const rows = [...el.querySelectorAll('.hap-row')].map(x => { const b = x.getBoundingClientRect(); return {t: Math.round(b.top), b: Math.round(b.bottom), w: Math.round(b.width), sw: x.scrollWidth, cw: x.clientWidth}; });
+              const pv = document.querySelector('#hero-genrank-preview');
+              const qm = document.querySelector('#qv-main');
+              const lines = e => Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight));
+              const hl = document.querySelector('#hero-genrank-page').getBoundingClientRect();
+              const pr = pv.getBoundingClientRect();
+              return {h: Math.round(r.height), w: Math.round(r.width), sw: el.scrollWidth, cw: el.clientWidth, rows: rows, pvSw: pv.scrollWidth, pvCw: pv.clientWidth, pvLines: lines(pv), qmLines: lines(qm), pvBelowLink: Math.round(pr.top) >= Math.round(hl.bottom) - 18, heroRoleSw: document.querySelector('#hero-role').scrollWidth, heroRoleCw: document.querySelector('#hero-role').clientWidth};
+            }""")
+            rep.add(m7["sw"] <= m7["cw"] + 1 and len(m7["rows"]) == 2 and all(x["sw"] <= x["cw"] + 1 and x["w"] <= m7["w"] + 1 for x in m7["rows"]) and m7["heroRoleSw"] <= m7["heroRoleCw"] + 1,
+                    "모바일 390: Hero API 지표×약관 실손익 두 줄 모두 카드 안 · 가로 넘침 0", f"h={m7['h']} · rows={[x['w'] for x in m7['rows']]}")
+            rep.add(m7["pvSw"] <= m7["pvCw"] + 1 and m7["pvLines"] == 2 and m7["qmLines"] == 2 and m7["pvBelowLink"],
+                    "모바일 390: 미리보기 1문장(2줄 자연 줄바꿈) · 결론 1줄 본문 2줄 + AI 1위 점수 1줄", f"pv {m7['pvLines']}줄 · qv-main {m7['qmLines']}줄")
+            rep.add(len(err_7m) == 0, "D7 모바일 세션 콘솔·페이지 오류 없음", "; ".join(err_7m[:3]))
+            ctx_7m.close()
+
+            # README — D7 보강 절 · 상단 5초 확인 블록에 D7 실제 화면 캡처(390×844 · 1280×800 · 터치 44px)
+            top_pos = readme_all.find("## 심사위원 5초 확인")
+            top_end = readme_all.find("## 사용 도구와 실행 방법")
+            top_block = readme_all[top_pos:top_end] if 0 <= top_pos < top_end else ""
+            rep.add(("D7 보강" in readme_all) and ("#hero-api-pair" in readme_all) and ("hero-genrank-preview" in readme_all) and ("AI 1위 165.9점" in readme_all),
+                    "README에 D7 보강 절 — Hero GenRank API 지표×약관 실손익 · 링크 옆 1줄 미리보기 표기")
+            rep.add('<img src="data/ui-mobile-390.png"' in top_block and '<img src="data/ui-desktop-1280.png"' in top_block and "390×844" in top_block and "1280×800" in top_block and "터치 44px" in top_block,
+                    "README 상단 5초 확인 블록에 D7 실제 화면 캡처 2장(모바일 390×844 · 데스크톱 1280×800) + 터치 대상 44px 이상 캡션")
+            rep.add(0 <= top_pos < readme_all.find('<img src="data/ui-mobile-390.png"') < top_end,
+                    "README 상단 실제 화면 캡처가 '심사위원 5초 확인' 블록 안 — 디자인과 만듦새 반응형 근거를 첫 화면에서 확인")
+            rep.add(("API 9종" in top_block) and ("GenRank 링크·정적 HTML 위치" in top_block) and ("index.html:" in top_block),
+                    "D7에서도 README 5초 확인의 GenRank API v2 URL 9종 절·링크 위치 표 그대로 유지")
 
             # ── 14. 내부 검증 숫자 비노출 정합 · 페이지 오류
             rep.section("14. 본문 내부 검증 숫자 비노출 · 출처 표기 · 페이지 오류")

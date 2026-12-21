@@ -800,3 +800,45 @@ h2 { font-size: 16px; font-weight: 700; letter-spacing: -.01em; line-height: 1.3
 .next-action-main:hover { background: var(--ink-2); color: var(--paper); }
 .next-actions-toast { font-size: 13px; font-weight: 600; color: var(--ink-2); line-height: 1.35; word-break: keep-all; }
 .checklist-anchor { display: block; height: 0; }
+
+/* D7: GenRank API 지표 × 내 소비 약관 실손익 — Hero 안 두 줄 짝짓기 (AI 추천 점수·이 카드 순위·질문 언급 ↔ 약관 실손익) */
+.hero-api-pair { margin: 2px 0 0; padding: 2px 0 0; border-top: 1px dotted var(--rule-strong); font-size: 13px; line-height: 1.3; color: var(--ink-2); word-break: keep-all; }
+.hero-api-pair .hap-row { display: block; }
+.hero-api-pair .hap-tag { font-weight: 700; color: var(--ink-2); }
+.hero-api-pair .hap-sep { color: var(--ink-3); }
+.hero-api-pair b { font-weight: 800; color: var(--ink); }
+.hero-api-pair #hero-api-net b { color: var(--stamp); }
+
+/* D7: GenRank 링크 옆 1줄 미리보기 — 이 링크가 가리키는 페이지의 실제 종합 순위·점수 (GenRank API 값) */
+.genrank-page-preview { font-size: 13px; font-weight: 600; line-height: 1.3; color: var(--ink-3); word-break: keep-all; }
+.hero-genrank-line { display: flex; flex-wrap: wrap; align-items: center; column-gap: 6px; row-gap: 0; }
+.ai-genrank-line .genrank-page-preview { display: block; }
+/* 미리보기 한 줄이 길어져도 비교 블록 본문이 가로로 부풀어 도장이 아래로 밀리지 않게 */
+.ai-compare-body { flex: 1 1 0; }
+
+/* D7: Hero에 GenRank API 지표 한 블록이 늘어도 모바일 390×844 첫 화면(Hero → 지금 할 일 → 비교 금액)을 지키도록 위쪽 여백만 미세 압축 */
+@media (max-width: 760px) {
+  .topbar-inner { min-height: 34px; }
+  .issue-week .genrank-link { margin: -4px 0; }
+  .tear-top { height: 6px; }
+  .sheet { padding-top: 0; }
+  h1 { font-size: 16px; line-height: 1.2; }
+  .fold { height: 2px; }
+  #input-title, #statement-title { font-size: 13px; line-height: 1.2; }
+  .spend-total-row { margin-top: 1px; padding-top: 1px; padding-bottom: 1px; }
+  .spend-total { line-height: 1.2; }
+  .sec-label { line-height: 1.2; }
+  .perf-field { padding-top: 0; }
+  .next-actions { margin-top: 2px; padding: 1px 6px 1px; gap: 1px; }
+  .next-actions-title { line-height: 1.1; }
+  .presets { gap: 2px; }
+  .doc-body { gap: 1px; }
+  .hero-role, .hero-sub, .hero-line, .hero-api-pair { line-height: 1.1; }
+  .quick-verdict { margin-top: 1px; padding-top: 0; padding-bottom: 0; }
+  .quick-verdict .qv-main { line-height: 1.1; }
+  .quick-verdict .qv-sub { line-height: 1.2; }
+  .hero-name-link { margin: -8px 0; }
+  .hero-api-pair { margin-top: 1px; padding-top: 1px; }
+  .genrank-page-link { margin: -15px 0; }
+  .hero-genrank-line, .ai-genrank-line { line-height: 1.2; }
+}
