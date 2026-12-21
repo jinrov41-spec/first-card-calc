@@ -1,0 +1,44 @@
+name: refresh
+
+on:
+  schedule:
+    # 매주 월요일 00:15 KST (일요일 15:15 UTC)
+    - cron: "15 15 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch GenRank snapshot (API key from repository secret only)
+        env:
+          GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
+        run: python3 scripts/fetch_genrank.py --out-dir data
+      - name: Mirror card rules JSON to JS
+        run: python3 scripts/sync_rules_js.py
+      - name: Build static pages (cards / questions / category) + sitemap + robots
+        run: python3 scripts/build_pages.py
+      - name: Install Playwright Chromium (for static bake)
+        run: |
+          pip install playwright
+          python3 -m playwright install --with-deps chromium
+      - name: Bake starter preset result into index.html
+        run: python3 scripts/bake_static.py
+      - name: Commit and push if the week changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html data/week-latest.json data/week-latest.js data/week-*.json data/week-*.js data/raw cards questions categories sitemap.xml robots.txt
+          if git diff --cached --quiet; then
+            echo "no change"
+          else
+            git commit -m "chore(snapshot): GenRank 신용카드 주간 스냅샷 ($(date -u +%F))"
+            git push
+          fi
