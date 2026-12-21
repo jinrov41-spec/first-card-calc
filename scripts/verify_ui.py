@@ -1414,10 +1414,16 @@ def main(argv=None) -> int:
             rep.add(overflow_m["sw"] <= overflow_m["iw"] + 1, "가로 오버플로 없음", f"scrollWidth={overflow_m['sw']} / innerWidth={overflow_m['iw']}")
             grid_m = page_m.evaluate("() => getComputedStyle(document.querySelector('#spend-rows')).gridTemplateColumns")
             rep.add(len(grid_m.split()) == 2, "소비 입력 2열 영수증 줄표(모바일)", grid_m)
-            user_r = page_m.evaluate(RECT_JS, "#user-line")
-            rep.add(user_r["top"] >= 0 and user_r["bottom"] <= 844 and "첫 월급" in page_m.inner_text("#user-line"), "첫 화면에 사용자·순간 문장(첫 월급·전날 밤) 노출", f"user-line {user_r['top']}~{user_r['bottom']}")
+            qv_r = page_m.evaluate(RECT_JS, "#quick-verdict")
+            qv_txt = " ".join(page_m.inner_text("#quick-verdict").split())
+            qv_meta = page_m.evaluate("""() => { const m = document.querySelector('#qv-main'); const s = document.querySelector('#qv-sub'); const ml = parseFloat(getComputedStyle(m).lineHeight); const sl = parseFloat(getComputedStyle(s).lineHeight); return {mainLines: Math.round(m.getBoundingClientRect().height / ml), subLines: Math.round(s.getBoundingClientRect().height / sl), fs: parseFloat(getComputedStyle(m).fontSize)}; }""")
+            rep.add(qv_r["top"] >= 0 and qv_r["bottom"] <= 200 and qv_meta["mainLines"] == 1 and qv_meta["subLines"] == 1 and "내 소비 55만 원 → 1위 NH 올바른 FLEX +290,000원/년" in qv_txt and "AI 1위 신한카드 Mr.Life +189,000원보다 +101,000원" in qv_txt,
+                    "첫 화면 맨 위 '결론 1줄' — 55만 원 → 1위 NH 올바른 FLEX +290,000원/년 · AI 1위보다 +101,000원 (제목 바로 아래·입력 위·1+1줄)", f"quick-verdict {qv_r['top']}~{qv_r['bottom']} · {qv_meta}")
             rows_r = page_m.evaluate(RECT_JS, "#spend-rows")
-            rep.add(rows_r["top"] >= 0 and rows_r["bottom"] <= 844, "첫 화면 안에 소비 입력 9행", f"{rows_r['top']}~{rows_r['bottom']}")
+            rep.add(rows_r["top"] >= 0 and rows_r["bottom"] <= 844 and qv_r["bottom"] < rows_r["top"], "첫 화면 안에 소비 입력 9행(결론 1줄 아래)", f"{rows_r['top']}~{rows_r['bottom']}")
+            user_r = page_m.evaluate(RECT_JS, "#user-line")
+            rep.add("첫 월급 받고 첫 신용카드 만들기 직전" in page_m.inner_text("#user-line") and "또래가 많이 쓴다" in page_m.inner_text("#user-line") and user_r["top"] > 4000,
+                    "사용자·순간 문장은 설명 대신 푸터로 이동(첫 화면 맨 위는 결과가 먼저)", f"user-line {user_r['top']}~{user_r['bottom']}")
             sticky_r = page_m.evaluate(RECT_JS, "#sticky-result")
             hero_r = page_m.evaluate(RECT_JS, "#hero-card")
             name_r = page_m.evaluate(RECT_JS, "#best-card-name")
@@ -1522,13 +1528,12 @@ def main(argv=None) -> int:
             page_hd.wait_for_selector("#result-main:not([hidden])", timeout=8000)
             page_hd.wait_for_timeout(700)
             hd = page_hd.evaluate("""() => {
-              const e = document.getElementById('user-line');
-              const range = document.createRange(); range.selectNodeContents(e);
-              const lines = [...range.getClientRects()].filter(x => x.width > 1 && x.height > 1).length;
-              return { lines, ulH: Math.round(e.getBoundingClientRect().height), hero: Math.round(document.getElementById('hero-card').getBoundingClientRect().bottom), cmp: Math.round(document.getElementById('ai-compare').getBoundingClientRect().bottom), stamp: Math.round(document.getElementById('verdict-stamp').getBoundingClientRect().bottom), stickyHidden: document.getElementById('sticky-result').hidden, sw: document.documentElement.scrollWidth, iw: innerWidth };
+              const m = document.getElementById('qv-main'); const s = document.getElementById('qv-sub');
+              const lines = el => Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight));
+              return { mainLines: lines(m), subLines: lines(s), qvBottom: Math.round(document.getElementById('quick-verdict').getBoundingClientRect().bottom), hero: Math.round(document.getElementById('hero-card').getBoundingClientRect().bottom), cmp: Math.round(document.getElementById('ai-compare').getBoundingClientRect().bottom), stamp: Math.round(document.getElementById('verdict-stamp').getBoundingClientRect().bottom), stickyHidden: document.getElementById('sticky-result').hidden, sw: document.documentElement.scrollWidth, iw: innerWidth };
             }""")
-            rep.add(hd["lines"] == 2 and hd["hero"] <= 844 and hd["stamp"] <= 844 and hd["cmp"] <= 844 and hd["stickyHidden"] is True and hd["sw"] <= hd["iw"] + 1,
-                    "고밀도 화면(DPR 2 · 390px)에서도 첫 화면 문장 2줄 유지 · Hero·도장·차액 줄 844px 안 + 스티키 숨김", str(hd))
+            rep.add(hd["mainLines"] == 1 and hd["subLines"] == 1 and hd["qvBottom"] <= 200 and hd["hero"] <= 844 and hd["stamp"] <= 844 and hd["cmp"] <= 844 and hd["stickyHidden"] is True and hd["sw"] <= hd["iw"] + 1,
+                    "고밀도 화면(DPR 2 · 390px)에서도 결론 1줄 1+1줄 유지 · Hero·도장·차액 줄 844px 안 + 스티키 숨김", str(hd))
             ctx_hd.close()
 
             # 스티키 바는 입력 구간만 보일 때(짧은 화면)에만 나타나고, 결과가 보이면 다시 숨는다
@@ -2056,6 +2061,22 @@ def main(argv=None) -> int:
             page_t.goto(base_url, wait_until="domcontentloaded")
             page_t.wait_for_selector("#result-main:not([hidden])", timeout=8000)
             page_t.wait_for_timeout(900)
+            gap_exp0 = " · ".join(f"{r['short']} {pct1(r['head'])}→{pct1(r['eff'])}" for r in [x for x in m0['rows'] if x['id'] not in (ai_id0, m0['best_id'])][:2])
+            d0 = page_t.evaluate("""() => ({
+              open: document.querySelector('#trap-2-more').open,
+              summary: document.querySelector('#trap-2-more > summary').innerText.replace(/\\s+/g, ' ').trim(),
+              summaryH: Math.round(document.querySelector('#trap-2-more > summary').getBoundingClientRect().height),
+              accH: Math.round(document.querySelector('#trap-2-more > .acc').getBoundingClientRect().height),
+              top: document.querySelector('#trap-2-top').textContent.trim(),
+              h: Math.round(document.querySelector('#traps').getBoundingClientRect().height)
+            })""")
+            rep.add(d0["open"] is False and d0["accH"] <= 2 and d0["summaryH"] >= 44 and "카드 8장 표기·실효 전체 표 보기" in d0["summary"] and d0["top"] == gap_exp0,
+                    "함정 02 교차표 8장은 기본 접힘(<details>) — 요약 줄 터치 44px+ · 격차 큰 카드 2장(미리보기) 즉시 노출", f"summaryH={d0['summaryH']} · accH={d0['accH']} · top={d0['top']} · traps h={d0['h']}")
+            page_t.click('#trap-2-more > summary')
+            page_t.wait_for_timeout(520)
+            d1 = page_t.evaluate("""() => ({open: document.querySelector('#trap-2-more').open, accH: Math.round(document.querySelector('#trap-2-more > .acc').getBoundingClientRect().height), tblH: Math.round(document.querySelector('#trap-2-table').getBoundingClientRect().height), footVis: document.querySelector('#trap-2-foot').getBoundingClientRect().height > 0})""")
+            rep.add(d1["open"] is True and d1["accH"] > 200 and d1["tblH"] > 200 and d1["footVis"],
+                    "'카드 8장 표기·실효 전체 표 보기' 클릭 → 교차표 8행 + 각주가 펼쳐짐", str(d1))
             tr0 = page_t.evaluate("""() => ({
               title: document.querySelector('#traps-title').innerText,
               count: document.querySelectorAll('#traps .trap').length,
@@ -2068,7 +2089,7 @@ def main(argv=None) -> int:
               c2: document.querySelector('#trap-2-case').innerText,
               foot: document.querySelector('#trap-2-foot').innerText,
               src2: document.querySelector('#trap-2-src').innerText,
-              tbl: [...document.querySelectorAll('#trap-2-table tbody tr')].map(r => ({id: r.dataset.cardId, cls: r.className, cells: [...r.children].map(c => c.innerText.trim())})),
+              tbl: [...document.querySelectorAll('#trap-2-table tbody tr')].map(r => ({id: r.dataset.cardId, cls: r.className, cells: [...r.children].map(c => c.textContent.trim())})),
               h: Math.round(document.querySelector('#traps').getBoundingClientRect().height)
             })""")
             exp_l1 = f"전월 실적 절벽 · AI 1위 {cards[ai_id0]['name']}, {fmt_won(cliff0['total'])} 밑이면 혜택 0원 · 1년 {signed_won(cliff0['beforeNet'])}"
@@ -2106,7 +2127,7 @@ def main(argv=None) -> int:
             ms = mirror_traps(rules, cards, presets["small"]["spend"], tracked)
             cliffs = js_cliff(cards[ai_id0], presets["small"]["spend"], assumptions)
             bes = js_break_even(cards[ai_id0], presets["small"]["spend"], assumptions)
-            trs = page_t.evaluate("""() => ({l1: document.querySelector('#trap-1-line').innerText, c1: document.querySelector('#trap-1-case').innerText, s1: document.querySelector('#trap-1-second').innerText, l2: document.querySelector('#trap-2-line').innerText, c2: document.querySelector('#trap-2-case').innerText, tbl: [...document.querySelectorAll('#trap-2-table tbody tr')].map(r => ({id: r.dataset.cardId, cells: [...r.children].map(c => c.innerText.trim())}))})""")
+            trs = page_t.evaluate("""() => ({l1: document.querySelector('#trap-1-line').innerText, c1: document.querySelector('#trap-1-case').innerText, s1: document.querySelector('#trap-1-second').innerText, l2: document.querySelector('#trap-2-line').innerText, c2: document.querySelector('#trap-2-case').innerText, tbl: [...document.querySelectorAll('#trap-2-table tbody tr')].map(r => ({id: r.dataset.cardId, cells: [...r.children].map(c => c.textContent.trim())}))})""")
             exp_c1s = (f"약관 전월 실적 {fmt_won(cards[ai_id0]['performance']['threshold'])} · 연회비 {fmt_won(cards[ai_id0]['annual_fee'])}. "
                        f"딱 {fmt_won(cliffs['total'])}이면 1년 {signed_won(cliffs['atNet'])}, 1원 모자란 {fmt_won(cliffs['total'] - 1)}이면 혜택 0원에 연회비만 나가 1년 {signed_won(cliffs['beforeNet'])}(낙차 {fmt_won(cliffs['drop'])}). "
                        f"지금 내 소비 {fmt_won(ms['total'])}은 손익분기 {fmt_won(bes)}에 {fmt_won(bes - ms['total'])} 부족해 1년 {signed_won(ms['det'][ai_id0]['net'])}이에요.")
@@ -2122,7 +2143,7 @@ def main(argv=None) -> int:
             md = mirror_traps(rules, cards, presets["driver"]["spend"], tracked)
             cliffd = js_cliff(cards[ai_id0], presets["driver"]["spend"], assumptions)
             be_bestd = js_break_even(cards[md["best_id"]], presets["driver"]["spend"], assumptions)
-            trd = page_t.evaluate("""() => ({c1: document.querySelector('#trap-1-case').innerText, s1: document.querySelector('#trap-1-second').innerText, l2: document.querySelector('#trap-2-line').innerText, tbl: [...document.querySelectorAll('#trap-2-table tbody tr')].map(r => ({id: r.dataset.cardId, cells: [...r.children].map(c => c.innerText.trim())}))})""")
+            trd = page_t.evaluate("""() => ({c1: document.querySelector('#trap-1-case').innerText, s1: document.querySelector('#trap-1-second').innerText, l2: document.querySelector('#trap-2-line').innerText, tbl: [...document.querySelectorAll('#trap-2-table tbody tr')].map(r => ({id: r.dataset.cardId, cells: [...r.children].map(c => c.textContent.trim())}))})""")
             rep.add(f"딱 {fmt_won(cliffd['total'])}이면 1년 {signed_won(cliffd['atNet'])}" in trd["c1"] and f"(낙차 {fmt_won(cliffd['drop'])})" in trd["c1"] and "내 소비 960,000원은 손익분기 300,000원보다 660,000원 위" in trd["c1"],
                     "주유 많은 직장인(960,000원) — 실적 절벽 직후 +82,968원·낙차 97,968원으로 즉시 갱신", trd["c1"][:80])
             bestd_card = cards[md["best_id"]]
@@ -2142,7 +2163,7 @@ def main(argv=None) -> int:
             spend_custom["utilities"] = 0
             mc = mirror_traps(rules, cards, spend_custom, tracked)
             bec = js_break_even(cards[mc["best_id"]], spend_custom, assumptions)
-            trc = page_t.evaluate("""() => ({total: document.querySelector('#spend-total').innerText, c1: document.querySelector('#trap-1-case').innerText, s1: document.querySelector('#trap-1-second').innerText, l2: document.querySelector('#trap-2-line').innerText, tbl: [...document.querySelectorAll('#trap-2-table tbody tr')].map(r => ({id: r.dataset.cardId, cells: [...r.children].map(c => c.innerText.trim())}))})""")
+            trc = page_t.evaluate("""() => ({total: document.querySelector('#spend-total').innerText, c1: document.querySelector('#trap-1-case').innerText, s1: document.querySelector('#trap-1-second').innerText, l2: document.querySelector('#trap-2-line').innerText, tbl: [...document.querySelectorAll('#trap-2-table tbody tr')].map(r => ({id: r.dataset.cardId, cells: [...r.children].map(c => c.textContent.trim())}))})""")
             exp_rows_c = [{"id": r["id"], "cells": [r["short"], pct1(r["head"]), pct1(r["eff"]), fmt_won(int(r["loss"]))]} for r in mc["rows"]]
             rep.add(trc["total"] == "380,000원" and f"내 소비 380,000원은 손익분기 {fmt_won(bec)}보다 {fmt_won(380000 - bec)} 위(실적 충족)예요" in trc["c1"] and f"손익분기 월 소비액 {fmt_won(bec)}" in trc["s1"] and "지금 실적 380,000원(80,000원 여유)" in trc["s1"] and bec == 300000,
                     "관리비·공과금 0원으로 고치면 NH 손익분기 434,211 → 300,000원 · 실적 380,000원으로 즉시 재계산", trc["s1"][:70])
@@ -2158,7 +2179,7 @@ def main(argv=None) -> int:
             page_t.check('input[name="performance"][value="no"]')
             page_t.wait_for_timeout(500)
             m_no = mirror_traps(rules, cards, presets["starter"]["spend"], tracked, mode="no")
-            trno = page_t.evaluate("""() => ({l2: document.querySelector('#trap-2-line').innerText, tbl: [...document.querySelectorAll('#trap-2-table tbody tr')].map(r => ({id: r.dataset.cardId, cells: [...r.children].map(c => c.innerText.trim())}))})""")
+            trno = page_t.evaluate("""() => ({l2: document.querySelector('#trap-2-line').innerText, tbl: [...document.querySelectorAll('#trap-2-table tbody tr')].map(r => ({id: r.dataset.cardId, cells: [...r.children].map(c => c.textContent.trim())}))})""")
             exp_rows_no = [{"id": r["id"], "cells": [r["short"], pct1(r["head"]), pct1(r["eff"]), fmt_won(int(r["loss"]))]} for r in m_no["rows"]]
             rep.add(trno["tbl"] == exp_rows_no and pct1(m_no["row_by_id"][ai_id0]["eff"]) == "0.0%" and "표기 10.0% → 내 소비 실효 0.0%" in trno["l2"],
                     "전월실적 '거의 못 채움' 선택 → 실적 카드 실효 0.0%로 교차표·문장 즉시 갱신", trno["l2"])
@@ -2174,19 +2195,33 @@ def main(argv=None) -> int:
             page_tm.goto(base_url, wait_until="domcontentloaded")
             page_tm.wait_for_selector("#result-main:not([hidden])", timeout=8000)
             page_tm.wait_for_timeout(900)
-            m_tm = page_tm.evaluate("""() => {
+            pc = page_tm.evaluate("""() => {
+              const tr = document.querySelector('#traps').getBoundingClientRect();
+              const sm = document.querySelector('#trap-2-more > summary');
+              const fonts = [...document.querySelectorAll('#traps *')].filter(e => [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())).map(e => parseFloat(getComputedStyle(e).fontSize));
+              const links = [...document.querySelectorAll('#traps a')].map(a => Math.round(a.getBoundingClientRect().height));
+              return {sw: document.documentElement.scrollWidth, iw: innerWidth, h: Math.round(tr.height), w: Math.round(tr.width), open: document.querySelector('#trap-2-more').open, accH: Math.round(document.querySelector('#trap-2-more > .acc').getBoundingClientRect().height), summaryH: Math.round(sm.getBoundingClientRect().height), minFont: Math.min(...fonts), links, rows: document.querySelectorAll('#trap-2-table tbody tr').length};
+            }""")
+            rep.add(pc["sw"] <= pc["iw"] + 1 and 300 < pc["h"] < 700 and pc["open"] is False and pc["accH"] <= 2 and pc["summaryH"] >= 44 and pc["minFont"] >= 13 and min(pc["links"]) >= 44 and pc["rows"] == 8,
+                    "모바일 390 — 숨은 함정 블록은 함정 2 + 접힌 표(기본 접힘) → 높이 700px 미만 · 가로 넘침 0 · 최소 글자 13px · 링크 터치 44px+", f"h={pc['h']} accH={pc['accH']} summaryH={pc['summaryH']} minFont={pc['minFont']} minLink={min(pc['links'])}")
+            page_tm.click('#trap-2-more > summary')
+            page_tm.wait_for_timeout(520)
+            mo = page_tm.evaluate("""() => {
               const tr = document.querySelector('#traps').getBoundingClientRect();
               const tbl = document.querySelector('#trap-2-table').getBoundingClientRect();
               const cells = [...document.querySelectorAll('#trap-2-table th, #trap-2-table td')];
               const clipped = cells.filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.innerText);
-              const fonts = [...document.querySelectorAll('#traps *')].filter(e => [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())).map(e => parseFloat(getComputedStyle(e).fontSize));
-              const links = [...document.querySelectorAll('#traps a')].map(a => Math.round(a.getBoundingClientRect().height));
-              return {sw: document.documentElement.scrollWidth, iw: innerWidth, h: Math.round(tr.height), w: Math.round(tr.width), tw: Math.round(tbl.width), right: Math.round(tbl.right), clipped, minFont: Math.min(...fonts), links, rows: document.querySelectorAll('#trap-2-table tbody tr').length};
+              return {open: document.querySelector('#trap-2-more').open, tblH: Math.round(tbl.height), h: Math.round(tr.height), w: Math.round(tr.width), tw: Math.round(tbl.width), right: Math.round(tbl.right), clipped, sw: document.documentElement.scrollWidth, iw: innerWidth};
             }""")
-            rep.add(m_tm["sw"] <= m_tm["iw"] + 1 and m_tm["h"] > 300 and m_tm["tw"] <= m_tm["w"] and m_tm["right"] <= m_tm["iw"] and len(m_tm["clipped"]) == 0 and m_tm["minFont"] >= 13 and min(m_tm["links"]) >= 44 and m_tm["rows"] == 8,
-                    "모바일 390 — 숨은 함정 블록·교차표 8행 노출 · 가로 넘침/잘림 0 · 최소 글자 13px · 링크 터치 44px+", f"h={m_tm['h']} tw={m_tm['tw']} minFont={m_tm['minFont']} minLink={min(m_tm['links'])}")
+            rep.add(mo["open"] is True and mo["tblH"] > 200 and mo["tw"] <= mo["w"] and mo["right"] <= mo["iw"] and len(mo["clipped"]) == 0 and mo["sw"] <= mo["iw"] + 1,
+                    "모바일 390 — 요약 줄을 누르면 교차표 8행이 펼쳐지고 가로 넘침·잘림 0", f"h={mo['h']} tw={mo['tw']} clipped={len(mo['clipped'])}")
             aref = page_tm.evaluate("() => [...document.querySelectorAll('#traps .finding-src')].map(a => Math.round(a.getBoundingClientRect().height))")
             rep.add(min(aref) >= 44, "모바일 숨은 함정 출처 링크 터치 높이 44px+", str(aref))
+            page_tm.evaluate("() => document.querySelector('#traps').scrollIntoView({block: 'start'})")
+            page_tm.wait_for_timeout(350)
+            page_tm.screenshot(path=str(ROOT / "data" / "ui-mobile-390-traps-open.png"), full_page=False)
+            page_tm.click('#trap-2-more > summary')
+            page_tm.wait_for_timeout(520)
             page_tm.evaluate("() => document.querySelector('#traps').scrollIntoView({block: 'start'})")
             page_tm.wait_for_timeout(350)
             page_tm.screenshot(path=str(ROOT / "data" / "ui-mobile-390-traps.png"), full_page=False)
@@ -2201,7 +2236,7 @@ def main(argv=None) -> int:
 
             # README 최상단 '심사위원 5초 확인' 근거(실제 코드·파일과 대조)
             readme = (ROOT / "README.md").read_text(encoding="utf-8")
-            head_part = readme[:12000]
+            head_part = readme[:20000]
             rep.add("심사위원 5초 확인" in head_part and readme.find("심사위원 5초 확인") < readme.find("## 사용 도구와 실행 방법"),
                     "README 최상단에 '심사위원 5초 확인' 절이 실행 방법 절보다 먼저 배치")
             rep.add("index.html" in head_part and "python3 -m http.server 8000" in head_part and "python3 scripts/verify_ui.py" in head_part and head_part.count("```") >= 6,
@@ -2238,6 +2273,85 @@ def main(argv=None) -> int:
             rep.add("약관 교차로 찾은 숨은 함정" in readme and "손익분기" in readme and "434,211" in readme and "101,460" in readme,
                     "README에 D4 약관 교차 숨은 함정(손익분기 434,211원·낙차 101,460원) 반영")
             rep.add("D4 · 2026-12-22" in readme or "D4" in head_part, "README 상단에 D4 보강 절 표기")
+
+            # ── 13d. D5 보강 — 맨 위 결론 1줄 · 함정 02 접힘 · 출처 링크 스타일 · README 5초 확인 API 9종
+            rep.section("13d. D5 보강 — 맨 위 결론 1줄 · 함정 02 접힘 · 출처 링크 테라코타 · README 5초 확인 API 9종")
+            rep.add('id="quick-verdict"' in raw_html and 'id="qv-main"' in raw_html and "내 소비 55만 원 → 1위" in plain and "+290,000원/년" in plain and "AI 1위 신한카드 Mr.Life +189,000원보다 +101,000원" in plain,
+                    "생 HTML 맨 위 '결론 1줄' 베이크 — 내 소비 55만 원 → 1위 NH 올바른 FLEX +290,000원/년 · AI 1위보다 +101,000원")
+            rep.add(raw_html.find('id="hero-title"') < raw_html.find('id="quick-verdict"') < raw_html.find('id="input-panel"') < raw_html.find('id="hero-card"'),
+                    "결론 1줄은 제목 바로 아래 · 소비 입력 · Hero 보다 먼저(첫 화면 맨 위)")
+            rep.add(raw_html.find('id="quick-verdict"') < raw_html.find('id="user-line"') and "첫 월급 받고 첫 신용카드 만들기 직전" in plain,
+                    "사용자·순간 설명 문장은 첫 화면 위가 아니라 뒤(푸터)로 이동 — 문장은 그대로 유지")
+
+            ctx_q, page_q, err_q = new_page(DESKTOP)
+            page_q.goto(base_url, wait_until="domcontentloaded")
+            page_q.wait_for_selector("#result-main:not([hidden])", timeout=8000)
+            page_q.wait_for_timeout(800)
+            qv0 = page_q.evaluate("""() => { const r = s => document.querySelector(s).getBoundingClientRect(); return {main: document.querySelector('#qv-main').innerText.replace(/\\s+/g, ' ').trim(), sub: document.querySelector('#qv-sub').innerText.replace(/\\s+/g, ' ').trim(), top: Math.round(r('#quick-verdict').top), inputTop: Math.round(r('#input-panel').top), heroTop: Math.round(r('#hero-card').top), links: document.querySelectorAll('#quick-verdict a').length}; }""")
+            rep.add(qv0["main"] == "내 소비 55만 원 → 1위 NH 올바른 FLEX +290,000원/년" and qv0["sub"].startswith("AI 1위 신한카드 Mr.Life +189,000원보다 +101,000원") and qv0["top"] < qv0["inputTop"] < qv0["heroTop"],
+                    "데스크톱 결론 1줄 — 제목 아래·입력·Hero 위에 렌더(문구 일치)", f"{qv0['main']} / {qv0['sub']}")
+            page_q.click('.preset-btn[data-preset="small"]')
+            page_q.wait_for_timeout(450)
+            qv1 = page_q.evaluate("""() => ({main: document.querySelector('#qv-main').innerText.replace(/\\s+/g, ' ').trim(), sub: document.querySelector('#qv-sub').innerText.replace(/\\s+/g, ' ').trim()})""")
+            b_small = compute_card(cards["woori-jeongseok2-super"], presets["small"]["spend"], "yes", assumptions)
+            a_small = compute_card(cards["shinhan-mr-life"], presets["small"]["spend"], "yes", assumptions)
+            exp_q1 = f"내 소비 {int(sum(presets['small']['spend'].values()) // 10000)}만 원 → 1위 우리 카드의정석 2 SUPER {signed_won(b_small['net'])}/년"
+            rep.add(qv1["main"] == exp_q1 and f"AI 1위 신한카드 Mr.Life {signed_won(a_small['net'])}보다 {signed_won(b_small['net'] - a_small['net'])}" in qv1["sub"],
+                    "소액 소비(26만 원)로 바꾸면 결론 1줄 즉시 갱신 — 1위 우리 카드의정석 2 SUPER +10,800원/년 · AI 1위 −15,000원보다 +25,800원", f"{qv1['main']} / {qv1['sub']}")
+            page_q.click('.preset-btn[data-preset="starter"]')
+            page_q.wait_for_timeout(400)
+            page_q.fill("#num-utilities", "0")
+            page_q.wait_for_timeout(500)
+            qv2 = page_q.evaluate("""() => ({main: document.querySelector('#qv-main').innerText.replace(/\\s+/g, ' ').trim(), total: document.querySelector('#spend-total').innerText.trim()})""")
+            rep.add(qv2["total"] == "380,000원" and qv2["main"].startswith("내 소비 38만 원 → 1위 "),
+                    "입력 1칸(관리비·공과금 0원)을 고치면 결론 1줄의 내 소비 금액·1위도 함께 갱신", f"{qv2['main']} ({qv2['total']})")
+            page_q.reload(wait_until="domcontentloaded")
+            page_q.wait_for_selector("#result-main:not([hidden])", timeout=8000)
+            page_q.wait_for_timeout(700)
+
+            # 출처 링크 스타일 — 테라코타 밑줄 + ↗, 파랑 0, 실제 href
+            linkst = page_q.evaluate("""() => {
+              const info = a => { const s = getComputedStyle(a); return {href: a.href, color: s.color, deco: s.textDecorationLine, txt: a.innerText.trim(), h: Math.round(a.getBoundingClientRect().height)}; };
+              const info2 = sel => { const a = document.querySelector(sel); const s = getComputedStyle(a); return {href: a.closest('a') ? a.closest('a').href : '', color: s.color, deco: s.textDecorationLine, txt: a.innerText.trim()}; };
+              return {traps: [...document.querySelectorAll('#traps .trap-src a')].map(info), heroSrc: info(document.querySelector('#hero-src-genrank')), aiRole: info2('#ai-compare-role'), aiName: info2('#ai-top-name'), bestRank: info2('#best-rank-link'), css: getComputedStyle(document.documentElement).getPropertyValue('--terra').trim()};
+            }""")
+            terra = "rgb(138, 58, 28)"
+            rep.add(linkst["css"].lower() == "#8a3a1c" and all(x["color"] == terra and "underline" in x["deco"] and x["txt"].endswith("↗") and x["h"] >= 44 for x in linkst["traps"]),
+                    "함정 블록 출처 링크 — --terra #8A3A1C 테라코타 밑줄 + ↗ · 터치 44px+ (파랑 0)", f"{len(linkst['traps'])}개 · {linkst['traps'][0]['color'] if linkst['traps'] else '-'}")
+            rep.add(linkst["heroSrc"]["href"] == f"{GENRANK}/e/{q(tracked[ai_id0]['slug'])}" and linkst["heroSrc"]["color"] == terra and "underline" in linkst["heroSrc"]["deco"] and linkst["heroSrc"]["txt"].endswith("↗") and linkst["heroSrc"]["h"] >= 44,
+                    "보조 비교 바로 아래 #hero-src — GenRank 원문 <a href> 링크(테라코타 밑줄 + ↗ · 터치 44px)", f"{linkst['heroSrc']['txt']} → {linkst['heroSrc']['href'][-40:]}")
+            rep.add(linkst["aiName"]["href"] == f"{GENRANK}/e/{q(tracked[ai_id0]['slug'])}" and "underline" in linkst["aiName"]["deco"] and "underline" in linkst["aiRole"]["deco"] and linkst["bestRank"]["txt"].endswith("↗") and "underline" in linkst["bestRank"]["deco"] and linkst["bestRank"]["color"] == terra,
+                    "비교 카드명(#ai-top-name)·역할 줄·Hero 순위(#best-rank-link)도 테라코타 밑줄 링크로 보이게", f"{linkst['aiName']['deco']} / {linkst['bestRank']['deco']}")
+            rep.add("--terra" in css and ".finding-src" in css and "var(--terra)" in css,
+                    "styles.css에 테라코타 링크 토큰(--terra)과 .finding-src 밑줄 규칙 존재")
+            rep.add(len(err_q) == 0, "D5 결론 1줄 세션 콘솔·페이지 오류 없음", "; ".join(err_q[:3]))
+            ctx_q.close()
+
+            # README 5초 확인 2절 — fetch_genrank.py 가 실제 호출하는 GenRank API v2 전체 URL 9종
+            api_pos = readme.find("### 2. 호출하는 GenRank API v2 전체 URL")
+            api_end = readme.find("### 3. 빈 결과")
+            api_sec = readme[api_pos:api_end] if 0 <= api_pos < api_end else ""
+            fetch_src = (ROOT / "scripts" / "fetch_genrank.py").read_text(encoding="utf-8")
+            api_pairs = [
+                ("categories?language=ko&q=신용카드&limit=10", 'client.get("categories"'),
+                ("categories/services-financial-creditcards?language=ko", '"categories/" + cat_key'),
+                ("categories/services-financial-creditcards/questions?language=ko&limit=100", 'f"categories/{cat_key}/questions"'),
+                ("questions/{slug}/results?language=ko", "f\"questions/{q['slug']}/results\""),
+                ("categories/services-financial-creditcards/rankings?language=ko&limit=100&offset=0", 'f"categories/{cat_key}/rankings"'),
+                ("categories/services-financial-creditcards/matrix?language=ko&limit=15", 'f"categories/{cat_key}/matrix"'),
+                ("categories/services-financial-creditcards/citations?language=ko&limit=50&urls=2", 'f"categories/{cat_key}/citations"'),
+                ("categories/services-financial-creditcards/history?language=ko&weeks=8&top=10", 'f"categories/{cat_key}/history"'),
+                ("runs?language=ko&weeks=4", 'client.get("runs"'),
+            ]
+            api_ok = len(api_sec) > 0 and all(("`https://www.genrank.com/api/v2/" + u + "`") in api_sec and lit in fetch_src for u, lit in api_pairs)
+            rep.add(api_ok and api_sec.count("`https://www.genrank.com/api/v2/") >= 9,
+                    "README 5초 확인 2절에 fetch_genrank.py 실제 호출 GenRank API v2 전체 URL 9종 — 각 URL ↔ 실제 호출 코드 대조", f"{api_sec.count('https://www.genrank.com/api/v2/')}개")
+            rep.add(0 <= readme.find("## 심사위원 5초 확인") < api_pos < api_end < readme.find("## 사용 도구와 실행 방법") and readme.find("### 1. 실행 방법") < api_pos,
+                    "API 9종 절이 실행 방법 바로 다음(2절)에 배치 — README 최상단 5초 확인 블록 안", f"pos={api_pos}")
+            rep.add("### 호출하는 GenRank API v2 전체 URL" not in readme[api_end:],
+                    "API 목록은 5초 확인 블록 한 곳에만(아래쪽 중복 목록 제거)")
+            rep.add("D5 보강" in head_part and "결론 1줄" in head_part and "593px" in head_part,
+                    "README 상단에 D5 보강 절(결론 1줄·함정 접힘 857→593px·API 9종) 표기")
 
             # ── 14. 내부 검증 숫자 비노출 정합 · 페이지 오류
             rep.section("14. 본문 내부 검증 숫자 비노출 · 출처 표기 · 페이지 오류")

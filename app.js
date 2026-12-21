@@ -736,8 +736,10 @@
     animateAmount($('spend-total'), total, dur, fmt);
     var spendKey = JSON.stringify(state.spend) + '|' + state.performance;
     var pulse = !first && state.lastSpendKey !== '' && state.lastSpendKey !== spendKey;
+    renderQuickVerdict(result);
     renderHero(result, dur);
     renderCompare(result, dur);
+    renderHeroSrc(result);
     renderTraps(result);
     renderFindings(result);
     renderWhyAi(result);
@@ -874,6 +876,20 @@
     if (extra) { extraEl.textContent = extra; extraEl.hidden = false; }
     else { extraEl.textContent = ''; extraEl.hidden = true; }
     renderTruthLine(result);
+  }
+
+  // Hero·보조 비교 바로 아래 출처 링크(GenRank 원문) — 누를 수 있는 링크임을 분명히
+  function renderHeroSrc(result) {
+    var ai = result.aiTop;
+    if (!ai) return;
+    var snap = state.snapshot || {};
+    var w = weekMeta();
+    var aiOverall = (snap.tracked_overall || {})[ai.id] || {};
+    var aiLink = $('hero-src-genrank');
+    if (aiLink) {
+      aiLink.href = aiOverall.slug ? genrankEntityUrl(aiOverall.slug) : genrankCategoryUrl();
+      aiLink.textContent = '출처: GenRank.com API 응답 ' + w.label + ' 종합 순위 ↗';
+    }
   }
 
   // 판정서 핵심 1줄: AI 1위를 믿었을 때 내 1위 대비 손해액 + AI 인용 중 카드사 공식 비중
@@ -1121,10 +1137,15 @@
         '</tr>';
     }).join('');
     var t2Foot = '표기 = 약관 할인·적립률 중 최고(삼성 MILEAGE는 1마일=15원 가정으로 3.0%) · 실효 = 1년 혜택 ÷ (월 소비×12) · 한도 잘림 = 월 한도 적용 전 이론 혜택 − 실제 월 혜택 · 격차 큰 순 · 빨간 카드명 = GenRank AI 1위 · 밑줄 카드명 = 내 소비 1위';
+    // 접힌 표 미리보기 한 줄: AI 1위·내 1위 말고 격차 큰 카드 2장의 표기 → 실효
+    var gapTop = rows.filter(function (r) { return r.c.id !== ai.id && r.c.id !== best.id; })
+      .slice(0, 2)
+      .map(function (r) { return (r.c.card.short_name || r.c.card.name) + ' ' + pct1(r.head) + '→' + pct1(r.eff); })
+      .join(' · ');
 
     el.innerHTML =
       '<h2 id="traps-title" class="traps-title">약관 교차로 찾은 숨은 함정 2</h2>' +
-      '<p class="traps-lede">GenRank AI 1위와 카드사 공식 약관 8종의 <b>전월 실적·월 통합할인한도·연회비</b>를 내 소비에 교차로 넣어 계산했어요. AI 순위만 봐서는 안 보이는 두 가지예요.</p>' +
+      '<p class="traps-lede">GenRank AI 1위 × 카드사 공식 약관 8종(전월 실적·월 통합할인한도·연회비) × 내 소비 교차 계산 · AI 순위만 봐서는 안 보이는 두 가지.</p>' +
       '<ol class="traps-list">' +
         '<li class="trap" id="trap-1">' +
           '<p class="trap-line"><span class="trap-no num" aria-hidden="true">01</span> <strong id="trap-1-line">' + esc(t1Line) + '</strong></p>' +
@@ -1136,15 +1157,65 @@
         '<li class="trap" id="trap-2">' +
           '<p class="trap-line"><span class="trap-no num" aria-hidden="true">02</span> <strong id="trap-2-line">' + esc(t2Line) + '</strong></p>' +
           '<p class="trap-case num" id="trap-2-case">' + esc(t2Case) + '</p>' +
-          '<table class="trap-table" id="trap-2-table">' +
-            '<caption class="sr-only">카드 8장 표기 최고 할인율·내 소비 실효 할인율·월 한도에 잘린 금액</caption>' +
-            '<thead><tr><th scope="col">카드</th><th scope="col">표기</th><th scope="col">실효</th><th scope="col">한도 잘림(월)</th></tr></thead>' +
-            '<tbody>' + rowHtml + '</tbody>' +
-          '</table>' +
-          '<p class="trap-foot num" id="trap-2-foot">' + esc(t2Foot) + '</p>' +
+          '<details id="trap-2-more" class="traps-more acc-details">' +
+            '<summary class="acc-summary"><span id="trap-2-more-label">카드 8장 표기·실효 전체 표 보기</span> <span id="trap-2-top" class="trap-top num">' + esc(gapTop) + '</span> <span class="chev" aria-hidden="true">▾</span></summary>' +
+            '<div class="acc"><div class="acc-inner">' +
+              '<table class="trap-table" id="trap-2-table">' +
+                '<caption class="sr-only">카드 8장 표기 최고 할인율·내 소비 실효 할인율·월 한도에 잘린 금액</caption>' +
+                '<thead><tr><th scope="col">카드</th><th scope="col">표기</th><th scope="col">실효</th><th scope="col">한도 잘림(월)</th></tr></thead>' +
+                '<tbody>' + rowHtml + '</tbody>' +
+              '</table>' +
+              '<p class="trap-foot num" id="trap-2-foot">' + esc(t2Foot) + '</p>' +
+            '</div></div>' +
+          '</details>' +
           '<p class="trap-src" id="trap-2-src">출처: 카드사 공식 약관 8종(각 카드사 공식 상품 페이지 확인 ' + esc(basisDate) + ') × 내 소비 ' + esc(fmt(total)) + '</p>' +
         '</li>' +
       '</ol>';
+  }
+
+  // ── 첫 화면 맨 위 '결론 1줄' — 내 소비 → 1위 카드 + 연 순혜택 · AI 1위와 차이(입력 바꾸면 즉시 갱신) ──
+  function renderQuickVerdict(result) {
+    var el = $('quick-verdict');
+    if (!el || !result || !result.best || !result.aiTop) return;
+    var main = $('qv-main');
+    var sub = $('qv-sub');
+    if (!main || !sub) return;
+    var best = result.best;
+    var ai = result.aiTop;
+    var total = result.totalSpend;
+    if (total <= 0) {
+      main.innerHTML = '금액을 넣으면 1년 순혜택 1위를 바로 계산해요';
+      sub.textContent = '프리셋을 고르거나 내 소비 9항목을 채워 주세요';
+      return;
+    }
+    // 55만 원처럼 만 원 단위로 떨어지면 짧게(결론 1줄이 390px에서 한 줄에 들어가게)
+    var spendShort = (total >= 100000 && total % 10000 === 0) ? comma(total / 10000) + '만 원' : fmt(total);
+    main.innerHTML = '내 소비 ' + esc(spendShort) + ' → 1위 <b>' + esc(best.card.name) + '</b> ' +
+      '<span class="qv-amt num">' + esc(signed(best.net)) + '/년</span>';
+    var delta = result.deltaVsBest;
+    var subTxt;
+    if (best.id === ai.id) {
+      subTxt = 'AI 1위와 내 1위가 같은 카드예요';
+    } else if (delta > 0) {
+      subTxt = 'AI 1위 ' + ai.card.name + ' ' + signed(ai.net) + '보다 +' + comma(delta) + '원';
+    } else if (delta < 0) {
+      subTxt = 'AI 1위 ' + ai.card.name + ' ' + signed(ai.net) + '보다 ' + comma(Math.abs(delta)) + '원 적어요';
+    } else {
+      subTxt = 'AI 1위 ' + ai.card.name + '와 1년 순혜택이 같아요';
+    }
+    var tails = [];
+    if (best.threshold > 0) {
+      if (best.monthsCounted >= 12) tails = [' · 실적 ' + fmt(best.threshold) + ' 충족', ' · 실적 충족'];
+      else if (best.monthsCounted === 6) tails = [' · 실적 연 6개월만 충족', ' · 실적 6개월'];
+      else tails = [' · 실적 ' + fmt(best.threshold) + ' 미달', ' · 실적 미달'];
+    } else {
+      tails = [' · 실적 조건 없음', ' · 무실적'];
+    }
+    // 390px에서 한 줄을 넘으면 꼬리(전월실적)를 짧게, 그래도 넘으면 접는다
+    var lh = parseFloat(getComputedStyle(sub).lineHeight) || 18;
+    sub.textContent = subTxt + tails[0];
+    if (sub.scrollHeight > lh * 1.5) sub.textContent = subTxt + tails[1];
+    if (sub.scrollHeight > lh * 1.5) sub.textContent = subTxt;
   }
 
   function renderWhyAi(result) {
