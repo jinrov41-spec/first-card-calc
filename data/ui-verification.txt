@@ -18,7 +18,7 @@
 [PASS] og:image 절대 URL(og.png) 메타 존재
 [PASS] og:title·og:description·og:type·og:url 메타 존재
 [PASS] twitter:card·twitter:image·twitter:title 메타 존재
-[PASS] 홈 canonical 링크 — https://jinrov41-spec.github.io/tools/first-card-calc/
+[PASS] 홈 canonical 링크 — https://jinrov41-spec.github.io/first-card-calc/
 [PASS] og.png 공개 접근 200 — HTTP 200
 [PASS] meta description에 사용자·순간 포함
 [PASS] 금액 표기 '원' 하나로 통일(HTML·app.js에 ₩ 0)
@@ -103,7 +103,7 @@
 [PASS] non-JS에서도 GenRank 링크 18+ · 카드 8·질문 8 페이지 링크 — {'g': 18, 'cards': 8, 'qs': 8}
 
 ## 1b. 인라인 스냅샷 첫 렌더 (<1,000ms) · 선렌더 숫자 깜빡임 0
-[PASS] 인라인 스냅샷으로 첫 결과 렌더 < 1,000ms(생 HTML 선렌더) — 156ms
+[PASS] 인라인 스냅샷으로 첫 결과 렌더 < 1,000ms(생 HTML 선렌더) — 147ms
 [PASS] 정상 로드에서 '불러오는 중/확인하는 중' 로딩 문구 없음
 [PASS] 첫 로드에 선렌더 숫자가 0으로 덮였다 올라가지 않음(깜빡임 0) — 기록 ['+290,000원']
 [PASS] 첫 로드에는 도장·밑줄 모션 재생 없음(값이 바뀐 뒤에만)
@@ -368,7 +368,7 @@
 [PASS] 인주 도장 번짐 SVG 필터(#ink-bleed) 인라인 적용
 [PASS] 데스크톱 프리셋 6개 그리드 — 잘림·겹침·가로 스크롤 0 — {'cols': 3, 'n': 6, 'sw': 372, 'cw': 372, 'within': True, 'clipped': False, 'overlap': False}
 [PASS] 데스크톱 정렬 토글(내 소비 순혜택순 기본) 존재
-[PASS] ‘영수증 결과 한 장 저장(PNG)’ 버튼 → 1080×1520 PNG 다운로드 — 첫카드-손익계산서-2026-52.png · (1080, 1520) · 232,719 bytes
+[PASS] ‘영수증 결과 한 장 저장(PNG)’ 버튼 → 1080×1520 PNG 다운로드 — 첫카드-손익계산서-2026-52.png · (1080, 1520) · 232,519 bytes
 [PASS] PNG 저장 후 버튼 안내 문구 표시
 [PASS] PNG 저장 안내 문구가 잠시 뒤 원래대로 복귀
 [PASS] 데스크톱 파랑 계열 렌더 0개 (b > r+20) — 0개
@@ -387,7 +387,7 @@
 [PASS] 판정이 바뀐 순간에만 원형 도장 '쾅' 모션 1회(종료 후 클래스 제거)
 [PASS] 1위 변경 시 연필 밑줄 드로잉 재생
 [PASS] 1위 변경 시 원장 순번 연필 동그라미(.pencil-circle) 드로잉 재생
-[PASS] 카운트업 easeOutCubic 후 최종 금액 수렴(+10,800원) — 중간 +78,637원 → 최종 +10,800원
+[PASS] 카운트업 easeOutCubic 후 최종 금액 수렴(+10,800원) — 중간 +78,474원 → 최종 +10,800원
 [PASS] 차액·도장 최종값 수렴(+25,800원 · 손해)
 [PASS] 모션 종료 후 실행 중인 애니메이션 0 — running=0
 [PASS] 같은 판정 반복(사회초년생→주유)에는 도장·밑줄 재생 안 함 — {'stamp': False, 'underline': False, 'word': '이득'}
