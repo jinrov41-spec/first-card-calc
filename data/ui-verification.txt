@@ -1,7 +1,7 @@
 첫 카드 손익계산서 — Playwright UI·계산·디자인·모션·SEO 검증 리포트 (3차)
 검증 스크립트: scripts/verify_ui.py (Python + Playwright Chromium)
 뷰포트: 390×844(모바일) · 1280×800(데스크톱)
-결과: 565/565 통과, 0 실패
+결과: 581/581 통과, 0 실패
 
 
 ## 0. 정적 HTML·메타·토큰 — 검색 노출 메타 · 외부 리뷰 5건 반영 · 생 HTML 크롤러 방어
@@ -57,8 +57,8 @@
 [PASS] 생 HTML에 판정서 핵심 1줄(101,000원 손해 · 카드사 공식 10.2%) 포함
 [PASS] 생 HTML 원장 8행 메타 옆 'GenRank ↗' 링크 칩 — 8개
 [PASS] 생 HTML에 발급 전 체크리스트 3줄(1위 NH 기준)
-[PASS] 생 HTML에 '발견 3' 블록(차액 101,000원 · 공식 인용 10.2% · 1순위 4갈래) 포함 — JS 꺼진 크롤러도 읽음
-[PASS] 생 HTML 발견 3 각 항목에 고유 사례 문장 + 출처 표기 + AI별 1순위 원문
+[PASS] 생 HTML에 '발견 3' 블록(인용 공식 10.2% · 1순위 4갈래 · 4주 언급 1위 Mr.Life 24회) 포함 — JS 꺼진 크롤러도 읽음
+[PASS] 생 HTML 발견 3 각 항목 옆 짧은 출처 앵커 + AI별 1순위 원문 + 반전 헤드라인
 [PASS] 생 HTML 체크리스트 3줄 공식 약관 링크 + 카드사 공식 페이지 버튼 + 3/3 상태
 [PASS] 생 HTML '다음 주에 다시 보기' 패널(.ics 링크·저장 배지·다음 측정 주 2026-12-27)
 [PASS] 푸터에 자동 갱신 주기(매주 월 00:15 KST · GitHub Actions) 표기
@@ -72,8 +72,8 @@
 [PASS] 모달에 기준일·출처 한 줄 표기(내부 검증 숫자 없음)
 [PASS] footer가 main 밖(contentinfo 랜드마크)
 [PASS] 판정서 맨 위 Hero(#hero-card) → 보조 비교(#ai-compare) → 원장(#ledger) 순서
-[PASS] 생 HTML에 GenRank.com 원문 링크 18개 이상 — 36개
-[PASS] GenRank 카테고리(/c/)·질문(/q/)·브랜드(/e/) 링크 모두 존재 — c=7 q=4 e=25
+[PASS] 생 HTML에 GenRank.com 원문 링크 18개 이상 — 38개
+[PASS] GenRank 카테고리(/c/)·질문(/q/)·브랜드(/e/) 링크 모두 존재 — c=8 q=6 e=24
 [PASS] '신한카드 Mr.Life' GenRank 브랜드 링크 + 측정 주 표기
 [PASS] '신한카드 Deep Oil' GenRank 브랜드 링크 + 측정 주 표기
 [PASS] '삼성카드 & MILEAGE PLATINUM (스카이패스)' GenRank 브랜드 링크 + 측정 주 표기
@@ -83,7 +83,7 @@
 [PASS] '우리 카드의정석 2 SUPER' GenRank 브랜드 링크 + 측정 주 표기
 [PASS] 'NH 올바른 FLEX' GenRank 브랜드 링크 + 측정 주 표기
 [PASS] 홈에 카드별·질문별·카테고리 페이지 링크 존재
-[PASS] 홈에 카드별 8·질문별 8 페이지 링크 — cards 16 · questions 9
+[PASS] 홈에 카드별 8·질문별 8 페이지 링크 — cards 18 · questions 10
 
 ## 1. GenRank 스냅샷 무결성
 [PASS] 스냅샷 SHA-256 재계산 일치 — 2bc00cc74ef1be88…
@@ -109,10 +109,10 @@
 [PASS] JS 꺼진 화면에 '—'·로딩·빈결과 문구 0
 [PASS] non-JS에서 상태 배너·오류 카드 숨김 유지
 [PASS] non-JS에서도 손익계산서 8장 + 0원 기준 막대 표시
-[PASS] non-JS에서도 GenRank 링크 18+ · 카드 8·질문 8 페이지 링크 — {'g': 36, 'cards': 8, 'qs': 8}
+[PASS] non-JS에서도 GenRank 링크 18+ · 카드 8·질문 8 페이지 링크 — {'g': 38, 'cards': 8, 'qs': 8}
 
 ## 1b. 인라인 스냅샷 첫 렌더 (<1,000ms) · 선렌더 숫자 깜빡임 0
-[PASS] 인라인 스냅샷으로 첫 결과 렌더 < 1,000ms(생 HTML 선렌더) — 220ms
+[PASS] 인라인 스냅샷으로 첫 결과 렌더 < 1,000ms(생 HTML 선렌더) — 120ms
 [PASS] 정상 로드에서 '불러오는 중/확인하는 중' 로딩 문구 없음
 [PASS] 첫 로드에 선렌더 숫자가 0으로 덮였다 올라가지 않음(깜빡임 0) — 기록 ['+290,000원']
 [PASS] 첫 로드에는 도장·밑줄 모션 재생 없음(값이 바뀐 뒤에만)
@@ -143,7 +143,7 @@
 [PASS] 판정서 핵심 1줄: AI 1위 믿었으면 연 101,000원 손해 · AI 인용의 10.2%만 카드사 공식 — AI 1위(신한카드 Mr.Life) 믿었으면 연 101,000원 손해 · AI 인용의 10.2%만 카드사 공식
 [PASS] 핵심 1줄은 비교 블록 안 13px 굵은 글씨 · '손해' 인주 빨강 — {'inCompare': True, 'fs': 13, 'weight': 700, 'hit': 'rgb(179, 38, 30)'}
 [PASS] 판정서 최대 글자 = Hero 순혜택 금액, 차액은 13~15px 문장 — 최대 40px(best-net) vs 차액 13px · AI 1위 금액 22px
-[PASS] Hero가 보조 비교보다 위(위계 원복) — hero top -1540 · compare top -1224
+[PASS] Hero가 보조 비교보다 위(위계 원복) — hero top -1627 · compare top -1309
 [PASS] .verdict-notes 4문단 요소 0
 [PASS] 판정서에 ‘반전’·‘시각화’ 문구 0
 [PASS] 1·2위 카드 옆 사람 한마디(1위 한도까지 받았어요 · 2위 커피·배달에서 갈렸어요) — 1위 커피·배달 등 4곳에서 한도까지 받았어요 / 2위 커피·배달에서 1위와 갈렸어요
@@ -178,7 +178,7 @@ GenRank ↗
 [PASS] #why-ai 카드명 링크 → GenRank 브랜드 페이지 + 측정 주
 [PASS] 질문 줄 → GenRank 질문 페이지 + 질문별 페이지 링크 — ['https://www.genrank.com/ko-kr/q/financial-creditcards-best-general-6', 'questions/financial-creditcards-best-general-6/']
 [PASS] #why-ai 카테고리 링크 유지
-[PASS] 홈 전체 GenRank.com 링크 18개 이상 — 36개
+[PASS] 홈 전체 GenRank.com 링크 18개 이상 — 38개
 [PASS] 푸터 페이지 안내: 카드 8·질문 8·카테고리 1·GenRank 원문 링크 — {'cards': 8, 'qs': 8, 'cat': 1, 'g': True}
 
 ## 5. 근거·기준·출처 모달 — #why-ai 1줄 접힘 · 번호 잔재 0 · 배경 inert
@@ -215,7 +215,7 @@ GenRank ↗
 [PASS] 데스크톱(모달 열림) 둥근 모서리(radius > 6px) 0개 (펀치홀·원형 도장 제외) — 0개
 [PASS] 데스크톱(모달 열림) 박스 그림자 0개 (펀치홀·종이 바램 제외) — 0개
 [PASS] 데스크톱(모달 열림) 그라디언트/글로우 0개 (접힘선·절취선·세로접힘 제외) — 0개
-[PASS] 데스크톱(모달 열림) 모든 텍스트 대비 ≥ 4.5:1 — 최저 6:1 · 692개 노드
+[PASS] 데스크톱(모달 열림) 모든 텍스트 대비 ≥ 4.5:1 — 최저 6:1 · 715개 노드
 [PASS] 데스크톱(모달 열림) 최소 글자 ≥ 13px — 최저 13px
 [PASS] 데스크톱(모달 열림) 터치 대상 높이 ≥ 44px — 전체 통과
 [PASS] 데스크톱(모달 열림) 텍스트 넘침·줄바꿈 깨짐 0 — 0개
@@ -306,11 +306,11 @@ GenRank ↗
 
 ## 8. 상태 UI — 빈 결과·오류·느린 응답·지난 주·치명 오류 (JS가 상태 시에만 문구 삽입)
 [PASS] ?mock=empty → JS가 빈 결과 문구 삽입(결과·스티키 숨김)
-[PASS] 빈 결과 카드가 머리글 아래(입력 패널 위) 첫 화면에 노출 — empty 139~373 / input top=373
+[PASS] 빈 결과 카드가 머리글 아래(입력 패널 위) 첫 화면에 노출 — empty 189~423 / input top=471
 [PASS] 빈 결과 상태에서도 한 달 합계 표시
 [PASS] 빈 결과 '다시 불러오기' → 정상 결과 복귀 — NH 올바른 FLEX
 [PASS] ?mock=error → 오류 배너 + 다시 불러오기 삽입
-[PASS] 오류 배너가 입력 패널 위 첫 화면에 노출 — banner 123~256 / input top=256
+[PASS] 오류 배너가 입력 패널 위 첫 화면에 노출 — banner 189~322 / input top=370
 [PASS] API 오류 시 인라인 스냅샷으로 결과 유지(폴백)
 [PASS] 오류 후 '다시 불러오기' → 배너 해제
 [PASS] ?mock=slow → 스켈레톤 + '불러오는 중' 문구 삽입
@@ -325,19 +325,21 @@ GenRank ↗
 ## 9. 모바일 390×844 — 첫 화면 Hero·보조 비교·도장·스티키 바 · 프리셋 안내 · 접근성 실측
 [PASS] 가로 오버플로 없음 — scrollWidth=390 / innerWidth=390
 [PASS] 소비 입력 2열 영수증 줄표(모바일) — 164px 164px
-[PASS] 첫 화면 맨 위 '결론 1줄' — GenRank API 24위·33.9점 × 내 소비 55만 원 → 1위 NH 올바른 FLEX +290,000원/년 · AI 1위(1위·165.9점)보다 +101,000원 (제목 바로 아래·입력 위·2+1줄) — quick-verdict 65~110 · {'mainLines': 2, 'subLines': 1, 'fs': 13.5}
-[PASS] 첫 화면 안에 소비 입력 9행(결론 1줄 아래) — 221~441
-[PASS] 사용자·순간 문장은 설명 대신 푸터로 이동(첫 화면 맨 위는 결과가 먼저) — user-line 5177~5212
-[PASS] 첫 화면 안에 Hero(내 소비 1위 카드명·+290,000원) 전체 노출 — hero 532~724
-[PASS] D6 모바일 첫 화면: Hero 바로 아래 '지금 할 일:' 3단계 스트립 전체 노출(접힌 표·체크리스트보다 위) — next-actions 726~789
-[PASS] D6 모바일 첫 화면: 지금 할 일 아래 GenRank 1위 비교(역할·카드명·금액)까지 노출 — 차액 줄·도장은 바로 아래 — compare 789~958 · ai-net bottom 831 · note bottom 955 · stamp 811~886
+[PASS] D8 첫 화면 반전 헤드라인(h1) — AI 1위 믿었으면 연 101,000원 손해 → 내 1위 NH +290,000원 (첫 화면 맨 위) — h1 59~114 · 15px
+[PASS] 첫 화면 맨 위 '결론 1줄' — GenRank API 24위·33.9점 × 내 소비 55만 원 → 1위 NH 올바른 FLEX +290,000원/년 · AI 1위(1위·165.9점) +189,000원보다 +101,000원 · 출처 앵커 (헤드라인 바로 아래·입력 위) — quick-verdict 115~176 · {'mainLines': 2, 'subLines': 2, 'fs': 13.5}
+[PASS] D8 입력창 바로 위 '다음 측정 12-27(일) — 그때 AI 1위가 바뀌면 이 계산도 바뀝니다' + .ics 알림 + 지난주와 달라진 점 링크 — strip 179~226
+[PASS] 첫 화면 안에 소비 입력 9행(결론 1줄 아래) — 334~554
+[PASS] 사용자·순간 문장은 설명 대신 푸터로 이동(첫 화면 맨 위는 결과가 먼저) — user-line 5396~5431
+[PASS] 첫 화면 안에 Hero(내 소비 1위 카드명·+290,000원) 전체 노출 — hero 645~837
+[PASS] D8 모바일 첫 화면: Hero 바로 아래 '3단계 지금 할 일' 스트립이 첫 화면 끝에 시작(접힌 표·체크리스트보다 위) — next-actions 839~902
+[PASS] D8 모바일: 지금 할 일 바로 아래 GenRank 1위 비교(역할·카드명·금액) — 차액 줄·도장은 그 아래 — compare 902~1071 · ai-net bottom 944 · note bottom 1068 · stamp 924~999
 [PASS] 결과 섹션(Hero)이 보이는 첫 화면 → 하단 스티키 바 자동 숨김(IntersectionObserver)
-[PASS] 한 화면(390×844)에 이득 도장 2개 뜨는 현상 0 — 보이는 도장 1개
+[PASS] 비교 블록이 화면에 들어왔을 때 이득 도장 1개만 보임(2개 0) — 보이는 도장 1개
 [PASS] 모바일 Hero 금액 32px+
 [PASS] 모바일 핵심 1줄 손해액은 16px 이하 문장
 [PASS] 스티키 바 링크 → 판정서(#statement) 이동 유지
-[PASS] 판정서 바로 아래 약관 기준일 + 신뢰 한 줄 배치 — terms 1004~1021 · trust 1022~1056
-[PASS] GenRank 1위 근거(#why-ai)는 접힌 1줄 블록 — why top=2075 h=46px
+[PASS] 판정서 바로 아래 약관 기준일 + 신뢰 한 줄 배치 — terms 1117~1134 · trust 1135~1169
+[PASS] GenRank 1위 근거(#why-ai)는 접힌 1줄 블록 — why top=2294 h=46px
 [PASS] 모바일 프리셋 6개 그리드 — 잘림·겹침·가로 스크롤 0, '5개 ▸' 버튼 제거 — 3열 · n=6 · sw/cw 334/334 · clipped=False overlap=False
 [PASS] 78만 원 프리셋 유지 동작(합계 780,000원 · NH +290,000원 · Mr.Life +267,000원) — 780,000원 / +290,000원
 [PASS] 모바일 입력칸 최소 너비 72px(주유 0원 포함 · 탭하기 쉬움) — [72, 72, 72, 72, 72, 72, 72, 72, 72]
@@ -348,7 +350,7 @@ GenRank ↗
 [PASS] 모바일 둥근 모서리(radius > 6px) 0개 (펀치홀·원형 도장 제외) — 0개
 [PASS] 모바일 박스 그림자 0개 (펀치홀·종이 바램 제외) — 0개
 [PASS] 모바일 그라디언트/글로우 0개 (접힘선·절취선·세로접힘 제외) — 0개
-[PASS] 모바일 모든 텍스트 대비 ≥ 4.5:1 — 최저 6:1 · 625개 노드
+[PASS] 모바일 모든 텍스트 대비 ≥ 4.5:1 — 최저 6:1 · 648개 노드
 [PASS] 모바일 최소 글자 ≥ 13px — 최저 13px
 [PASS] 모바일 터치 대상 높이 ≥ 44px — 전체 통과
 [PASS] 모바일 텍스트 넘침·줄바꿈 깨짐 0 — 0개
@@ -360,7 +362,7 @@ GenRank ↗
 [PASS] 모바일(전체 펼침) 둥근 모서리(radius > 6px) 0개 (펀치홀·원형 도장 제외) — 0개
 [PASS] 모바일(전체 펼침) 박스 그림자 0개 (펀치홀·종이 바램 제외) — 0개
 [PASS] 모바일(전체 펼침) 그라디언트/글로우 0개 (접힘선·절취선·세로접힘 제외) — 0개
-[PASS] 모바일(전체 펼침) 모든 텍스트 대비 ≥ 4.5:1 — 최저 6:1 · 623개 노드
+[PASS] 모바일(전체 펼침) 모든 텍스트 대비 ≥ 4.5:1 — 최저 6:1 · 646개 노드
 [PASS] 모바일(전체 펼침) 최소 글자 ≥ 13px — 최저 13px
 [PASS] 모바일(전체 펼침) 터치 대상 높이 ≥ 44px — 전체 통과
 [PASS] 모바일(전체 펼침) 텍스트 넘침·줄바꿈 깨짐 0 — 0개
@@ -369,8 +371,8 @@ GenRank ↗
 [PASS] 모바일 프리셋 클릭 → 판정·Hero 금액·차액 갱신 — 손해 / +10,800원
 [PASS] 모바일에서 #doc-modal이 하단 드로어로 열림(화면 폭 가득·하단 고정) — {'shown': True, 'bottom': 844, 'modalBottom': 844, 'w': 390}
 [PASS] 모바일 콘솔/페이지 오류 없음
-[PASS] 고밀도 화면(DPR 2 · 390px)에서도 결론 1줄 2+1줄 유지 · Hero·지금 할 일·비교 금액 844px 안 + 스티키 숨김 — {'mainLines': 2, 'subLines': 1, 'qvBottom': 110, 'hero': 724, 'nextActions': 789, 'aiNet': 831, 'cmp': 958, 'stamp': 886, 'stickyHidden': True, 'sw': 390, 'iw': 390}
-[PASS] 짧은 화면(390×500): 입력 구간만 보일 때 하단 스티키 바 자동 노출 — {'inp': {'top': 113, 'bottom': 515, 'shown': True}, 'st': {'top': 516, 'bottom': 5050, 'shown': True}, 'hero': {'top': 532, 'bottom': 724, 'shown': True}, 'sticky': {'top': 430, 'bottom': 500, 'shown': True}, 'stickyHidden': False, 'ih': 500}
+[PASS] 고밀도 화면(DPR 2 · 390px)에서도 헤드라인·결론 1줄 2+2줄 유지 · Hero 전체 844px 안 · 지금 할 일 시작 + 스티키 숨김 — {'mainLines': 2, 'subLines': 2, 'qvBottom': 176, 'hero': 837, 'nextActions': 902, 'aiNet': 944, 'cmp': 1071, 'stamp': 999, 'stickyHidden': True, 'sw': 390, 'iw': 390}
+[PASS] 짧은 화면(390×500): 입력 구간만 보일 때 하단 스티키 바 자동 노출 — {'inp': {'top': 227, 'bottom': 628, 'shown': True}, 'st': {'top': 629, 'bottom': 5269, 'shown': True}, 'hero': {'top': 645, 'bottom': 837, 'shown': True}, 'sticky': {'top': 430, 'bottom': 500, 'shown': True}, 'stickyHidden': False, 'ih': 500}
 [PASS] 같은 화면에서 판정서로 스크롤 → 스티키 바 자동 숨김 — {'stickyHidden': True, 'shown': False, 'y': 403}
 [PASS] 다시 위 입력 구간으로 돌아오면 스티키 바 다시 노출(결과 없음) — {'stickyHidden': False, 'shown': True}
 
@@ -379,8 +381,8 @@ GenRank ↗
 [PASS] 데스크톱 2단 문서(입력 좌 · 판정서 우) — 372px 532px
 [PASS] 입력 2열 영수증 줄표 — 183px 183px
 [PASS] 좌 입력·우 판정서가 첫 화면에 나란히 — input right=553 · statement left=581
-[PASS] 데스크톱 첫 화면(1280×800)에 Hero·GenRank 1위 비교·도장 — hero 431 · compare 660 · stamp 617
-[PASS] 데스크톱 첫 화면 아래쪽에 약관 교차 숨은 함정(D4) → 8장 손익계산서 시작 노출 — traps top=745 · ledger-head top=1498
+[PASS] 데스크톱 첫 화면(1280×800)에 Hero·GenRank 1위 비교·도장 — hero 497 · compare 727 · stamp 684
+[PASS] 데스크톱 첫 화면 아래쪽에 약관 교차 숨은 함정(D4) → 8장 손익계산서 시작 노출 — traps top=860 · ledger-head top=1651
 [PASS] 데스크톱 입력 패널 sticky
 [PASS] 데스크톱 #why-ai 접힘 1줄 — h=46px
 [PASS] h1 24px(데스크톱)
@@ -399,7 +401,7 @@ GenRank ↗
 [PASS] 데스크톱 둥근 모서리(radius > 6px) 0개 (펀치홀·원형 도장 제외) — 0개
 [PASS] 데스크톱 박스 그림자 0개 (펀치홀·종이 바램 제외) — 0개
 [PASS] 데스크톱 그라디언트/글로우 0개 (접힘선·절취선·세로접힘 제외) — 0개
-[PASS] 데스크톱 모든 텍스트 대비 ≥ 4.5:1 — 최저 6:1 · 626개 노드
+[PASS] 데스크톱 모든 텍스트 대비 ≥ 4.5:1 — 최저 6:1 · 649개 노드
 [PASS] 데스크톱 최소 글자 ≥ 13px — 최저 13px
 [PASS] 데스크톱 터치 대상 높이 ≥ 44px — 전체 통과
 [PASS] 데스크톱 텍스트 넘침·줄바꿈 깨짐 0 — 0개
@@ -410,7 +412,7 @@ GenRank ↗
 [PASS] 판정이 바뀐 순간에만 원형 도장 '쾅' 모션 1회(종료 후 클래스 제거)
 [PASS] 1위 변경 시 연필 밑줄 드로잉 재생
 [PASS] 1위 변경 시 원장 순번 연필 동그라미(.pencil-circle) 드로잉 재생
-[PASS] 카운트업 easeOutCubic 후 최종 금액 수렴(+10,800원) — 중간 +55,009원 → 최종 +10,800원
+[PASS] 카운트업 easeOutCubic 후 최종 금액 수렴(+10,800원) — 중간 +73,088원 → 최종 +10,800원
 [PASS] 차액·도장 최종값 수렴(25,800원 손해 · 손해) — 25,800원 / 손해
 [PASS] 모션 종료 후 실행 중인 애니메이션 0 — running=0
 [PASS] 같은 판정 반복(사회초년생→주유)에는 도장·밑줄 재생 안 함 — {'stamp': False, 'underline': False, 'word': '이득'}
@@ -477,14 +479,14 @@ GenRank ↗
 [PASS] 홈 첫 HTML에 핵심 반응형 CSS 인라인(토큰·@media 761/760/380·reduced-motion)
 [PASS] 하위 페이지 첫 HTML에도 핵심 반응형 CSS 인라인
 [PASS] 개별 OG PNG 18장(홈 1·카드 8·질문 8·카테고리 1) 모두 1200×630·20KB+ — 18-18
-[PASS] revisit.ics 200 — 매주 월요일 08:00 KST 반복 일정 — HTTP 200 · text/calendar
+[PASS] revisit.ics 200 — 매주 월요일 08:00 KST 반복 일정 — HTTP 200 · application/octet-stream
 [PASS] 첫 화면 '발견 3' 블록 — 제목·3항목 렌더 — 이번 주 AI 카드 추천 판정 · 발견 3
-[PASS] 발견 01 — AI 1위 대비 차액(101,000원)·고유 사례 문장이 데이터와 일치 — AI 1위보다 내 1위가 연 101,000원 더 남아요
-[PASS] 발견 02 — AI 인용 127건 중 카드사 공식 13건(10.2%)·비중 3종 데이터와 일치 — AI가 인용한 127건 중 카드사 공식은 13건(10.2%)
-[PASS] 발견 03 — '사회초년생 첫 신용카드' AI 6곳 1순위 4갈래 + 우리 1위를 부른 AI 0곳 — “사회초년생 첫 신용카드 뭐가 좋아?” AI 6곳의 1순위가 4갈래
-[PASS] 발견 3항목 모두 GenRank.com API 원문 근거 링크 — 6개
-[PASS] 근거 링크가 종합 순위(/e/)·인용(/c/)·질문 응답(/q/) 원문으로 각각 연결
-[PASS] 소비를 바꾸면(소액 소비) 발견 01 차액·1위 카드명이 즉시 다시 계산됨 — AI 1위보다 내 1위가 연 25,800원 더 남아요
+[PASS] 발견 01 (D8 재편) — AI 인용 127건 중 카드사 공식 13건(10.2%)·비중 3종 데이터와 일치 + 숫자 옆 출처 앵커 — AI가 인용한 127건 중 카드사 공식은 13건(10.2%)
+[PASS] 발견 02 (D8 재편) — '사회초년생 첫 신용카드' AI 6곳 1순위 4갈래 + 우리 1위를 부른 AI 0곳 — “사회초년생 첫 신용카드 뭐가 좋아?” AI 6곳의 1순위가 4갈래
+[PASS] 발견 03 (D8 재편) — '혜택이 가장 좋은 신용카드는?' 4주 언급 1위 Mr.Life 24회·8개 AI 표면·이번 주 1순위 4회 (GenRank questions[].top) — ‘혜택이 가장 좋은 신용카드는?’ 4주 언급 1위 신한카드 Mr.Life 24회 · 이번 주 1순위 4회
+[PASS] 발견 3항목 모두 GenRank.com API 원문 근거 링크 — 7개
+[PASS] 근거 링크가 인용(/c/)·질문 응답(/q/)·종합 순위(/e/) 원문으로 각각 연결
+[PASS] 소비를 바꾸면(소액 소비) 반전 헤드라인·발견 03 문장의 차액·1위 카드명이 즉시 다시 계산됨 — AI 1위 신한카드 Mr.Life(165.9점)를 믿었으면 연 25,800원 손해 — API 7위·77.5점 우리 카드의정석 2 SUPER가 내 소비 26만 원에선 +10,800원
 [PASS] 체크리스트 3줄마다 '공식 약관에서 확인' 링크 + 카드사 공식 페이지 버튼(1위 NH 공식 URL) — https://card.nonghyup.com/servlet/IpCc2021R.act?CD_WRS_SQNO=
 [PASS] 공식 페이지 버튼에 카드사·제휴 링크 아님·수수료 0원 명시
 [PASS] 체크 3개 → '발급 전 확인 3/3 완료' + localStorage(fcc.precheck.v1) 저장 — 발급 전 확인 3/3 완료 · 이 소비 링크를 복사해 두면 다음 주에 그
@@ -495,13 +497,13 @@ GenRank ↗
 [PASS] ?seen=2026-12-13 비교 — 지난주 대비 바뀐 카드 순위(7→6 ▲1 · 6→7 ▼1) 표시 — 지난번 2026-12-13 → 이번 주 2026-52 (2026-12-20): 바뀐 카드 3장 · 신한 SOL트래블 체크 7→6위 ▲1 · 우리 카드의정석 2 S
 [PASS] D3 보강 섹션 포함 데스크톱 가로 넘침 0 — 1280/1280
 [PASS] D3 보강 세션 콘솔·페이지 오류 없음
-[PASS] 모바일 390에서 발견 3·다음 주 패널 노출 · 가로 넘침 0 · 링크 터치 44px+ — {'sw': 390, 'iw': 390, 'f': 419.578125, 'r': 237.71875, 'cl': [44, 44, 44], 'ics': 44}
+[PASS] 모바일 390에서 발견 3·다음 주 패널 노출 · 가로 넘침 0 · 링크 터치 44px+ — {'sw': 390, 'iw': 390, 'f': 477.5625, 'r': 237.71875, 'cl': [44, 44, 44], 'ics': 44}
 [PASS] 모바일(D3 보강) 파랑 계열 렌더 0개 (b > r+20) — 0개
 [PASS] 모바일(D3 보강) 이모지 0개 — 0개
 [PASS] 모바일(D3 보강) 둥근 모서리(radius > 6px) 0개 (펀치홀·원형 도장 제외) — 0개
 [PASS] 모바일(D3 보강) 박스 그림자 0개 (펀치홀·종이 바램 제외) — 0개
 [PASS] 모바일(D3 보강) 그라디언트/글로우 0개 (접힘선·절취선·세로접힘 제외) — 0개
-[PASS] 모바일(D3 보강) 모든 텍스트 대비 ≥ 4.5:1 — 최저 6:1 · 625개 노드
+[PASS] 모바일(D3 보강) 모든 텍스트 대비 ≥ 4.5:1 — 최저 6:1 · 648개 노드
 [PASS] 모바일(D3 보강) 최소 글자 ≥ 13px — 최저 13px
 [PASS] 모바일(D3 보강) 터치 대상 높이 ≥ 44px — 전체 통과
 [PASS] 모바일(D3 보강) 텍스트 넘침·줄바꿈 깨짐 0 — 0개
@@ -558,8 +560,8 @@ GenRank ↗
 [PASS] 생 HTML 맨 위 '결론 1줄' 베이크 — GenRank API 24위·33.9점 × 내 소비 55만 원 → 1위 NH 올바른 FLEX +290,000원/년 · AI 1위(1위·165.9점)보다 +101,000원
 [PASS] 결론 1줄은 제목 바로 아래 · 소비 입력 · Hero 보다 먼저(첫 화면 맨 위)
 [PASS] 사용자·순간 설명 문장은 첫 화면 위가 아니라 뒤(푸터)로 이동 — 문장은 그대로 유지
-[PASS] 데스크톱 결론 1줄 — GenRank API 순위·점수 포함 문구 일치 · 제목 아래·입력·Hero 위에 렌더 — GenRank API 24위·33.9점 × 내 소비 55만 원 → 1위 NH 올바른 FLEX +290,000원/년 / AI 1위 신한카드 Mr.Life(1위·165.9점) +189,000원보다 +101,000원 · 실적 300,000원 충족
-[PASS] 소액 소비(26만 원)로 바꾸면 결론 1줄 즉시 갱신 — GenRank API 7위·77.5점 → 1위 우리 카드의정석 2 SUPER +10,800원/년 · AI 1위 −15,000원보다 +25,800원 — GenRank API 7위·77.5점 × 내 소비 26만 원 → 1위 우리 카드의정석 2 SUPER +10,800원/년 / AI 1위 신한카드 Mr.Life(1위·165.9점) −15,000원보다 +25,800원 · 실적 조건 없음
+[PASS] 데스크톱 결론 1줄 — GenRank API 순위·점수 포함 문구 일치 · 제목 아래·입력·Hero 위에 렌더 — GenRank API 24위·33.9점 × 내 소비 55만 원 → 1위 NH 올바른 FLEX +290,000원/년 / AI 1위 신한카드 Mr.Life(1위·165.9점) +189,000원보다 +101,000원 · 출처: GenRank.com ↗ · 2026-52
+[PASS] 소액 소비(26만 원)로 바꾸면 결론 1줄 즉시 갱신 — GenRank API 7위·77.5점 → 1위 우리 카드의정석 2 SUPER +10,800원/년 · AI 1위 −15,000원보다 +25,800원 — GenRank API 7위·77.5점 × 내 소비 26만 원 → 1위 우리 카드의정석 2 SUPER +10,800원/년 / AI 1위 신한카드 Mr.Life(1위·165.9점) −15,000원보다 +25,800원 · 출처: GenRank.com ↗ · 2026-52
 [PASS] 입력 1칸(관리비·공과금 0원)을 고치면 결론 1줄의 내 소비 금액·1위도 함께 갱신 — GenRank API 24위·33.9점 × 내 소비 38만 원 → 1위 NH 올바른 FLEX +290,000원/년 (380,000원)
 [PASS] 함정 블록 출처 링크 — --terra #8A3A1C 테라코타 밑줄 + ↗ · 터치 44px+ (파랑 0) — 3개 · rgb(138, 58, 28)
 [PASS] 보조 비교 바로 아래 #hero-src — GenRank 원문 <a href> 링크(테라코타 밑줄 + ↗ · 터치 44px) — 출처: GenRank.com API 응답 2026-52 종합 순위 ↗ → 8B%A0%ED%95%9C%EC%B9%B4%EB%93%9C-mr-life
@@ -567,29 +569,29 @@ GenRank ↗
 [PASS] styles.css에 테라코타 링크 토큰(--terra)과 .finding-src 밑줄 규칙 존재
 [PASS] D5 결론 1줄 세션 콘솔·페이지 오류 없음
 [PASS] README 5초 확인 2절에 fetch_genrank.py 실제 호출 GenRank API v2 전체 URL 9종 — 각 URL ↔ 실제 호출 코드 대조 — 9개
-[PASS] API 9종 절이 실행 방법 바로 다음(2절)에 배치 — README 최상단 5초 확인 블록 안 — pos=1153
+[PASS] API 9종 절이 실행 방법 바로 다음(2절)에 배치 — README 최상단 5초 확인 블록 안 — pos=4587
 [PASS] API 목록은 5초 확인 블록 한 곳에만(아래쪽 중복 목록 제거)
 [PASS] README 상단에 D5 보강 절(결론 1줄·함정 접힘 857→593px·API 9종) 표기
 
 ## 13e. D6 보강 — 데이터 옆 문장형 GenRank.com 링크(정적·동적) · 지금 할 일 3단계 · README 링크 표 ↔ HTML 줄 대조
 [PASS] 생 HTML에 데이터 옆 문장형 GenRank.com 링크 5개 — <a href> + 문장형 문구(Hero·비교·발견 3) — 5/5
-[PASS] D6 문장형 링크 5개 URL 모두 data/week-latest.json 실제 slug 로 만든 GenRank URL(발명 URL 0) — 4개 URL
+[PASS] D6 문장형 링크 5개 URL 모두 data/week-latest.json 실제 slug 로 만든 GenRank URL(발명 URL 0) — 5개 URL
 [PASS] 문장형 링크 실제 위치: Hero(#hero-card) 옆 · 비교(#ai-compare) 옆 · 발견 3 각 항목 안
 [PASS] 생 HTML: #next-actions 는 Hero 바로 아래 · 비교·접힌 함정 표·체크리스트보다 위(접힘 아님)
 [PASS] 생 HTML에 '지금 할 일:' 3단계 라벨(카드사 공식 약관 확인 ↗ · 체크리스트 3 시작 · 내 소비 링크 저장) 포함
 [PASS] 체크리스트 앵커 #checklist + 스트립 링크 href="#checklist"
 [PASS] D5 승계: 맨 위 결론 1줄(#quick-verdict) + 접힌 8장 교차표(#trap-2-more) 유지
-[PASS] 문장형 링크 5개 실제 렌더 · 터치 44px+ · 문구 '… 페이지 ↗' 로 끝남 — GenRank 2026-52 NH 올바른 FLEX 페이지 ↗ / GenRank 2026-52 신한카드 Mr.Life 페이지 ↗ / GenRank 2026-52 신한카드 Mr.Life 페이지 보기 ↗ / GenRank 신용카드 카테고리 페이지 보기 ↗ / GenRank 질문 페이지 보기 ↗
+[PASS] 문장형 링크 5개 실제 렌더 · 터치 44px+ · 문구 '… 페이지 ↗' 로 끝남 — GenRank 2026-52 NH 올바른 FLEX 페이지 ↗ / GenRank 2026-52 신한카드 Mr.Life 페이지 ↗ / GenRank 신용카드 카테고리 페이지 보기 ↗ / GenRank 질문 페이지 보기 ↗ / GenRank 질문 페이지 보기 ↗
 [PASS] 문장형 링크 5개 href = 실제 GenRank 페이지(스냅샷 slug 기준값과 일치)
-[PASS] 데스크톱: #next-actions 가 Hero 바로 아래·비교 위 — hero 431 → next 436 → cmp 511
+[PASS] 데스크톱: #next-actions 가 Hero 바로 아래·비교 위 — hero 497 → next 502 → cmp 578
 [PASS] 지금 할 일 ① 카드사 공식 약관 확인 ↗ = 1위 NH 카드사 공식 URL(새 창·44px) — https://card.nonghyup.com/servlet/IpCc2021R.act?CD_WRS_SQNO=9001
 [PASS] 지금 할 일 ② 체크리스트 3 시작 → #checklist 앵커(44px)
 [PASS] 지금 할 일 ③ 내 소비 링크 저장 버튼(44px)
 [PASS] ③ 클릭 → ?spend·perf·seen=2026-12-20 담긴 공유 URL 클립보드 복사 + 즉시 토스트 피드백 — ?spend=30000%2C40000%2C60000%2C70000%2C50000%2C100000%2C0%2C30000%2C170000
 [PASS] 링크 저장 버튼 문구가 잠시 뒤 원래대로 복귀
-[PASS] ② 클릭 → 체크리스트(#precheck)로 스크롤 이동 — {'hash': '#checklist', 'top': 62, 'h': 800}
+[PASS] ② 클릭 → 체크리스트(#precheck)로 스크롤 이동 — {'hash': '#checklist', 'top': 75, 'h': 800}
 [PASS] 소액 프리셋(1위 우리 카드의정석 2 SUPER) → Hero 문장 링크 문구·href 와 ① 공식 약관 URL 즉시 갱신 — GenRank 2026-52 우리 카드의정석 2 SUPER 페이지 ↗ · https://m.wooricard.com/ai-data/cardDeta
-[PASS] 모바일 390×844: '지금 할 일:' 스트립 전체가 첫 화면 안 · 3버튼 각 44px+ · 잘림·가로 넘침 0 — 726~789 · [104, 104, 104]
+[PASS] 모바일 390×844: '3단계 지금 할 일' 스트립이 첫 화면 끝에 시작 · 3버튼 각 44px+ · 잘림·가로 넘침 0 — 839~902 · [104, 104, 104]
 [PASS] D6 문장형 링크·지금 할 일 세션 콘솔·페이지 오류 없음
 [PASS] README 5초 확인 'GenRank 링크·정적 HTML 위치' 표 — 인용 index.html 줄 번호가 실제 줄(id="…")과 일치 — 8행
 [PASS] README 링크 표에 실제 GenRank URL(/e/ · /q/ · /c/) 병기 — 표 행 ↔ URL 일치
@@ -615,6 +617,22 @@ GenRank ↗
 [PASS] README 상단 5초 확인 블록에 D7 실제 화면 캡처 2장(모바일 390×844 · 데스크톱 1280×800) + 터치 대상 44px 이상 캡션
 [PASS] README 상단 실제 화면 캡처가 '심사위원 5초 확인' 블록 안 — 디자인과 만듦새 반응형 근거를 첫 화면에서 확인
 [PASS] D7에서도 README 5초 확인의 GenRank API v2 URL 9종 절·링크 위치 표 그대로 유지
+
+## 13g. D8 — 반전 헤드라인(h1) · 발견 3 GenRank API 재편 · 다음 측정 알림 줄 · 출처 앵커 · 휴대폰 실측 증거
+[PASS] 맥락 한 줄 '첫 월급 받은 날 밤, 카드 발급 전' — 헤드라인 바로 위
+[PASS] 생 HTML h1 = 반전 헤드라인 한 문장(AI 1위 165.9점 믿었으면 101,000원 손해 → API 24위·33.9점 NH +290,000원)
+[PASS] 입력창 위 다음 측정 알림 줄(12-27 · 바뀌면 이 계산도 바뀝니다) + .ics + 지난주와 달라진 점 링크
+[PASS] 접힌 <details> 밖에 하위 페이지 바로 가기(#pages-strip) — 푸터 접힌 목록보다 먼저
+[PASS] 첫 HTML 안 접힌 <details id="phone-rules"> — 핵심 CSS 코드 원문 + 실측 요약 줄
+[PASS] 결론 숫자 옆 짧은 출처 앵커 '출처: GenRank.com ↗ · 2026-52' (#qv-src)
+[PASS] 모바일 실측: 알림 줄 문구·href 일치 (revisit.ics · ?seen=2026-12-13) — 다음 측정 12-27(일) — 그때 AI 1위가 바뀌면 이 계산도 바뀝니다 일요일 알림 .ics 지난주와 달라진 점
+[PASS] 출처 앵커 #qv-src — 실측 터치 44px+ · GenRank 카테고리 원문 링크 — {'href': 'https://www.genrank.com/ko-kr/c/services-financial-creditcards', 'h': 44, 'txt': '출처: GenRank.com ↗ · 2026-52'}
+[PASS] 접힘 밖 하위 페이지 링크 4개(cards·questions·categories) 터치 44px+ — NH 올바른 FLEX; 신한카드 Mr.Life; ‘사회초년생 첫 신용카드 뭐가 좋아?’ 질문; 신용카드 종합 순위
+[PASS] 휴대폰 규칙 <details> 기본 접힘 · 요약 줄 44px+ · 코드 글자 13px+ · 가로 넘침 0 — summary 44px · pre 13px
+[PASS] D8 모바일 세션 콘솔·페이지 오류 없음
+[PASS] docs/phone-audit.md — 390×844·360×740 실측표(가로 넘침 0px · 터치 44px · 전부 통과) — 2050자
+[PASS] scripts/phone_audit.py + README 최상단 1b 휴대폰 실측표
+[PASS] README에 D8 보강 절 — 반전 헤드라인 · 발견 3 API 필드 재편 기록
 
 ## 14. 본문 내부 검증 숫자 비노출 · 출처 표기 · 페이지 오류
 [PASS] 콘솔·페이지 오류 없음(전체 세션)

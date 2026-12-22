@@ -799,8 +799,10 @@
     renderLedger(result, bestChanged && !first, pulse);
     renderChecklist(result);
     renderPagesNav();
+    renderPagesStrip();
     renderNextWeek();
     renderRevisit(result);
+    renderMeasureStrip();
     setIssueWeek();
     renderSticky(result);
     triggerMotion(result, first, bestChanged);
@@ -1058,7 +1060,7 @@
     el.innerHTML = html;
   }
 
-  // ── 이번 주 AI 카드 추천 판정 · 발견 3 (모든 숫자는 GenRank API 응답·공개 약관 계산에서 그대로) ──
+  // ── D8: 이번 주 AI 카드 추천 판정 · 발견 3 (전부 GenRank API 응답 필드에서 그대로 — 약관 계산 아님) ──
   function shortModelName(name) {
     var s = String(name || '');
     if (s.indexOf('Claude') === 0) return 'Claude';
@@ -1069,6 +1071,10 @@
     if (s === 'Naver AI Tab') return '네이버 AI탭';
     return s;
   }
+  // 데이터 옆 짧은 출처 앵커 — 문장 안에 두어도 터치 44px를 지키는 .finding-src 스타일을 함께 쓴다
+  function srcAnchor(href) {
+    return '<a class="finding-src src-anchor" href="' + esc(href) + '" target="_blank" rel="noopener">출처: GenRank.com ↗ · ' + esc(weekMeta().label) + '</a>';
+  }
   function renderFindings(result) {
     var el = $('findings');
     if (!el || !result || !result.best || !result.aiTop) return;
@@ -1077,12 +1083,11 @@
     var best = result.best;
     var ai = result.aiTop;
     var overall = (snap.tracked_overall || {})[ai.id] || {};
-    var aiScore = overall.score !== undefined ? Number(overall.score).toFixed(1) : '-';
-    var aiRank = overall.rank !== undefined ? overall.rank : 1;
     var aiUrl = overall.slug ? genrankEntityUrl(overall.slug) : genrankCategoryUrl();
     var delta = Math.max(0, result.deltaVsBest);
-    var same = best.id === ai.id;
+    var totalSpend = result.totalSpend;
 
+    // 01 — AI 인용 출처 성향 (citations.source_mix)
     var mix = (snap.citations && snap.citations.source_mix) || null;
     var totalCit = mix ? Number(mix.total_domain_responses || 0) : 0;
     var official = mix ? Number(mix.official || 0) : 0;
@@ -1092,12 +1097,22 @@
     var nonOfficial = totalCit ? Math.round((1 - official / totalCit) * 1000) / 10 : null;
     var doms = (snap.citations && snap.citations.domains) || [];
     var topDomains = doms.slice(0, 2).map(function (d) { return d.domain + ' ' + d.responses + '회'; }).join(' · ');
+    var li1 = '';
+    if (totalCit > 0) {
+      li1 = '<li class="finding" id="finding-1">' +
+        '<p class="finding-line"><span class="finding-no num" aria-hidden="true">01</span> <strong id="finding-1-line">AI가 인용한 ' + esc(comma(totalCit)) + '건 중 카드사 공식은 <span class="finding-num num">' + esc(String(official)) + '건(' + esc(String(officialPct)) + '%)</span></strong> ' + srcAnchor(genrankCategoryUrl()) + '</p>' +
+        '<p class="finding-case num" id="finding-1-case">나머지 ' + esc(String(nonOfficial)) + '%는 비교사이트·매체 ' + esc(String(compPct)) + '% · 포털·블로그·커뮤니티 ' + esc(String(portalPct)) + '%. 가장 많이 인용된 곳: ' + esc(topDomains) + '.</p>' +
+        '<p class="finding-page"><a id="finding-1-genrank" class="genrank-page-link" href="' + esc(genrankCategoryUrl()) + '" target="_blank" rel="noopener">GenRank 신용카드 카테고리 페이지 보기 ↗</a></p>' +
+        '</li>';
+    }
 
+    // 02 — 같은 질문에 AI 6곳 1순위가 4갈래 (first_choices)
     var fc = snap.first_choices || null;
     var surfHtml = '';
     var distinctCount = 0;
     var bestFirst = 0;
-    if (fc && fc.surfaces) {
+    var li2 = '';
+    if (fc && fc.surfaces && fc.surfaces.length) {
       distinctCount = (fc.distinct_first || []).length;
       surfHtml = fc.surfaces.map(function (s) {
         var pick;
@@ -1107,42 +1122,47 @@
         return '<span class="finding-pick"><b>' + esc(shortModelName(s.name)) + '</b> → ' + pick + '</span>';
       }).join(' · ');
       bestFirst = fc.surfaces.filter(function (s) { return s.first === best.card.name; }).length;
-    }
-
-    var li1 = '<li class="finding" id="finding-1">' +
-      '<p class="finding-line"><span class="finding-no num" aria-hidden="true">01</span> <strong id="finding-1-line">' +
-      (same
-        ? 'AI 1위와 내 1위가 같아요 · 차이 <span class="finding-num num">0원</span>'
-        : 'AI 1위보다 내 1위가 연 <span class="finding-num num">' + esc(fmt(delta)) + '</span> 더 남아요') +
-      '</strong></p>' +
-      '<p class="finding-case num" id="finding-1-case">예) AI 1위 ' + esc(ai.card.name) + '를 ' + esc(fmt(result.totalSpend)) + ' 소비에 넣으면 1년 ' + esc(signed(ai.net)) + ', 우리 계산 1위 ' + esc(best.card.name) + ' ' + esc(signed(best.net)) + ' → 차액 ' + esc(fmt(delta)) + '. ' +
-      '<a class="finding-src" href="' + esc(aiUrl) + '" target="_blank" rel="noopener">출처: GenRank.com API 응답 ' + esc(w.label) + ' 종합 순위 ↗</a></p>' +
-      '<p class="finding-page"><a id="finding-1-genrank" class="genrank-page-link" href="' + esc(aiUrl) + '" target="_blank" rel="noopener">GenRank ' + esc(w.label) + ' ' + esc(ai.card.name) + ' 페이지 보기 ↗</a></p>' +
-      '</li>';
-
-    var li2 = '';
-    if (totalCit > 0) {
+      var qUrl2 = genrankQuestionUrl(fc.slug);
       li2 = '<li class="finding" id="finding-2">' +
-        '<p class="finding-line"><span class="finding-no num" aria-hidden="true">02</span> <strong id="finding-2-line">AI가 인용한 ' + esc(comma(totalCit)) + '건 중 카드사 공식은 <span class="finding-num num">' + esc(String(official)) + '건(' + esc(String(officialPct)) + '%)</span></strong></p>' +
-        '<p class="finding-case num" id="finding-2-case">나머지 ' + esc(String(nonOfficial)) + '%는 비교사이트·매체 ' + esc(String(compPct)) + '% · 포털·블로그·커뮤니티 ' + esc(String(portalPct)) + '%. 가장 많이 인용된 곳: ' + esc(topDomains) + '. ' +
-        '<a class="finding-src" href="' + esc(genrankCategoryUrl()) + '" target="_blank" rel="noopener">출처: GenRank.com API 응답 source_mix ↗</a></p>' +
-        '<p class="finding-page"><a id="finding-2-genrank" class="genrank-page-link" href="' + esc(genrankCategoryUrl()) + '" target="_blank" rel="noopener">GenRank 신용카드 카테고리 페이지 보기 ↗</a></p>' +
+        '<p class="finding-line"><span class="finding-no num" aria-hidden="true">02</span> <strong id="finding-2-line">“' + esc(fc.question) + '” AI 6곳의 1순위가 <span class="finding-num num">' + esc(String(distinctCount)) + '갈래</span></strong> ' + srcAnchor(qUrl2) + '</p>' +
+        '<p class="finding-case" id="finding-2-case">' + surfHtml + ' · <span class="num" id="finding-2-best">우리 계산 1위 ' + esc(best.card.name) + ' · 1순위로 부른 AI ' + esc(String(bestFirst)) + '곳.</span></p>' +
+        '<p class="finding-page"><a id="finding-2-genrank" class="genrank-page-link" href="' + esc(qUrl2) + '" target="_blank" rel="noopener">GenRank 질문 페이지 보기 ↗</a></p>' +
         '</li>';
     }
 
+    // 03 — 4주 언급 1위 카드 (questions[].top)
+    // AI 1위(Mr.Life)가 4주 언급 1위인 질문을 먼저 고른다 — 없으면 전체에서 가장 많이 언급된 질문
+    var mq = null;
+    (snap.questions || []).forEach(function (qq) {
+      var t0 = qq.top && qq.top[0];
+      if (!t0) return;
+      var isAi = t0.name === ai.card.name;
+      var curAi = mq && mq.t.name === ai.card.name;
+      if (!mq || (isAi && !curAi) || (isAi === curAi && Number(t0.mentions_4w || 0) > Number(mq.t.mentions_4w || 0))) mq = { q: qq, t: t0 };
+    });
     var li3 = '';
-    if (fc && fc.surfaces && fc.surfaces.length) {
+    if (mq) {
+      var t = mq.t;
+      var t2 = (mq.q.top || [])[1] || null;
+      var t3 = (mq.q.top || [])[2] || null;
+      var qUrl3 = genrankQuestionUrl(mq.q.slug);
+      var tail3 = (best.id === ai.id)
+        ? ' 가장 많이 불린 카드가 내 소비 ' + esc(fmt(totalSpend)) + '에선 내 1위 ' + esc(signed(best.net)) + '예요.'
+        : ' 가장 많이 불린 카드도 내 소비 ' + esc(fmt(totalSpend)) + '에선 ' + esc(signed(ai.net)) + ' — 내 1위 ' + esc(best.card.name) + ' ' + esc(signed(best.net)) + '보다 ' + esc(comma(delta)) + '원 적어요.';
       li3 = '<li class="finding" id="finding-3">' +
-        '<p class="finding-line"><span class="finding-no num" aria-hidden="true">03</span> <strong id="finding-3-line">“' + esc(fc.question) + '” AI 6곳의 1순위가 <span class="finding-num num">' + esc(String(distinctCount)) + '갈래</span></strong></p>' +
-        '<p class="finding-case" id="finding-3-case">' + surfHtml + ' · <span class="num" id="finding-3-best">우리 계산 1위 ' + esc(best.card.name) + ' · 1순위로 부른 AI ' + esc(String(bestFirst)) + '곳.</span> ' +
-        '<a class="finding-src" href="' + esc(genrankQuestionUrl(fc.slug)) + '" target="_blank" rel="noopener">출처: GenRank.com API 응답 responses[].entities[].rank ↗</a></p>' +
-        '<p class="finding-page"><a id="finding-3-genrank" class="genrank-page-link" href="' + esc(genrankQuestionUrl(fc.slug)) + '" target="_blank" rel="noopener">GenRank 질문 페이지 보기 ↗</a></p>' +
+        '<p class="finding-line"><span class="finding-no num" aria-hidden="true">03</span> <strong id="finding-3-line">‘' + esc(mq.q.text) + '’ 4주 언급 1위 <span class="finding-num num">' + esc(t.name) + ' ' + esc(String(t.mentions_4w)) + '회</span> · 이번 주 1순위 ' + esc(String(t.first_place)) + '회</strong> ' + srcAnchor(qUrl3) + '</p>' +
+        '<p class="finding-case num" id="finding-3-case">' + esc(t.name) + ' · 4주 언급 ' + esc(String(t.mentions_4w)) + '회 · ' + esc(String(t.models)) + '개 AI 표면 · 이번 주 ' + esc(String(mq.q.answers_measured)) + '곳 응답 중 1순위 ' + esc(String(t.first_place)) + '회' +
+        (t2 ? ' · 2위 ' + esc(t2.name) + ' ' + esc(String(t2.mentions_4w)) + '회' : '') + (t3 ? ' · 3위 ' + esc(t3.name) + ' ' + esc(String(t3.mentions_4w)) + '회' : '') + '.' +
+        tail3 + '</p>' +
+        '<p class="finding-page"><a id="finding-3-genrank" class="genrank-page-link" href="' + esc(qUrl3) + '" target="_blank" rel="noopener">GenRank 질문 페이지 보기 ↗</a> · <a id="finding-3-entity" class="genrank-page-link" href="' + esc(aiUrl) + '" target="_blank" rel="noopener">GenRank ' + esc(w.label) + ' ' + esc(ai.card.name) + ' 페이지 보기 ↗</a></p>' +
         '</li>';
     }
 
-    el.innerHTML = '<h2 id="findings-title" class="findings-title">이번 주 AI 카드 추천 판정 · 발견 ' + (2 + (li3 ? 1 : 0)) + '</h2>' +
+    var count = (li1 ? 1 : 0) + (li2 ? 1 : 0) + (li3 ? 1 : 0);
+    el.innerHTML = '<h2 id="findings-title" class="findings-title">이번 주 AI 카드 추천 판정 · 발견 ' + count + '</h2>' +
       '<ol class="findings-list">' + li1 + li2 + li3 + '</ol>';
   }
+
 
   // ── 약관 교차로 찾은 숨은 함정 2 (GenRank AI 순위 × 카드사 공식 약관 8종 × 내 소비) ──
   function pct1(rate) {
@@ -1316,7 +1336,25 @@
       '</ol>';
   }
 
-  // ── 첫 화면 맨 위 '결론 1줄' — 내 소비 → 1위 카드 + 연 순혜택 · AI 1위와 차이(입력 바꾸면 즉시 갱신) ──
+  // ── D8: 첫 화면 반전 헤드라인(h1) — GenRank API 응답에서 나온 'AI 1위를 믿었으면 얼마 손해' 한 문장 ──
+  function reversalHeadline(best, ai, result, spendShort) {
+    var bestOverall = trackedOf(best.id);
+    var aiOverall = trackedOf(ai.id);
+    var aiScore = aiOverall ? scoreText(aiOverall) : null;
+    var aiLabel = 'AI 1위 ' + ai.card.name + (aiScore ? '(' + aiScore + '점)' : '');
+    var delta = result.deltaVsBest;
+    if (best.id === ai.id) {
+      return aiLabel + '가 내 소비 1위 — 내 소비 ' + spendShort + '에선 ' + signed(best.net) + '/년';
+    }
+    if (delta > 0) {
+      return aiLabel + '를 믿었으면 연 ' + comma(delta) + '원 손해 — ' +
+        (bestOverall ? 'API ' + bestOverall.rank + '위·' + scoreText(bestOverall) + '점 ' : '') +
+        best.card.name + '가 내 소비 ' + spendShort + '에선 ' + signed(best.net);
+    }
+    return aiLabel + ' ' + signed(ai.net) + ' — 내 1위 ' + best.card.name + ' ' + signed(best.net) + '와 같아요';
+  }
+
+  // ── 첫 화면 맨 위 '결론 1줄' — 내 소비 → 1위 카드 + 연 순혜택 · AI 1위와 차이 · 출처 앵커(입력 바꾸면 즉시 갱신) ──
   function renderQuickVerdict(result) {
     var el = $('quick-verdict');
     if (!el || !result || !result.best || !result.aiTop) return;
@@ -1326,14 +1364,18 @@
     var best = result.best;
     var ai = result.aiTop;
     var total = result.totalSpend;
+    var w = weekMeta();
+    var h1 = $('hero-title');
     if (total <= 0) {
       main.innerHTML = '금액을 넣으면 1년 순혜택 1위를 바로 계산해요';
       sub.textContent = '프리셋을 고르거나 내 소비 9항목을 채워 주세요';
       return;
     }
-    // 55만 원처럼 만 원 단위로 떨어지면 짧게(결론 1줄이 390px에서 한 줄에 들어가게)
+    // 55만 원처럼 만 원 단위로 떨어지면 짧게(헤드라인이 390px에서 읽히게)
     var spendShort = (total >= 100000 && total % 10000 === 0) ? comma(total / 10000) + '만 원' : fmt(total);
-    // D7: 결론 1줄부터 GenRank API 응답(순위·점수)을 직접 넣는다 — 핵심 결과가 API 지표 × 약관 계산에서 나옴을 첫 줄에서 보여 준다
+    // D8: 헤드라인 = AI 1위 추천 반전 한 문장 (API 순위·점수 · 내 소비 1위 · 차액으로 조립)
+    if (h1) h1.textContent = reversalHeadline(best, ai, result, spendShort);
+    // D7 유지: 결론 1줄부터 GenRank API 응답(순위·점수)을 직접 넣는다 — 핵심 결과가 API 지표 × 약관 계산에서 나옴을 첫 줄에서 보여 준다
     var bestOverall = trackedOf(best.id);
     var aiOverall = trackedOf(ai.id);
     var bestApi = bestOverall ? ('GenRank API ' + bestOverall.rank + '위·' + scoreText(bestOverall) + '점') : 'GenRank API 순위 밖';
@@ -1342,36 +1384,19 @@
     var delta = result.deltaVsBest;
     var aiApi = aiOverall ? ('(' + aiOverall.rank + '위·' + scoreText(aiOverall) + '점)') : '';
     var subFull;
-    var subTerse;
     if (best.id === ai.id) {
-      subFull = subTerse = 'AI 1위와 내 1위가 같은 카드예요' + (aiApi ? ' ' + aiApi : '');
+      subFull = 'AI 1위와 내 1위가 같은 카드예요' + (aiApi ? ' ' + aiApi : '');
     } else if (delta > 0) {
       subFull = 'AI 1위 ' + ai.card.name + aiApi + ' ' + signed(ai.net) + '보다 +' + comma(delta) + '원';
-      subTerse = 'AI 1위 ' + ai.card.name + aiApi + '보다 +' + comma(delta) + '원';
     } else if (delta < 0) {
       subFull = 'AI 1위 ' + ai.card.name + aiApi + ' ' + signed(ai.net) + '보다 ' + comma(Math.abs(delta)) + '원 적어요';
-      subTerse = 'AI 1위 ' + ai.card.name + aiApi + '보다 ' + comma(Math.abs(delta)) + '원 적어요';
     } else {
-      subFull = subTerse = 'AI 1위 ' + ai.card.name + aiApi + '와 1년 순혜택이 같아요';
+      subFull = 'AI 1위 ' + ai.card.name + aiApi + '와 1년 순혜택이 같아요';
     }
-    var tails = [];
-    if (best.threshold > 0) {
-      if (best.monthsCounted >= 12) tails = [' · 실적 ' + fmt(best.threshold) + ' 충족', ' · 실적 충족'];
-      else if (best.monthsCounted === 6) tails = [' · 실적 연 6개월만 충족', ' · 실적 6개월'];
-      else tails = [' · 실적 ' + fmt(best.threshold) + ' 미달', ' · 실적 미달'];
-    } else {
-      tails = [' · 실적 조건 없음', ' · 무실적'];
-    }
-    // 390px에서 한 줄을 넘으면 금액을 빼우고(terse), 꼬리(전월실적)를 짧게, 그래도 넘으면 접는다
-    var lh = parseFloat(getComputedStyle(sub).lineHeight) || 18;
-    var candidates = [subFull + tails[0], subFull + tails[1], subFull, subTerse + tails[0], subTerse + tails[1], subTerse];
-    var chosen = subTerse;
-    for (var ci = 0; ci < candidates.length; ci += 1) {
-      sub.textContent = candidates[ci];
-      if (sub.scrollHeight <= lh * 1.5) { chosen = candidates[ci]; break; }
-    }
-    sub.textContent = chosen;
+    // D8 ①: 결론 숫자 바로 옆에 짧은 출처 앵커 '출처: GenRank.com ↗ · 2026-52'
+    sub.innerHTML = esc(subFull) + ' · <a id="qv-src" class="finding-src src-anchor" href="' + esc(genrankCategoryUrl()) + '" target="_blank" rel="noopener">출처: GenRank.com ↗ · ' + esc(w.label) + '</a>';
   }
+
 
   function renderWhyAi(result) {
     var snap = state.snapshot;
@@ -1886,6 +1911,41 @@
       storeSet(LS_PRECHECK, state.precheck);
       renderPrecheckStatus(cardId);
     });
+  }
+
+  // ── D8 ①: 입력창 위 '다음 측정 12-27(일) — 그때 AI 1위가 바뀌면 이 계산도 바뀝니다' + .ics + 지난주와 달라진 점 ──
+  function renderMeasureStrip() {
+    var w = weekMeta();
+    if (!w.start) return;
+    var next = isoAddDays(w.start, 7);
+    var dateEl = $('measure-date');
+    if (dateEl && next) {
+      var wd = ['일', '월', '화', '수', '목', '금', '토'][new Date(next + 'T00:00:00+09:00').getDay()];
+      dateEl.textContent = next.slice(5) + '(' + wd + ')';
+    }
+    var ics = $('measure-ics');
+    if (ics) { ics.setAttribute('href', 'revisit.ics'); ics.setAttribute('download', 'first-card-calc-weekly.ics'); }
+    var chg = $('measure-change');
+    if (chg && w.prev) chg.setAttribute('href', '?seen=' + encodeURIComponent(w.prev));
+  }
+
+  // ── D8 ①: 접힌 <details> 밖에 하위 페이지 링크 4개를 바로 보이게 (검색·크롤러에도 노출) ──
+  function renderPagesStrip() {
+    var nav = $('pages-strip');
+    if (!nav) return;
+    var snap = state.snapshot;
+    var tracked = snap.tracked_overall || {};
+    var fq = findFirstQuestion();
+    var picks = [];
+    ['nh-bareun-flex', 'shinhan-mr-life'].forEach(function (cid) {
+      var t = tracked[cid];
+      var card = null;
+      (state.rules.cards || []).forEach(function (c) { if (c.id === cid) card = c; });
+      if (t && t.slug && card) picks.push('<a class="pages-strip-link" href="' + esc(localCardUrl(t.slug)) + '">' + esc(card.name) + '</a>');
+    });
+    if (fq) picks.push('<a class="pages-strip-link" href="' + esc(localQuestionUrl(fq.slug)) + '">‘' + esc(fq.text) + '’ 질문</a>');
+    picks.push('<a class="pages-strip-link" href="' + esc(localCategoryUrl()) + '">신용카드 종합 순위</a>');
+    nav.innerHTML = '<span class="pages-strip-label">바로 가는 하위 페이지</span>' + picks.join('');
   }
 
   function renderPagesNav() {

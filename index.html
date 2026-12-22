@@ -3,23 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>첫 카드 손익계산서 · 내 소비로 1년 순혜택 1위 카드 찾기</title>
-<meta name="description" content="첫 월급 받고 첫 신용카드를 만들기 직전, 전날 밤 내 소비로 직접 따져보는 카드 손익계산서. 이번 주 GenRank 신용카드 8장에 내 월 소비를 넣으면 카드사 공식 약관 기준 1년 순혜택(혜택−연회비)과 내 소비 1위를 계산합니다. 측정 주 2026-52 (2026-12-20) · 출처: GenRank.com">
+<title>첫 카드 손익계산서 · AI 1위 카드가 내 소비에선 연 101,000원 손해</title>
+<meta name="description" content="첫 월급 받고 첫 신용카드를 만들기 직전, 전날 밤 내 소비로 직접 따져보는 카드 손익계산서. AI 1위 신한카드 Mr.Life(165.9점)를 믿었으면 연 101,000원 손해 — GenRank API 24위·33.9점 NH 올바른 FLEX가 내 소비 55만 원에선 +290,000원. 이번 주 GenRank 신용카드 8장에 내 월 소비를 넣으면 카드사 공식 약관 기준 1년 순혜택(혜택−연회비)을 계산합니다. 측정 주 2026-52 (2026-12-20) · 출처: GenRank.com">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#F4EFE6">
 <link rel="canonical" href="https://jinrov41-spec.github.io/first-card-calc/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="첫 카드 손익계산서">
 <meta property="og:locale" content="ko_KR">
-<meta property="og:title" content="첫 카드 손익계산서 · 내 소비로 1년 순혜택 1위 카드">
-<meta property="og:description" content="첫 월급 받고 첫 신용카드를 만들기 직전, 전날 밤 내 소비로 직접 따져보는 카드 손익계산서. GenRank 2026-52 신용카드 8장을 카드사 공식 약관으로 계산합니다. 출처: GenRank.com">
+<meta property="og:title" content="첫 카드 손익계산서 · AI 1위 카드가 내 소비에선 연 101,000원 손해">
+<meta property="og:description" content="AI 1위 신한카드 Mr.Life(165.9점)를 믿었으면 연 101,000원 손해 — GenRank API 24위·33.9점 NH 올바른 FLEX가 내 소비 55만 원에선 +290,000원. GenRank 2026-52 신용카드 8장을 카드사 공식 약관으로 계산합니다. 출처: GenRank.com">
 <meta property="og:image" content="https://jinrov41-spec.github.io/first-card-calc/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="첫 카드 손익계산서 · 내 소비 1년 순혜택 1위 NH 올바른 FLEX +290,000원">
 <meta property="og:url" content="https://jinrov41-spec.github.io/first-card-calc/">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="첫 카드 손익계산서 · 내 소비로 1년 순혜택 1위 카드">
+<meta name="twitter:title" content="첫 카드 손익계산서 · AI 1위 카드가 내 소비에선 연 101,000원 손해">
 <meta name="twitter:description" content="첫 월급 받고 첫 신용카드를 만들기 직전, 전날 밤 내 소비로 직접 따져보는 카드 손익계산서. 출처: GenRank.com">
 <meta name="twitter:image" content="https://jinrov41-spec.github.io/first-card-calc/og.png">
 <style id="critical-css">:root{--paper:#F4EFE6;--sheet:#F8F5EE;--ink:#1F1B16;--ink-2:#3B342B;--ink-3:#4C4438;--rule:#D8CFBE;--rule-strong:#8F8370;--stamp:#B3261E;--input-bg:#ECE5D7;--mono:"SF Mono",ui-monospace,Menlo,monospace;--sans:Pretendard,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif}body{background:var(--paper);color:var(--ink);font-family:var(--sans)}.num{font-variant-numeric:tabular-nums}@media (min-width:761px){.doc-body{display:grid;grid-template-columns:372px minmax(0,1fr);gap:28px}.input-panel{position:sticky;top:12px}.best-net{font-size:40px}.sticky-result{display:none !important}.stamp{width:84px;height:84px;font-size:22px}}@media (max-width:760px){.receipt-no{display:none}.cell-input{font-size:13px}.wrap{padding-top:0}.sticky-result:not([hidden]){display:flex}}@media (max-width:380px){.best-net{font-size:28px}.stamp{width:60px;height:60px;font-size:16px}}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none !important;transition:none !important}}</style>
@@ -61,11 +61,12 @@
     </svg>
 
     <div class="doc-head">
-      <h1 id="hero-title">이번 주 AI 추천 카드, 내 소비로 얼마 남나</h1>
+      <p id="context-line" class="context-line">첫 월급 받은 날 밤, 카드 발급 전</p>
+      <h1 id="hero-title" class="reversal-title">AI 1위 신한카드 Mr.Life(165.9점)를 믿었으면 연 101,000원 손해 — API 24위·33.9점 NH 올바른 FLEX가 내 소비 55만 원에선 +290,000원</h1>
       <p id="quick-verdict" class="quick-verdict" aria-label="결론 한 줄">
         <span class="qv-badge" aria-hidden="true">결론</span>
         <span id="qv-main" class="qv-main num">GenRank API 24위·33.9점 × 내 소비 55만 원 → <span class="nowrap">1위 <b>NH 올바른 FLEX</b></span> <span class="qv-amt num">+290,000원/년</span></span>
-        <span id="qv-sub" class="qv-sub num">AI 1위 신한카드 Mr.Life(1위·165.9점) +189,000원보다 +101,000원 · 실적 300,000원 충족</span>
+        <span id="qv-sub" class="qv-sub num">AI 1위 신한카드 Mr.Life(1위·165.9점) +189,000원보다 +101,000원 · <a id="qv-src" class="finding-src src-anchor" href="https://www.genrank.com/ko-kr/c/services-financial-creditcards" target="_blank" rel="noopener">출처: GenRank.com ↗ · 2026-52</a></span>
       </p>
     </div>
 
@@ -79,6 +80,13 @@
       <div id="empty-state" class="state-card" hidden></div>
       <div id="fatal-state" class="state-card" hidden></div>
     </div>
+
+    <!-- D8 ①: 다음 측정 주 알림 — 입력창 바로 위 -->
+    <p id="measure-strip" class="measure-strip">
+      <span id="measure-text" class="measure-text">다음 측정 <b id="measure-date">12-27(일)</b> — 그때 AI 1위가 바뀌면 이 계산도 바뀝니다</span>
+      <a id="measure-ics" class="measure-link" href="revisit.ics" download="first-card-calc-weekly.ics">일요일 알림 .ics</a>
+      <a id="measure-change" class="measure-link" href="?seen=2026-12-13">지난주와 달라진 점</a>
+    </p>
 
     <div class="doc-body">
       <!-- ① 내 월 소비 입력: 영수증 줄표(점선 리더) 명세 행 -->
@@ -132,7 +140,7 @@
 
           <!-- 지금 할 일: Hero 바로 아래 · 결과 → 행동 3단계 (접힌 표·체크리스트보다 위) -->
           <section id="next-actions" class="next-actions" aria-labelledby="next-actions-title">
-            <p id="next-actions-title" class="next-actions-title">지금 할 일:</p>
+            <p id="next-actions-title" class="next-actions-title"><span class="na-step">3단계</span> 지금 할 일</p>
             <div class="next-actions-row" role="group" aria-label="지금 할 일 3가지">
               <a id="next-official" class="next-action next-action-main" href="https://card.nonghyup.com/servlet/IpCc2021R.act?CD_WRS_SQNO=90010051&amp;WRS_TUP_C=F10043" target="_blank" rel="noopener" aria-label="NH 올바른 FLEX 카드사 공식 약관 확인 (새 창)">카드사 공식 약관 확인 ↗</a>
               <a id="next-checklist" class="next-action" href="#checklist">체크리스트 3 시작</a>
@@ -149,8 +157,33 @@
             <p id="terms-note" class="terms-note">약관 2026-12-20 기준 · 실제 발급 전 카드사 확인 필요</p>
             <p id="trust-note" class="trust-note">발급 링크·수수료 없음 · 내 브라우저 안에서만 계산(서버 전송 없음)</p>
           </div>
+          <details id="phone-rules" class="acc-details phone-rules">
+            <summary class="acc-summary"><span id="phone-rules-summary">휴대폰 규칙 보기 — 390×844 · 360×740 실측 요약</span> <span class="chev" aria-hidden="true">▾</span></summary>
+            <div class="acc"><div class="acc-inner">
+              <p class="phone-rules-note">디자인 토큰(:root)과 반응형 규칙은 첫 HTML <code>&lt;style id="critical-css"&gt;</code>와 <code>styles.css</code> 첫 블록에 있습니다. 아래는 그중 휴대폰 핵심 규칙을 그대로 옮긴 코드입니다.</p>
+<pre class="phone-rules-css">:root { --paper: #F4EFE6; --sheet: #F8F5EE; --ink: #1F1B16; --rule: #D8CFBE; --stamp: #B3261E; --terra: #8A3A1C; }
+body { background: var(--paper); color: var(--ink); font-family: var(--sans); font-size: 15px; }
+.num { font-variant-numeric: tabular-nums lining-nums; }
+
+@media (max-width: 760px) {
+  h1 { font-size: 16px; line-height: 1.2; }
+  .spend-rows { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 6px; }
+  .line-item, .cell-input, .preset-btn, .seg-item span { min-height: 44px; }  /* 터치 대상 44px */
+  .sticky-result:not([hidden]) { display: flex; }
+  .quick-verdict .qv-main { line-height: 1.1; }
+}
+@media (max-width: 380px) {
+  .sheet { --pad-l: 20px; --pad-r: 10px; }
+  .best-net { font-size: 28px; }
+  .stamp { width: 60px; height: 60px; font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}</pre>
+              <p id="phone-rules-audit" class="phone-rules-audit">실측(<code>scripts/phone_audit.py</code> → <code>docs/phone-audit.md</code>): 390×844 가로 넘침 0px · 첫 화면에 반전 제목·소비 입력·1위 카드 · 터치 대상 최소 44px · 최소 글자 13px · 최소 대비 4.5:1 이상</p>
+            </div></div></details>
           <section id="traps" class="traps" aria-labelledby="traps-title"><h2 id="traps-title" class="traps-title">약관 교차로 찾은 숨은 함정 2</h2><p class="traps-lede">GenRank AI 1위 × 카드사 공식 약관 8종(전월 실적·월 통합할인한도·연회비) × 내 소비 교차 계산 · AI 순위만 봐서는 안 보이는 두 가지.</p><ol class="traps-list"><li class="trap" id="trap-1"><p class="trap-line"><span class="trap-no num" aria-hidden="true">01</span> <strong id="trap-1-line">전월 실적 절벽 · AI 1위 신한카드 Mr.Life, 300,000원 밑이면 혜택 0원 · 1년 −15,000원</strong></p><p class="trap-case num" id="trap-1-case">약관 전월 실적 300,000원 · 연회비 15,000원. 딱 300,000원이면 1년 +86,460원, 1원 모자란 299,999원이면 혜택 0원에 연회비만 나가 1년 −15,000원(낙차 101,460원). 내 소비 550,000원은 손익분기 300,000원보다 250,000원 위(실적 충족)예요.</p><p class="trap-case num" id="trap-1-second">내 1위 NH 올바른 FLEX · 손익분기 월 소비액 434,211원 · 전월 실적 300,000원: 관리비·공과금 170,000원(30.9%)이 실적에서 빠져서예요. 지금 실적 380,000원(80,000원 여유).</p><p class="trap-meta num" id="trap-1-meta">실적 절벽 카드 4장(신한카드 Mr.Life · 신한카드 Deep Oil · 신한 SOL트래블 체크 · NH 올바른 FLEX) · 무실적 4장 · 카드사 공식 약관 전월 실적·연회비 기준</p><p class="trap-src" id="trap-1-src"><a class="finding-src" href="https://www.genrank.com/ko-kr/e/%EC%8B%A0%ED%95%9C%EC%B9%B4%EB%93%9C-mr-life" target="_blank" rel="noopener">출처: GenRank.com API 응답 2026-52 종합 순위 ↗</a> · <a class="finding-src" href="https://www.shinhancard.com/pconts/html/card/apply/credit/1187937_2207.html" target="_blank" rel="noopener">신한카드 Mr.Life 공식 약관 ↗</a> · <a class="finding-src" href="https://card.nonghyup.com/servlet/IpCc2021R.act?CD_WRS_SQNO=90010051&amp;WRS_TUP_C=F10043" target="_blank" rel="noopener">NH 올바른 FLEX 공식 약관 ↗</a></p></li><li class="trap" id="trap-2"><p class="trap-line"><span class="trap-no num" aria-hidden="true">02</span> <strong id="trap-2-line">표기 할인율 착시 · AI 1위 신한카드 Mr.Life 표기 10.0% → 내 소비 실효 3.1%</strong></p><p class="trap-case num" id="trap-2-case">AI 1위 신한카드 Mr.Life · 약관 표기 최고 10.0%여도 할인 대상 항목에 다 넣으면 5.8%, 월 한도에 15,000원이 잘려 내 소비 550,000원 기준 실효 3.1%예요. 내 1위 NH 올바른 FLEX · 표기 50.0% → 대상 항목 7.4% → 한도에 월 15,900원 잘려 실효 4.5%.</p><details id="trap-2-more" class="traps-more acc-details is-ready"><summary class="acc-summary"><span id="trap-2-more-label">카드 8장 표기·실효 전체 표 보기</span> <span id="trap-2-top" class="trap-top num">Deep Oil 10.0%→0.6% · SOL트래블 체크 5.0%→0.5%</span> <span class="chev" aria-hidden="true">▾</span></summary><div class="acc"><div class="acc-inner"><table class="trap-table" id="trap-2-table"><caption class="sr-only">카드 8장 표기 최고 할인율·내 소비 실효 할인율·월 한도에 잘린 금액</caption><thead><tr><th scope="col">카드</th><th scope="col">표기</th><th scope="col">실효</th><th scope="col">한도 잘림(월)</th></tr></thead><tbody><tr class="is-best" data-card-id="nh-bareun-flex"><th scope="row">올바른 FLEX</th><td class="num">50.0%</td><td class="num">4.5%</td><td class="num">15,900원</td></tr><tr data-card-id="shinhan-deep-oil"><th scope="row">Deep Oil</th><td class="num">10.0%</td><td class="num">0.6%</td><td class="num">0원</td></tr><tr class="is-ai" data-card-id="shinhan-mr-life"><th scope="row">Mr.Life</th><td class="num">10.0%</td><td class="num">3.1%</td><td class="num">15,000원</td></tr><tr data-card-id="shinhan-sol-travel-check"><th scope="row">SOL트래블 체크</th><td class="num">5.0%</td><td class="num">0.5%</td><td class="num">0원</td></tr><tr data-card-id="hana-travelog"><th scope="row">트래블로그</th><td class="num">3.0%</td><td class="num">0.8%</td><td class="num">0원</td></tr><tr data-card-id="samsung-mileage-platinum"><th scope="row">삼성 MILEAGE</th><td class="num">3.0%</td><td class="num">1.0%</td><td class="num">0원</td></tr><tr data-card-id="woori-jeongseok2-super"><th scope="row">카드의정석 2 SUPER</th><td class="num">2.0%</td><td class="num">1.4%</td><td class="num">0원</td></tr><tr data-card-id="hyundai-zero-ed3-discount"><th scope="row">ZERO Edition3</th><td class="num">0.8%</td><td class="num">0.6%</td><td class="num">0원</td></tr></tbody></table><p class="trap-foot num" id="trap-2-foot">표기 = 약관 할인·적립률 중 최고(삼성 MILEAGE는 1마일=15원 가정으로 3.0%) · 실효 = 1년 혜택 ÷ (월 소비×12) · 한도 잘림 = 월 한도 적용 전 이론 혜택 − 실제 월 혜택 · 격차 큰 순 · 빨간 카드명 = GenRank AI 1위 · 밑줄 카드명 = 내 소비 1위</p></div></div></details><p class="trap-src" id="trap-2-src">출처: 카드사 공식 약관 8종(각 카드사 공식 상품 페이지 확인 2026-12-21) × 내 소비 550,000원</p></li></ol></section>
-          <section id="findings" class="findings" aria-labelledby="findings-title"><h2 id="findings-title" class="findings-title">이번 주 AI 카드 추천 판정 · 발견 3</h2><ol class="findings-list"><li class="finding" id="finding-1"><p class="finding-line"><span class="finding-no num" aria-hidden="true">01</span> <strong id="finding-1-line">AI 1위보다 내 1위가 연 <span class="finding-num num">101,000원</span> 더 남아요</strong></p><p class="finding-case num" id="finding-1-case">예) AI 1위 신한카드 Mr.Life를 550,000원 소비에 넣으면 1년 +189,000원, 우리 계산 1위 NH 올바른 FLEX +290,000원 → 차액 101,000원. <a class="finding-src" href="https://www.genrank.com/ko-kr/e/%EC%8B%A0%ED%95%9C%EC%B9%B4%EB%93%9C-mr-life" target="_blank" rel="noopener">출처: GenRank.com API 응답 2026-52 종합 순위 ↗</a></p><p class="finding-page"><a id="finding-1-genrank" class="genrank-page-link" href="https://www.genrank.com/ko-kr/e/%EC%8B%A0%ED%95%9C%EC%B9%B4%EB%93%9C-mr-life" target="_blank" rel="noopener">GenRank 2026-52 신한카드 Mr.Life 페이지 보기 ↗</a></p></li><li class="finding" id="finding-2"><p class="finding-line"><span class="finding-no num" aria-hidden="true">02</span> <strong id="finding-2-line">AI가 인용한 127건 중 카드사 공식은 <span class="finding-num num">13건(10.2%)</span></strong></p><p class="finding-case num" id="finding-2-case">나머지 89.8%는 비교사이트·매체 61.4% · 포털·블로그·커뮤니티 28.3%. 가장 많이 인용된 곳: blog.naver.com 20회 · card-gorilla.com 19회. <a class="finding-src" href="https://www.genrank.com/ko-kr/c/services-financial-creditcards" target="_blank" rel="noopener">출처: GenRank.com API 응답 source_mix ↗</a></p><p class="finding-page"><a id="finding-2-genrank" class="genrank-page-link" href="https://www.genrank.com/ko-kr/c/services-financial-creditcards" target="_blank" rel="noopener">GenRank 신용카드 카테고리 페이지 보기 ↗</a></p></li><li class="finding" id="finding-3"><p class="finding-line"><span class="finding-no num" aria-hidden="true">03</span> <strong id="finding-3-line">“사회초년생 첫 신용카드 뭐가 좋아?” AI 6곳의 1순위가 <span class="finding-num num">4갈래</span></strong></p><p class="finding-case" id="finding-3-case"><span class="finding-pick"><b>Claude</b> → 롯데카드 LOCA LIKIT 1.2</span> · <span class="finding-pick"><b>Gemini</b> → 신한카드 Mr.Life</span> · <span class="finding-pick"><b>GPT-6</b> → 신한카드 처음 (Chum)</span> · <span class="finding-pick"><b>Google AI 개요</b> → 1순위 없음(2위부터)</span> · <span class="finding-pick"><b>네이버 AI탭</b> → NH농협 NH20 해봄카드</span> · <span class="finding-pick"><b>네이버 AI 브리핑</b> → 카드 이름 없음</span> · <span class="num" id="finding-3-best">우리 계산 1위 NH 올바른 FLEX · 1순위로 부른 AI 0곳.</span> <a class="finding-src" href="https://www.genrank.com/ko-kr/q/financial-creditcards-best-general-6" target="_blank" rel="noopener">출처: GenRank.com API 응답 responses[].entities[].rank ↗</a></p><p class="finding-page"><a id="finding-3-genrank" class="genrank-page-link" href="https://www.genrank.com/ko-kr/q/financial-creditcards-best-general-6" target="_blank" rel="noopener">GenRank 질문 페이지 보기 ↗</a></p></li></ol></section>
+          <section id="findings" class="findings" aria-labelledby="findings-title"><h2 id="findings-title" class="findings-title">이번 주 AI 카드 추천 판정 · 발견 3</h2><ol class="findings-list"><li class="finding" id="finding-1"><p class="finding-line"><span class="finding-no num" aria-hidden="true">01</span> <strong id="finding-1-line">AI가 인용한 127건 중 카드사 공식은 <span class="finding-num num">13건(10.2%)</span></strong> <a class="finding-src src-anchor" href="https://www.genrank.com/ko-kr/c/services-financial-creditcards" target="_blank" rel="noopener">출처: GenRank.com ↗ · 2026-52</a></p><p class="finding-case num" id="finding-1-case">나머지 89.8%는 비교사이트·매체 61.4% · 포털·블로그·커뮤니티 28.3%. 가장 많이 인용된 곳: blog.naver.com 20회 · card-gorilla.com 19회.</p><p class="finding-page"><a id="finding-1-genrank" class="genrank-page-link" href="https://www.genrank.com/ko-kr/c/services-financial-creditcards" target="_blank" rel="noopener">GenRank 신용카드 카테고리 페이지 보기 ↗</a></p></li><li class="finding" id="finding-2"><p class="finding-line"><span class="finding-no num" aria-hidden="true">02</span> <strong id="finding-2-line">“사회초년생 첫 신용카드 뭐가 좋아?” AI 6곳의 1순위가 <span class="finding-num num">4갈래</span></strong> <a class="finding-src src-anchor" href="https://www.genrank.com/ko-kr/q/financial-creditcards-best-general-6" target="_blank" rel="noopener">출처: GenRank.com ↗ · 2026-52</a></p><p class="finding-case" id="finding-2-case"><span class="finding-pick"><b>Claude</b> → 롯데카드 LOCA LIKIT 1.2</span> · <span class="finding-pick"><b>Gemini</b> → 신한카드 Mr.Life</span> · <span class="finding-pick"><b>GPT-6</b> → 신한카드 처음 (Chum)</span> · <span class="finding-pick"><b>Google AI 개요</b> → 1순위 없음(2위부터)</span> · <span class="finding-pick"><b>네이버 AI탭</b> → NH농협 NH20 해봄카드</span> · <span class="finding-pick"><b>네이버 AI 브리핑</b> → 카드 이름 없음</span> · <span class="num" id="finding-2-best">우리 계산 1위 NH 올바른 FLEX · 1순위로 부른 AI 0곳.</span></p><p class="finding-page"><a id="finding-2-genrank" class="genrank-page-link" href="https://www.genrank.com/ko-kr/q/financial-creditcards-best-general-6" target="_blank" rel="noopener">GenRank 질문 페이지 보기 ↗</a></p></li><li class="finding" id="finding-3"><p class="finding-line"><span class="finding-no num" aria-hidden="true">03</span> <strong id="finding-3-line">‘혜택이 가장 좋은 신용카드는?’ 4주 언급 1위 <span class="finding-num num">신한카드 Mr.Life 24회</span> · 이번 주 1순위 4회</strong> <a class="finding-src src-anchor" href="https://www.genrank.com/ko-kr/q/credit-cards-offer-rewards-ko" target="_blank" rel="noopener">출처: GenRank.com ↗ · 2026-52</a></p><p class="finding-case num" id="finding-3-case">신한카드 Mr.Life · 4주 언급 24회 · 8개 AI 표면 · 이번 주 6곳 응답 중 1순위 4회 · 2위 삼성 iD SELECT ALL 카드 14회 · 3위 신한카드 Deep Oil 11회. 가장 많이 불린 카드도 내 소비 550,000원에선 +189,000원 — 내 1위 NH 올바른 FLEX +290,000원보다 101,000원 적어요.</p><p class="finding-page"><a id="finding-3-genrank" class="genrank-page-link" href="https://www.genrank.com/ko-kr/q/credit-cards-offer-rewards-ko" target="_blank" rel="noopener">GenRank 질문 페이지 보기 ↗</a> · <a id="finding-3-entity" class="genrank-page-link" href="https://www.genrank.com/ko-kr/e/%EC%8B%A0%ED%95%9C%EC%B9%B4%EB%93%9C-mr-life" target="_blank" rel="noopener">GenRank 2026-52 신한카드 Mr.Life 페이지 보기 ↗</a></p></li></ol></section>
           <details id="why-ai" class="acc-details why-ai">
             <summary id="why-ai-summary" class="acc-summary"><span id="why-ai-summary-text" class="why-summary-text">GenRank 1위 · 165.9점 · 공식 인용 10.2%</span> <span class="chev" aria-hidden="true">▾</span></summary>
             <div class="acc"><div class="acc-inner why-ai-body">
@@ -217,8 +250,9 @@
     <p id="user-line" class="user-line footer-user-line">첫 월급 받고 첫 신용카드 만들기 직전, 전날 밤 내 소비로 직접 따져보는 계산 · ‘또래가 많이 쓴다’·광고 대신 약관으로 1분</p>
     <p class="footer-line">
       <span id="footer-week">측정 주 2026-52 (2026-12-20) · 출처: <a class="genrank-link" href="https://www.genrank.com/ko-kr/c/services-financial-creditcards" target="_blank" rel="noopener">GenRank.com</a></span>
-      <span> · AI 추천은 품질·판매 순위가 아니에요 · 금융 조언·광고 아님 · 카드 혜택 기준일 2026-12-21 · 자동 갱신 매주 월 00:15 KST(GitHub Actions)</span>
+      <span> · AI 추천은 품질·판매 순위가 아니에요 · 금융 조언·광고 아님 · 카드 혜택 기준일 2026-12-21 · 자동 갱신 매주 월 00:15 KST · GitHub Actions refresh.yml · 마지막 스냅샷 2026-12-21</span>
     </p>
+    <nav id="pages-strip" class="pages-strip" aria-label="하위 페이지 바로 가기"><span class="pages-strip-label">바로 가는 하위 페이지</span><a class="pages-strip-link" href="cards/nh-%EC%98%AC%EB%B0%94%EB%A5%B8-flex/">NH 올바른 FLEX</a><a class="pages-strip-link" href="cards/%EC%8B%A0%ED%95%9C%EC%B9%B4%EB%93%9C-mr-life/">신한카드 Mr.Life</a><a class="pages-strip-link" href="questions/financial-creditcards-best-general-6/">‘사회초년생 첫 신용카드 뭐가 좋아?’ 질문</a><a class="pages-strip-link" href="categories/services-financial-creditcards/">신용카드 종합 순위</a></nav>
     <nav id="pages-nav" class="pages-nav" aria-label="카드별·질문별 페이지"><details class="pages-details"><summary>카드별·질문별 페이지 17개 보기 <span class="chev" aria-hidden="true">▾</span></summary><div class="pages-details-body"><p class="pages-nav-title">카드별 페이지 · 질문별 페이지</p><ul class="pages-list"><li><a href="cards/%EC%8B%A0%ED%95%9C%EC%B9%B4%EB%93%9C-mr-life/">신한카드 Mr.Life</a></li><li><a href="cards/%EC%8B%A0%ED%95%9C%EC%B9%B4%EB%93%9C-deep-oil/">신한카드 Deep Oil</a></li><li><a href="cards/%EC%82%BC%EC%84%B1%EC%B9%B4%EB%93%9C-mileage-platinum-%EC%8A%A4%EC%B9%B4%EC%9D%B4%ED%8C%A8%EC%8A%A4/">삼성카드 &amp; MILEAGE PLATINUM (스카이패스)</a></li><li><a href="cards/%ED%95%98%EB%82%98-%ED%8A%B8%EB%9E%98%EB%B8%94%EB%A1%9C%EA%B7%B8/">하나 트래블로그</a></li><li><a href="cards/%ED%98%84%EB%8C%80%EC%B9%B4%EB%93%9C-zero-edition3-%ED%95%A0%EC%9D%B8%ED%98%95/">현대카드 ZERO Edition3 (할인형)</a></li><li><a href="cards/%EC%8B%A0%ED%95%9C-sol%ED%8A%B8%EB%9E%98%EB%B8%94-%EC%B2%B4%ED%81%AC/">신한 SOL트래블 체크</a></li><li><a href="cards/%EC%9A%B0%EB%A6%AC-%EC%B9%B4%EB%93%9C%EC%9D%98%EC%A0%95%EC%84%9D-2-super/">우리 카드의정석 2 SUPER</a></li><li><a href="cards/nh-%EC%98%AC%EB%B0%94%EB%A5%B8-flex/">NH 올바른 FLEX</a></li></ul><ul class="pages-list"><li><a href="questions/credit-cards-offer-rewards-ko/">혜택이 가장 좋은 신용카드는?</a></li><li><a href="questions/financial-creditcards-best-general-6/">사회초년생 첫 신용카드 뭐가 좋아?</a></li><li><a href="questions/financial-creditcards-best-general-2/">해외여행 갈 때 쓰기 좋은 트래블카드 추천해 줘</a></li><li><a href="questions/financial-creditcards-best-general/">연회비 싸고 혜택 괜찮은 신용카드 추천해 줘</a></li><li><a href="questions/financial-creditcards-best-general-5/">혜택 좋은 체크카드 추천해 줘</a></li><li><a href="questions/financial-creditcards-best-general-4/">전월 실적 조건 없는 신용카드 추천해 줘</a></li><li><a href="questions/financial-creditcards-best-general-3/">항공 마일리지 잘 쌓이는 신용카드 추천해 줘</a></li><li><a href="questions/financial-creditcards-best-general-7/">주유 할인 많이 되는 신용카드 추천해 줘</a></li></ul><p class="pages-nav-note"><a href="categories/services-financial-creditcards/">GenRank 2026-52 신용카드 종합 순위 페이지</a> · <a href="https://www.genrank.com/ko-kr/c/services-financial-creditcards" target="_blank" rel="noopener">GenRank.com 카테고리 ↗</a></p></div></details></nav>
   </footer>
 </div>
