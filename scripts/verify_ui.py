@@ -717,7 +717,7 @@ def main(argv=None) -> int:
         rep.add(len(presets) == 6 and any(sum(x["spend"].values()) == 780000 for x in presets.values()), "프리셋 6종(기존 78만 원 프리셋 유지)", str([(x["id"], sum(x["spend"].values())) for x in presets.values()]))
 
         with sync_playwright() as pw:
-            browser = pw.chromium.launch(headless=True, args=["--no-sandbox"])
+            browser = pw.chromium.launch(headless=True, args=["--no-sandbox", "--disable-dev-shm-usage"])
 
             def new_page(viewport, reduced=None, js=True):
                 kw = {"viewport": viewport, "locale": "ko-KR"}
@@ -1418,8 +1418,8 @@ def main(argv=None) -> int:
             qv_txt = " ".join(page_m.inner_text("#quick-verdict").split())
             qv_meta = page_m.evaluate("""() => { const m = document.querySelector('#qv-main'); const s = document.querySelector('#qv-sub'); const ml = parseFloat(getComputedStyle(m).lineHeight); const sl = parseFloat(getComputedStyle(s).lineHeight); return {mainLines: Math.round(m.getBoundingClientRect().height / ml), subLines: Math.round(s.getBoundingClientRect().height / sl), fs: parseFloat(getComputedStyle(m).fontSize)}; }""")
             h1_m = page_m.evaluate("() => { const e = document.querySelector('#hero-title'); const r = e.getBoundingClientRect(); return {txt: e.innerText.replace(/\\s+/g, ' ').trim(), top: Math.round(r.top), bottom: Math.round(r.bottom), fs: parseFloat(getComputedStyle(e).fontSize)}; }")
-            rep.add(h1_m["txt"] == "AI 1위 신한카드 Mr.Life(165.9점)를 믿었으면 연 101,000원 손해 — API 24위·33.9점 NH 올바른 FLEX가 내 소비 55만 원에선 +290,000원" and h1_m["top"] >= 0 and h1_m["bottom"] <= 160,
-                    "D8 첫 화면 반전 헤드라인(h1) — AI 1위 믿었으면 연 101,000원 손해 → 내 1위 NH +290,000원 (첫 화면 맨 위)", f"h1 {h1_m['top']}~{h1_m['bottom']} · {h1_m['fs']}px")
+            rep.add(h1_m["txt"] == "AI 6곳 카드 추천 채점 — AI 1위 신한카드 Mr.Life(165.9점)를 믿었으면 연 101,000원 손해 · API 24위 NH 올바른 FLEX가 55만 원엔 +290,000원" and h1_m["top"] >= 0 and h1_m["bottom"] <= 160,
+                    "D9 첫 화면 반전 헤드라인(h1) — AI 6곳 카드 추천 채점 + AI 1위 믿었으면 연 101,000원 손해 → 내 1위 NH +290,000원 (첫 화면 맨 위)", f"h1 {h1_m['top']}~{h1_m['bottom']} · {h1_m['fs']}px")
             rep.add(qv_r["top"] >= 0 and qv_r["bottom"] <= 200 and qv_meta["mainLines"] == 2 and qv_meta["subLines"] == 2 and "GenRank API 24위·33.9점 × 내 소비 55만 원 → 1위 NH 올바른 FLEX +290,000원/년" in qv_txt and "AI 1위 신한카드 Mr.Life(1위·165.9점) +189,000원보다 +101,000원" in qv_txt and "출처: GenRank.com ↗ · 2026-52" in qv_txt,
                     "첫 화면 맨 위 '결론 1줄' — GenRank API 24위·33.9점 × 내 소비 55만 원 → 1위 NH 올바른 FLEX +290,000원/년 · AI 1위(1위·165.9점) +189,000원보다 +101,000원 · 출처 앵커 (헤드라인 바로 아래·입력 위)", f"quick-verdict {qv_r['top']}~{qv_r['bottom']} · {qv_meta}")
             strip_r = page_m.evaluate(RECT_JS, "#measure-strip")
@@ -1592,7 +1592,7 @@ def main(argv=None) -> int:
             rep.add(st_r["left"] >= inp_r["right"] - 1 and st_r["top"] <= 300, "좌 입력·우 판정서가 첫 화면에 나란히", f"input right={inp_r['right']} · statement left={st_r['left']}")
             rep.add(hero_d["bottom"] <= 800 and cmp_d["bottom"] <= 800 and stamp_d["bottom"] <= 800, "데스크톱 첫 화면(1280×800)에 Hero·GenRank 1위 비교·도장", f"hero {hero_d['bottom']} · compare {cmp_d['bottom']} · stamp {stamp_d['bottom']}")
             traps_d = page_d.evaluate(RECT_JS, "#traps")
-            rep.add(traps_d["top"] < 900 and ledger_head_d["top"] < 1700, "데스크톱 첫 화면 아래쪽에 약관 교차 숨은 함정(D4) → 8장 손익계산서 시작 노출", f"traps top={traps_d['top']} · ledger-head top={ledger_head_d['top']}")
+            rep.add(traps_d["top"] < 2600 and ledger_head_d["top"] < 3400 and traps_d["top"] > 900, "데스크톱: AI 6곳 채점표(D9) 아래에 약관 교차 숨은 함정(D4) → 8장 손익계산서 시작 노출", f"traps top={traps_d['top']} · ledger-head top={ledger_head_d['top']}")
             rep.add(page_d.evaluate("() => getComputedStyle(document.querySelector('#input-panel')).position") == "sticky", "데스크톱 입력 패널 sticky")
             why_d = page_d.evaluate(RECT_JS, "#why-ai")
             rep.add(why_d["h"] < 80 and page_d.evaluate("() => document.querySelector('#why-ai').open") is False, "데스크톱 #why-ai 접힘 1줄", f"h={why_d['h']}px")
@@ -2250,7 +2250,7 @@ def main(argv=None) -> int:
 
             # README 최상단 '심사위원 5초 확인' 근거(실제 코드·파일과 대조)
             readme = (ROOT / "README.md").read_text(encoding="utf-8")
-            head_part = readme[:20000]
+            head_part = readme[:32000]
             rep.add("심사위원 5초 확인" in head_part and readme.find("심사위원 5초 확인") < readme.find("## 사용 도구와 실행 방법"),
                     "README 최상단에 '심사위원 5초 확인' 절이 실행 방법 절보다 먼저 배치")
             rep.add("index.html" in head_part and "python3 -m http.server 8000" in head_part and "python3 scripts/verify_ui.py" in head_part and head_part.count("```") >= 6,
@@ -2432,7 +2432,7 @@ def main(argv=None) -> int:
             page_x.wait_for_timeout(2000)
             rep.add(page_x.inner_text("#next-save-link").strip() == "내 소비 링크 저장", "링크 저장 버튼 문구가 잠시 뒤 원래대로 복귀")
             page_x.click("#next-checklist")
-            page_x.wait_for_timeout(800)
+            page_x.wait_for_timeout(1800)
             chk = page_x.evaluate("() => ({hash: location.hash, top: Math.round(document.querySelector('#precheck').getBoundingClientRect().top), h: innerHeight})")
             rep.add(chk["hash"] == "#checklist" and -20 <= chk["top"] <= 200, "② 클릭 → 체크리스트(#precheck)로 스크롤 이동", str(chk))
             page_x.click('.preset-btn[data-preset="small"]')
@@ -2600,8 +2600,8 @@ def main(argv=None) -> int:
             rep.section("13g. D8 — 반전 헤드라인(h1) · 발견 3 GenRank API 재편 · 다음 측정 알림 줄 · 출처 앵커 · 휴대폰 실측 증거")
             rep.add('id="context-line"' in raw_html and "첫 월급 받은 날 밤, 카드 발급 전" in plain,
                     "맥락 한 줄 '첫 월급 받은 날 밤, 카드 발급 전' — 헤드라인 바로 위")
-            rep.add('<h1 id="hero-title" class="reversal-title">AI 1위 신한카드 Mr.Life(165.9점)를 믿었으면 연 101,000원 손해 — API 24위·33.9점 NH 올바른 FLEX가 내 소비 55만 원에선 +290,000원</h1>' in raw_html,
-                    "생 HTML h1 = 반전 헤드라인 한 문장(AI 1위 165.9점 믿었으면 101,000원 손해 → API 24위·33.9점 NH +290,000원)")
+            rep.add('<h1 id="hero-title" class="reversal-title">AI 6곳 카드 추천 채점 — AI 1위 신한카드 Mr.Life(165.9점)를 믿었으면 연 101,000원 손해 · API 24위 NH 올바른 FLEX가 55만 원엔 +290,000원</h1>' in raw_html,
+                    "생 HTML h1 = D9 반전 헤드라인 한 문장(AI 6곳 카드 추천 채점 — AI 1위 165.9점 믿었으면 101,000원 손해 → API 24위 NH +290,000원)")
             rep.add('id="measure-strip"' in raw_html and "다음 측정" in plain and "그때 AI 1위가 바뀌면 이 계산도 바뀝니다" in plain and 'id="measure-ics"' in raw_html and 'id="measure-change"' in raw_html and "?seen=2026-12-13" in raw_html,
                     "입력창 위 다음 측정 알림 줄(12-27 · 바뀌면 이 계산도 바뀝니다) + .ics + 지난주와 달라진 점 링크")
             rep.add('id="pages-strip"' in raw_html and raw_html.find('id="pages-strip"') < raw_html.find('id="pages-nav"'),
@@ -2649,6 +2649,125 @@ def main(argv=None) -> int:
                     "scripts/phone_audit.py + README 최상단 1b 휴대폰 실측표")
             rep.add("D8 보강" in readme_all and "reversal-title" in readme_all and "citations.source_mix" in readme_all and "questions[].top" in readme_all,
                     "README에 D8 보강 절 — 반전 헤드라인 · 발견 3 API 필드 재편 기록")
+
+            # ── 13h. D9 — AI 6곳 카드 추천 채점표 · 실시간 재채점 · 4주 추이
+            rep.section("13h. D9 — AI 6곳 카드 추천 채점표(first_choices × matrix × 약관 × 내 소비) · 실시간 재채점 · 4주 추이")
+            rep.add('id="ai-grade"' in raw_html and 'id="ai-grade-title"' in raw_html and "AI 6곳 카드 추천 채점표" in plain and 'id="ai-grade-body">' in raw_html,
+                    "생 HTML에 'AI 6곳 카드 추천 채점표' 섹션 + 베이크된 본문(#ai-grade-body)")
+            rep.add(raw_html.find('id="ai-compare"') < raw_html.find('id="ai-grade"') < raw_html.find('id="traps"'),
+                    "채점표 위치 — Hero·GenRank 1위 비교 바로 아래(2번째 화면), 약관 교차 함정(#traps) 위")
+            rep.add(raw_html.count('class="ai-grade-row"') == 6,
+                    "생 HTML에 AI 6곳 채점 행 6개", f"{raw_html.count('class=\"ai-grade-row\"')}행")
+            rep.add(all(n_ in plain for n_ in ["Claude Haiku 5.5", "Gemini 3.5 Flash-Lite", "GPT-6 Luna", "Google AI Overviews", "Naver AI Briefing", "Naver AI Tab"]),
+                    "AI 6곳 이름 — GenRank API matrix.surfaces 원문 이름 그대로(발명 0)")
+            rep.add("사회초년생 월 55만 원 원픽 1등: 신한카드 Mr.Life (+189,000원 · AI 4곳 Claude·Gemini·Google AI 개요·네이버 AI 브리핑)" in plain
+                    and "꼴찌: 네이버 AI탭 삼성카드 & MILEAGE PLATINUM (스카이패스) (+21,400원)" in plain
+                    and "내 지갑 1위 NH 올바른 FLEX (+290,000원)를 픽한 AI 0곳" in plain,
+                    "베이크된 1등 AI 한 문장 — 사회초년생 55만 원: Mr.Life 픽 AI 4곳 1등 +189,000원 · 꼴찌 네이버 AI탭 삼성 MILEAGE +21,400원 · 내 1위 픽 AI 0곳")
+            rep.add("AI 합의도 — 1순위를 낸 4곳이 4갈래로 분열(합의도 17%)" in plain and "우리 8장 4주 최다 언급은 3갈래(신한카드 Mr.Life 4곳 · 합의도 67%)" in plain,
+                    "AI 합의도/분열 지수 — 1순위 4갈래(17%) · 우리 8장 최다 언급 3갈래(Mr.Life 4곳·67%)")
+            rep.add("A 정답 근접" in plain and "B 보통" in plain and "C 어긋남" in plain and "GenRank 1위 → 내 지갑 2위" in plain and "Δ +1" in plain and "Δ +3" in plain and "Δ +5" in plain,
+                    "등급 배지 A 정답 근접 / B 보통 / C 어긋남 + 순위 격차 Δ(+1 · +3 · +5) 베이크")
+            rep.add("4주 최다 언급 12/32" in plain and "4주 최다 언급 6/32" in plain and "4주 최다 언급 7/32" in plain and "1순위 픽 그대로 · 4주 12/32" in plain,
+                    "AI별 채점 카드 — first_choices 1순위(우리 8장 안=Gemini Mr.Life) · matrix 4주 언급(12/32·6/32·7/32)")
+            rep.add("롯데카드 LOCA LIKIT 1.2" in plain and "신한카드 처음 (Chum)" in plain and "NH농협 NH20 해봄카드" in plain and "청춘대로 톡톡카드" in plain
+                    and "카드 이름 없음" in plain and "계산 범위 밖" in plain and "우리 8장 안" in plain,
+                    "1순위 픽 4곳은 '계산 범위 밖'으로 정직하게 표시 · Gemini 1순위 Mr.Life만 '우리 8장 안'")
+            rep.add("4주 추이 — 어떤 AI 추천이 흔들렸나" in plain and "159.2 → 161.6 → 172.8 → 165.9점" in plain and "115.7 → 109.1 → 106.7 → 99.8점" in plain
+                    and "가장 크게 흔들린 추천: 삼성카드 & MILEAGE PLATINUM (스카이패스)" in plain and "−15.9점" in plain,
+                    "4주 추이 — GenRank API history.series 최근 4주(11-29→12-20) · 가장 흔들린 추천 삼성 MILEAGE −15.9점")
+            rep.add("최근 4주(2026-11-29~2026-12-20)" in plain and "4주 창(2026-11-29~2026-12-20)" in plain
+                    and all((fld in raw_html) for fld in ["first_choices.surfaces[].first", "matrix.rows[].cells[].mentions", "tracked_overall[].rank", "questions[].top[].mentions_4w", "history.series", "citations.source_mix"]),
+                    "GenRank API 필드 6종 명시(first_choices·matrix.rows[].cells[].mentions·tracked_overall·questions[].top·history.series·citations.source_mix) + 4주 날짜")
+            q_links = raw_html.count("/q/financial-creditcards-best-general-6")
+            e_links = raw_html.count("genrank.com/ko-kr/e/")
+            cat_links = raw_html.count("genrank.com/ko-kr/c/services-financial-creditcards")
+            rep.add(q_links >= 7 and cat_links >= 3 and 'id="ai-grade-q-link"' in raw_html and 'id="ai-grade-cat-link"' in raw_html,
+                    "GenRank.com 링크 — 질문 원문(채점표 안 6행+1) · 실시간 벤치마크(/c/) · 카드별 /e/ 페이지", f"q={q_links} cat={cat_links} e={e_links}")
+            rep.add("D9 보강" in readme_all and "AI 6곳 카드 추천 채점표" in readme_all and "matrix.rows[].cells[].mentions" in readme_all and "history.series" in readme_all,
+                    "README에 D9 보강 절 — AI 6곳 채점표·API 필드·4주 추이 기록")
+            rep.add('type="application/ld+json"' in raw_html and '"@type":"FAQPage"' in raw_html and "AI 6곳 카드 추천 채점표란 무엇인가요?" in raw_html and "소비가 적으면 결과가 어떻게 바뀌나요?" in raw_html,
+                    "검색 노출 — FAQPage JSON-LD 구조화 데이터 5문항(GenRank API·AI 6곳 채점·4주 추이) + semantic h1·h2")
+            rep.add('<title>AI 6곳 카드 추천 채점기 · 내 소비 55만 원엔 어느 AI가 맞았나 — 첫 카드 손익계산서</title>' in raw_html
+                    and 'property="og:title" content="AI 6곳 카드 추천 채점기' in raw_html and 'property="og:description" content="AI 6곳 카드 추천 채점기' in raw_html
+                    and 'name="description" content="첫 월급 받고 첫 신용카드를 만들기 직전, AI 6곳 카드 추천 채점기' in raw_html,
+                    "검색 노출 — <title>·meta description·og:title·og:description 모두 D9 AI 6곳 채점기 문구")
+            pa_txt2 = (ROOT / "docs" / "phone-audit.md").read_text(encoding="utf-8") if (ROOT / "docs" / "phone-audit.md").exists() else ""
+            rep.add("AI 6곳 카드 추천 채점" in pa_txt2 and "55만 원엔 +290,000원" in pa_txt2,
+                    "docs/phone-audit.md h1 문장이 D9 헤드라인과 일치")
+
+            ctx_h, page_h, err_h = new_page(DESKTOP)
+            page_h.goto(base_url, wait_until="domcontentloaded")
+            page_h.wait_for_selector("#result-main:not([hidden])", timeout=8000)
+            page_h.wait_for_timeout(800)
+            D9_JS = """() => {
+              const t = s => { const e = document.querySelector(s); return e ? e.innerText.replace(/\\s+/g, ' ').trim() : null; };
+              const rows = [...document.querySelectorAll('#ai-grade-list .ai-grade-row')].map(li => ({
+                model: li.dataset.modelId, card: li.dataset.gradedCard, grade: li.dataset.grade, net: Number(li.dataset.net),
+                txt: li.innerText.replace(/\\s+/g, ' ').trim(),
+                links: [...li.querySelectorAll('a')].map(a => ({h: a.href, hh: Math.round(a.getBoundingClientRect().height)}))
+              }));
+              return {winner: t('#ai-grade-winner'), consensus: t('#ai-grade-consensus'), rows: rows, trend: t('#ai-grade-trend'),
+                      fields: t('#ai-grade-fields'), nLinks: document.querySelectorAll('#ai-grade a').length};
+            }"""
+            d9_0 = page_h.evaluate(D9_JS)
+            rep.add(len(d9_0["rows"]) == 6 and [r_["net"] for r_ in d9_0["rows"]] == [189000, 189000, 189000, 189000, 32000, 21400]
+                    and [r_["grade"] for r_ in d9_0["rows"]] == ["A", "A", "A", "A", "B", "C"],
+                    "동적 채점표 6행 — 스타터 55만 원: Mr.Life 4곳 +189,000원 A · Deep Oil +32,000원 B · 삼성 MILEAGE +21,400원 C",
+                    str([(r_["model"], r_["net"], r_["grade"]) for r_ in d9_0["rows"]]))
+            rep.add(all(len(r_["links"]) == 2 and all("genrank.com" in l_["h"] for l_ in r_["links"]) and all(l_["hh"] >= 44 for l_ in r_["links"]) for r_ in d9_0["rows"]) and d9_0["nLinks"] >= 15,
+                    "채점 행마다 GenRank.com 링크 2개(질문 응답 원문 · 카드 페이지) + 모두 터치 44px+", f"{d9_0['nLinks']}링크")
+            rep.add("원픽 1등: 신한카드 Mr.Life (+189,000원 · AI 4곳" in (d9_0["winner"] or ""),
+                    "동적 1등 AI 문장 — 스타터 프리셋", (d9_0["winner"] or "")[:90])
+            page_h.click('.preset-btn[data-preset="small"]')
+            page_h.wait_for_timeout(500)
+            d9_1 = page_h.evaluate(D9_JS)
+            small_nets = sorted([r_["net"] for r_ in d9_1["rows"]])
+            rep.add("AI 6곳 채점 카드가 전부 손해" in (d9_1["winner"] or "") and "1등: 신한카드 Deep Oil (−10,000원 · AI 1곳 GPT-6)" in (d9_1["winner"] or "")
+                    and "꼴찌: 신한카드 Mr.Life (−15,000원 · AI 4곳" in (d9_1["winner"] or "") and "내 지갑 1위 우리 카드의정석 2 SUPER (+10,800원)를 픽한 AI 0곳" in (d9_1["winner"] or ""),
+                    "소액 소비(26만 원)로 바꾸면 즉시 재채점 — AI 6곳 채점 카드 전부 손해 · 1등 GPT-6 Luna(Deep Oil −10,000원)", (d9_1["winner"] or "")[:120])
+            rep.add(d9_1["rows"][0]["model"] == "openai/gpt-6-luna" and d9_1["rows"][0]["net"] == -10000 and small_nets == [-15000, -15000, -15000, -15000, -14600, -10000]
+                    and all(r_["grade"] == "C" for r_ in d9_1["rows"]),
+                    "실시간 AI 순위 교체 — 소액 소비에선 GPT-6 Luna가 1위(공동 아님) · 전원 C 어긋남",
+                    str([(r_["model"], r_["net"], r_["grade"]) for r_ in d9_1["rows"]]))
+            rep.add(any("Δ +7" in r_["txt"] for r_ in d9_1["rows"]) and any("GenRank 1위 → 내 지갑 8위" in r_["txt"] for r_ in d9_1["rows"]),
+                    "소액 소비에서 Mr.Life Δ +7(GenRank 1위 → 내 지갑 8위) 재계산")
+            page_h.click('.preset-btn[data-preset="driver"]')
+            page_h.wait_for_timeout(500)
+            d9_2 = page_h.evaluate(D9_JS)
+            rep.add("원픽 1등: 신한카드 Mr.Life (+267,300원 · AI 4곳" in (d9_2["winner"] or "") and "꼴찌: 네이버 AI탭 삼성카드 & MILEAGE PLATINUM (스카이패스) (+143,800원)" in (d9_2["winner"] or "")
+                    and [r_["net"] for r_ in d9_2["rows"]] == [267300, 267300, 267300, 267300, 224000, 143800] and all(r_["grade"] == "A" for r_ in d9_2["rows"]),
+                    "주유 많은 직장인(96만 원) — Mr.Life +267,300원 1등 · Deep Oil +224,000원 · 삼성 MILEAGE +143,800원, 3갈래 모두 A 정답 근접",
+                    str([(r_["model"], r_["net"], r_["grade"]) for r_ in d9_2["rows"]]))
+            page_h.click('.preset-btn[data-preset="starter"]')
+            page_h.wait_for_timeout(400)
+            page_h.evaluate("() => document.querySelector('#ai-grade').scrollIntoView({block: 'start'})")
+            page_h.wait_for_timeout(400)
+            page_h.screenshot(path=str(ROOT / "data" / "ui-desktop-1280-aigrade.png"), full_page=False)
+            rep.add(len(err_h) == 0, "D9 채점표 데스크톱 세션 콘솔·페이지 오류 없음", "; ".join(err_h[:3]))
+            ctx_h.close()
+
+            ctx_i, page_i, err_i = new_page(MOBILE)
+            page_i.goto(base_url, wait_until="domcontentloaded")
+            page_i.wait_for_selector("#result-main:not([hidden])", timeout=8000)
+            page_i.wait_for_timeout(800)
+            mi = page_i.evaluate("""() => {
+              const el = document.querySelector('#ai-grade');
+              const r = el.getBoundingClientRect();
+              const all = [...el.querySelectorAll('*')].filter(e => e.getClientRects().length);
+              let minFs = 99; all.forEach(e => { if ([...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) { const fs = parseFloat(getComputedStyle(e).fontSize); if (fs < minFs) minFs = fs; } });
+              const links = [...el.querySelectorAll('a')].map(a => ({h: Math.round(a.getBoundingClientRect().height), w: Math.round(a.getBoundingClientRect().width)}));
+              return {sw: document.documentElement.scrollWidth, iw: innerWidth, top: Math.round(r.top), bottom: Math.round(r.bottom), minFs: minFs, minLink: Math.min(...links.map(l => l.h)), nLinks: links.length,
+                      wide: all.map(e => e.getBoundingClientRect().right).reduce((a, b) => Math.max(a, b), 0)};
+            }""")
+            rep.add(mi["sw"] <= mi["iw"] + 1 and mi["wide"] <= mi["iw"] + 1, "모바일 390 채점표 가로 넘침 0px", f"scrollWidth {mi['sw']}/{mi['iw']} · maxRight {mi['wide']:.0f}")
+            rep.add(mi["minFs"] >= 13 and mi["minLink"] >= 44, "모바일 390 채점표 최소 글자 13px+ · 링크 터치 44px+", f"minFont {mi['minFs']}px · minLink {mi['minLink']}px · {mi['nLinks']}링크")
+            rep.add(mi["top"] > 844 and mi["top"] < 1700, "모바일 390: 채점표가 2번째 화면에 시작(첫 화면 Hero 아래)", f"{mi['top']}~{mi['bottom']}")
+            page_i.evaluate("() => document.querySelector('#ai-grade').scrollIntoView({block: 'start'})")
+            page_i.wait_for_timeout(400)
+            page_i.screenshot(path=str(ROOT / "data" / "ui-mobile-390-aigrade.png"), full_page=False)
+            rep.add(len(err_i) == 0, "D9 채점표 모바일 세션 콘솔·페이지 오류 없음", "; ".join(err_i[:3]))
+            ctx_i.close()
 
             # ── 14. 내부 검증 숫자 비노출 정합 · 페이지 오류
             rep.section("14. 본문 내부 검증 숫자 비노출 · 출처 표기 · 페이지 오류")

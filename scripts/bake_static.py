@@ -20,7 +20,7 @@ INDEX = ROOT / "index.html"
 
 IDS = [
     "spend-rows", "spend-total",
-    "quick-verdict", "hero-card", "next-actions", "ai-compare", "traps", "findings", "why-ai",
+    "hero-title", "quick-verdict", "hero-card", "next-actions", "ai-compare", "ai-grade-body", "traps", "findings", "why-ai",
     "ledger-head", "ledger-legend", "ledger", "precheck-title", "precheck-list", "precheck-official", "precheck-status", "pages-nav", "pages-strip",
     "movers", "revisit-compare", "revisit-next", "source-list", "assumption-list",
     "rules-basis", "basis-disclaimer", "verify-line",
@@ -73,7 +73,7 @@ def main() -> int:
     captured: dict[str, str | None] = {}
     try:
         with sync_playwright() as pw:
-            b = pw.chromium.launch(headless=True, args=["--no-sandbox"])
+            b = pw.chromium.launch(headless=True, args=["--no-sandbox", "--disable-dev-shm-usage"])
             ctx = b.new_context(viewport={"width": 1280, "height": 800}, locale="ko-KR")
             p = ctx.new_page()
             p.goto(url, wait_until="domcontentloaded")

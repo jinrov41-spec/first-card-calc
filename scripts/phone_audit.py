@@ -130,7 +130,7 @@ def main(argv=None) -> int:
     errors = []
     try:
         with sync_playwright() as pw:
-            browser = pw.chromium.launch(headless=True, args=["--no-sandbox"])
+            browser = pw.chromium.launch(headless=True, args=["--no-sandbox", "--disable-dev-shm-usage"])
             for w, h in VIEWPORTS:
                 ctx = browser.new_context(viewport={"width": w, "height": h}, locale="ko-KR")
                 page = ctx.new_page()

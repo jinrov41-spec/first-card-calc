@@ -885,3 +885,47 @@ h1.reversal-title { font-size: 20px; line-height: 1.24; font-weight: 800; letter
 @media (min-width: 761px) {
   h1.reversal-title { font-size: 24px; line-height: 1.22; }
 }
+
+/* ── D9: AI 6곳 카드 추천 채점표 — first_choices × matrix × 약관 × 내 소비 ── */
+.ai-grade { margin-top: 4px; padding: 4px 0 2px; border-top: 1px dashed var(--rule); }
+.ai-grade-title { font-size: 14px; font-weight: 800; color: var(--ink); letter-spacing: -.01em; line-height: 1.35; }
+.ai-grade-sub { font-size: 13px; color: var(--ink-2); line-height: 1.45; word-break: keep-all; margin: 1px 0 2px; }
+.ai-grade-winner { font-size: 14px; font-weight: 800; color: var(--ink); line-height: 1.42; word-break: keep-all; margin: 2px 0 1px; }
+.ai-grade-consensus { font-size: 13px; color: var(--ink-2); line-height: 1.42; word-break: keep-all; margin: 0 0 2px; }
+.ag-lead { font-size: 13px; color: var(--ink-2); line-height: 1.45; }
+.ai-grade-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.ai-grade-row { padding: 3px 0 4px; border-bottom: 1px dotted var(--rule); }
+.ai-grade-row:last-child { border-bottom: 0; }
+.ag-top { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 5px; row-gap: 0; }
+.ag-rank { font-family: var(--mono); font-size: 13px; font-weight: 800; color: var(--ink); }
+.ag-name { font-size: 14px; font-weight: 800; color: var(--ink); letter-spacing: -.01em; }
+.ag-badge { display: inline-block; font-size: 13px; font-weight: 800; line-height: 1.25; padding: 1px 5px; border: 1.5px solid var(--rule-strong); border-radius: 2px; background: var(--sheet); color: var(--ink); white-space: nowrap; }
+.ag-badge.ag-a { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.ag-badge.ag-b { background: var(--sheet); color: var(--ink-2); border-color: var(--rule-strong); }
+.ag-badge.ag-c { background: var(--stamp-wash); color: var(--stamp); border-color: var(--stamp); }
+.ag-net { margin-left: auto; font-size: 15px; font-weight: 800; color: var(--ink); }
+.ag-net.neg { color: var(--stamp); }
+.ag-line { font-size: 13px; line-height: 1.5; color: var(--ink-2); word-break: keep-all; margin: 0; }
+.ag-k { display: inline-block; font-weight: 700; color: var(--ink-3); margin-right: 2px; }
+.ag-line b { color: var(--ink); font-weight: 700; }
+.ag-tag { font-size: 13px; font-weight: 600; color: var(--ink-3); }
+.ag-tag.ag-out { color: var(--stamp); font-weight: 700; }
+.ag-tag.ag-in { color: var(--ink); font-weight: 700; text-decoration: underline; text-decoration-color: var(--rule-strong); text-underline-offset: 2px; }
+.ag-gap { font-weight: 800; color: var(--ink); }
+.ag-gapnote { font-weight: 600; color: var(--ink-3); }
+.ag-src { font-size: 13px; }
+.ai-grade-trend { margin-top: 4px; padding-top: 3px; border-top: 1px dotted var(--rule-strong); }
+.ag-trend-title { font-size: 14px; font-weight: 800; color: var(--ink); line-height: 1.35; }
+.ag-trend-list { list-style: none; margin: 0; padding: 0; }
+.ag-trend-row { font-size: 13px; line-height: 1.45; color: var(--ink-2); word-break: keep-all; padding: 1px 0; }
+.ag-trend-row b { color: var(--ink); }
+.ag-trend-note, .ag-src-line, .ag-fields { font-size: 13px; line-height: 1.45; color: var(--ink-3); word-break: keep-all; margin: 1px 0; }
+.ag-fields code, .ag-src-line code { font-family: var(--mono); font-size: 13px; color: var(--ink-2); }
+.ag-links { margin: 1px 0; line-height: 1.3; }
+
+@media (max-width: 760px) {
+  .ai-grade .ag-name { font-size: 13px; }
+  .ai-grade .ag-badge { font-size: 13px; padding: 0 4px; }
+  .ai-grade .ag-net { font-size: 14px; }
+  .ai-grade .ag-top { column-gap: 4px; }
+}

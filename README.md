@@ -2,11 +2,11 @@
 
 **라이브**: https://jinrov41-spec.github.io/first-card-calc/
 
-첫 월급을 받고 첫 신용카드를 만들기 직전, 전날 밤 내 소비로 직접 따져보는 카드 손익계산서입니다. 이번 주 GenRank 신용카드 8장(종합 1~7위 + ‘사회초년생 첫 신용카드’ 질문 2위)에 **내 월 소비 9항목**을 넣으면, 카드사 공식 약관 기준 **1년 순혜택(연간 혜택−연회비)** 과 **내 소비 기준 1위 카드**를 바로 계산합니다. GenRank 2026-52 종합 1위(신한카드 Mr.Life)가 내 소비에선 이득인지 손해인지도 도장으로 판정합니다. 기본 프리셋은 **첫 월급 기준 55만 원대 소비**이고, 기존 78만 원 프리셋도 그대로 고를 수 있습니다.
+첫 월급을 받고 첫 신용카드를 만들기 직전, 전날 밤 내 소비로 직접 따져보는 카드 손익계산서입니다. **D9의 주인공은 「AI 6곳 카드 추천 채점표」** — GenRank API `first_choices`(AI 6곳의 1순위 카드 추천)와 `matrix`(AI별 4주 언급)를 카드사 공식 약관 × 내 소비와 교차해, AI마다 1년 순혜택·내 지갑 순위 격차 Δ·등급(A 정답 근접 / B 보통 / C 어긋남)을 매기고 소비를 바꾸면 즉시 다시 순위를 매깁니다. 0368 ‘AI 오추천 손실액 영수증’ 같은 정적 손실 계산서가 아니라, 개별 AI 모델의 추천을 내 소비에 따라 실시간 채점합니다. 이번 주 GenRank 신용카드 8장(종합 1~7위 + ‘사회초년생 첫 신용카드’ 질문 2위)에 **내 월 소비 9항목**을 넣으면, 카드사 공식 약관 기준 **1년 순혜택(연간 혜택−연회비)** 과 **내 소비 기준 1위 카드**를 바로 계산합니다. GenRank 2026-52 종합 1위(신한카드 Mr.Life)가 내 소비에선 이득인지 손해인지도 도장으로 판정합니다. 기본 프리셋은 **첫 월급 기준 55만 원대 소비**이고, 기존 78만 원 프리셋도 그대로 고를 수 있습니다.
 
-## 심사위원 5초 확인 (D8 · 2026-12-23)
+## 심사위원 5초 확인 (D9 · 2026-12-23)
 
-> 아래 코드·줄 번호는 이 저장소의 실제 파일에서 그대로 인용했고, `scripts/verify_ui.py` **13c·13d·13e·13f 절**이 README 인용과 실제 코드·정적 HTML 줄을 자동 대조합니다.
+> 아래 코드·줄 번호는 이 저장소의 실제 파일에서 그대로 인용했고, `scripts/verify_ui.py` **13c·13d·13e·13f·13h 절**이 README 인용과 실제 코드·정적 HTML 줄을 자동 대조합니다.
 
 ### 1. 실행 방법 — 3줄
 
@@ -21,22 +21,22 @@ python3 scripts/verify_ui.py --out data/ui-verification.txt
 
 - Chromium이 별도 라이브러리를 요구하는 환경: `LD_LIBRARY_PATH=/workspace/libs/usr/lib/x86_64-linux-gnu python3 scripts/verify_ui.py`. 의존성은 `pip install playwright && python3 -m playwright install chromium`뿐이고 API 키·로그인·비용은 없습니다.
 
-### 1b. 휴대폰 실측 감사 (D8 · 2026-12-23) — 390×844 · 360×740 실측표
+### 1b. 휴대폰 실측 감사 (D9 · 2026-12-23) — 390×844 · 360×740 실측표
 
 `scripts/phone_audit.py`(Playwright Chromium 헤드리스)로 두 휴대폰 화면을 실제로 열어 잰 값입니다 — 전체 리포트 `docs/phone-audit.md` · 실행 `python3 scripts/phone_audit.py`.
 
 | 화면 | 가로 넘침 | 첫 화면에 반전 제목(h1) | 첫 화면에 소비 입력 | 첫 화면에 1위 카드(Hero) | 터치 대상 최소 | 글자 대비 최저 | 최소 글자 |
 |---|---:|---|---|---|---:|---:|---:|
-| 390×844 | **0px** | ✓ 59~114px | ✓ ~628px | ✓ 645~837px · NH 올바른 FLEX +290,000원 | **44px** (128개) | 6.00:1 | 13px |
-| 360×740 | **0px** | ✓ 59~114px | ✓ ~644px | △ 660~867px (스크롤로 이어짐) | **44px** (128개) | 6.00:1 | 13px |
+| 390×844 | **0px** | ✓ 59~114px | ✓ ~628px | ✓ 645~837px · NH 올바른 FLEX +290,000원 | **44px** (143개) | 6.00:1 | 13px |
+| 360×740 | **0px** | ✓ 59~132px | ✓ ~662px | △ 679~885px (스크롤로 이어짐) | **44px** (143개) | 6.00:1 | 13px |
 
-- **첫 화면 반전 헤드라인** (`index.html` `#hero-title`, 데스크톱 24px · 모바일 15px · 굵기 800): “AI 1위 신한카드 Mr.Life(165.9점)를 믿었으면 연 101,000원 손해 — API 24위·33.9점 NH 올바른 FLEX가 내 소비 55만 원에선 +290,000원” — 프리셋을 바꾸면 이 문장도 즉시 다시 씁니다(`app.js` `reversalHeadline`).
+- **첫 화면 반전 헤드라인** (`index.html` `#hero-title`, 데스크톱 24px · 모바일 15px · 굵기 800): “AI 6곳 카드 추천 채점 — AI 1위 신한카드 Mr.Life(165.9점)를 믿었으면 연 101,000원 손해 · API 24위 NH 올바른 FLEX가 55만 원엔 +290,000원” — 프리셋을 바꾸면 이 문장도 즉시 다시 씁니다(`app.js` `reversalHeadline`).
 - **입력창 바로 위 1줄**: “다음 측정 **12-27(일)** — 그때 AI 1위가 바뀌면 이 계산도 바뀝니다” + `일요일 알림 .ics` + `지난주와 달라진 점(?seen=2026-12-13)`.
-- **첫 HTML 안 접힌 휴대폰 규칙**: `index.html:160` `<details id="phone-rules">` — 아래 CSS 규칙을 그대로 옮겼고, 첫 HTML head의 `<style id="critical-css">`에도 같은 토큰·`@media` 규칙이 인라인으로 있습니다.
+- **첫 HTML 안 접힌 휴대폰 규칙**: `index.html:167` `<details id="phone-rules">` — 아래 CSS 규칙을 그대로 옮겼고, 첫 HTML head의 `<style id="critical-css">`에도 같은 토큰·`@media` 규칙이 인라인으로 있습니다.
 
 | 주소 | 실제 `<title>` (html `<title>` 원문) |
 |---|---|
-| `/` | 첫 카드 손익계산서 · AI 1위 카드가 내 소비에선 연 101,000원 손해 |
+| `/` | AI 6곳 카드 추천 채점기 · 내 소비 55만 원엔 어느 AI가 맞았나 — 첫 카드 손익계산서 |
 | `/cards/nh-올바른-flex/` | NH 올바른 FLEX · GenRank 2026-52 신용카드 종합 24위 · 첫 카드 손익계산서 |
 | `/cards/신한카드-mr-life/` | 신한카드 Mr.Life · GenRank 2026-52 신용카드 종합 1위 · 첫 카드 손익계산서 |
 | `/questions/financial-creditcards-best-general-6/` | “사회초년생 첫 신용카드 뭐가 좋아?” · GenRank 2026-52 질문 순위 · 첫 카드 손익계산서 |
@@ -106,32 +106,32 @@ D5 심사평 *"카드명 옆에 GenRank 페이지 링크가 있으나 조건에 
 
 | 데이터 옆 문장형 링크 | 정적 `index.html` 줄 | GenRank.com URL |
 |---|---:|---|
-| Hero `#hero-genrank-page` — `GenRank 2026-52 NH 올바른 FLEX 페이지 ↗` | `index.html:139` | `https://www.genrank.com/ko-kr/e/nh-%EC%98%AC%EB%B0%94%EB%A5%B8-flex` |
-| 비교 `#ai-genrank-page` — `GenRank 2026-52 신한카드 Mr.Life 페이지 ↗` | `index.html:153` | `https://www.genrank.com/ko-kr/e/%EC%8B%A0%ED%95%9C%EC%B9%B4%EB%93%9C-mr-life` |
-| 발견 01 `#finding-1-genrank` — `GenRank 신용카드 카테고리 페이지 보기 ↗` | `index.html:186` | `https://www.genrank.com/ko-kr/c/services-financial-creditcards` |
-| 발견 02 `#finding-2-genrank` — `GenRank 질문 페이지 보기 ↗` | `index.html:186` | `https://www.genrank.com/ko-kr/q/financial-creditcards-best-general-6` |
-| 발견 03 `#finding-3-genrank` — `GenRank 질문 페이지 보기 ↗` | `index.html:186` | `https://www.genrank.com/ko-kr/q/credit-cards-offer-rewards-ko` |
+| Hero `#hero-genrank-page` — `GenRank 2026-52 NH 올바른 FLEX 페이지 ↗` | `index.html:140` | `https://www.genrank.com/ko-kr/e/nh-%EC%98%AC%EB%B0%94%EB%A5%B8-flex` |
+| 비교 `#ai-genrank-page` — `GenRank 2026-52 신한카드 Mr.Life 페이지 ↗` | `index.html:154` | `https://www.genrank.com/ko-kr/e/%EC%8B%A0%ED%95%9C%EC%B9%B4%EB%93%9C-mr-life` |
+| 발견 01 `#finding-1-genrank` — `GenRank 신용카드 카테고리 페이지 보기 ↗` | `index.html:193` | `https://www.genrank.com/ko-kr/c/services-financial-creditcards` |
+| 발견 02 `#finding-2-genrank` — `GenRank 질문 페이지 보기 ↗` | `index.html:193` | `https://www.genrank.com/ko-kr/q/financial-creditcards-best-general-6` |
+| 발견 03 `#finding-3-genrank` — `GenRank 질문 페이지 보기 ↗` | `index.html:193` | `https://www.genrank.com/ko-kr/q/credit-cards-offer-rewards-ko` |
 
-**지금 할 일 3단계** — Hero 바로 아래 `#next-actions`(`index.html:142`) · 접힌 8장 교차표·체크리스트보다 위:
+**지금 할 일 3단계** — Hero 바로 아래 `#next-actions`(`index.html:143`) · 접힌 8장 교차표·체크리스트보다 위:
 
 | 단계 | 요소 | 정적 `index.html` 줄 | 연결 |
 |---|---|---:|---|
-| `지금 할 일:` ① `카드사 공식 약관 확인 ↗` | `#next-official` | `index.html:145` | 1위 카드(기본 NH) 카드사 공식 약관 URL · `target="_blank"` (1위가 바뀌면 href·문구도 즉시 갱신) |
-| ② `체크리스트 3 시작` | `#next-checklist` | `index.html:146` | `href="#checklist"` → `#checklist` 앵커(`index.html:217`) → `#precheck` 발급 전 체크리스트 3 |
-| ③ `내 소비 링크 저장` | `#next-save-link` | `index.html:147` | 클릭 → `?spend=…&perf=…&seen=2026-12-20` 주소를 클립보드에 복사 + 즉시 토스트 `#next-save-toast` |
+| `지금 할 일:` ① `카드사 공식 약관 확인 ↗` | `#next-official` | `index.html:146` | 1위 카드(기본 NH) 카드사 공식 약관 URL · `target="_blank"` (1위가 바뀌면 href·문구도 즉시 갱신) |
+| ② `체크리스트 3 시작` | `#next-checklist` | `index.html:147` | `href="#checklist"` → `#checklist` 앵커(`index.html:224`) → `#precheck` 발급 전 체크리스트 3 |
+| ③ `내 소비 링크 저장` | `#next-save-link` | `index.html:148` | 클릭 → `?spend=…&perf=…&seen=2026-12-20` 주소를 클립보드에 복사 + 즉시 토스트 `#next-save-toast` |
 
 
 ### 3. 빈 결과·느린 응답·오류 — 실제 작동 근거
 
 | 상태 | `index.html` 컨테이너 | `app.js` 함수·줄 | 화면 |
 |---|---|---|---|
-| 느린 응답(1.2초+) | `index.html:79` `<div id="slow-skeleton" class="state-card" hidden>` | `app.js:214 function showSkeleton()` · `app.js:2143` `slowTimer`(1200ms) | 스켈레톤 3줄 + `최신 측정 주를 불러오는 중…` |
-| 빈 결과 | `index.html:80` `<div id="empty-state" class="state-card" hidden>` | `app.js:232 function showEmpty()` · `app.js:768` `rankings_top.length === 0 → showEmpty()` | `이번 주 GenRank 신용카드 후보 데이터가 비어 있어요` + `다시 불러오기` |
-| 오류(API 503·네트워크) | `index.html:78` `<div id="state-banner" role="status" hidden>` | `app.js:159 function setBanner(kind, text, showRetry)` · `app.js:2167` `.catch(function (err) {` | `오류 ·` 배너 + `다시 불러오기`, 인라인 스냅샷(`data/week-latest.js` → `window.__FIRST_CARD_SNAPSHOT__`, `app.js:19`)으로 계산 유지 |
-| 지난 주 기준 | 같은 `#state-banner` | `app.js:2130 function isStaleSnapshot(snap)` · `app.js:2140 function refresh()` | `지난 주 기준 ·` 배너 |
-| 치명 오류 | `index.html:81` `<div id="fatal-state" class="state-card" hidden>` | `app.js:253 function showFatal()` · `app.js:765` `if (!state.rules || !state.snapshot) { showFatal(); return; }` | `계산에 필요한 데이터를 불러오지 못했어요` + `다시 불러오기` |
+| 느린 응답(1.2초+) | `index.html:80` `<div id="slow-skeleton" class="state-card" hidden>` | `app.js:214 function showSkeleton()` · `app.js:2144` `slowTimer`(1200ms) | 스켈레톤 3줄 + `최신 측정 주를 불러오는 중…` |
+| 빈 결과 | `index.html:81` `<div id="empty-state" class="state-card" hidden>` | `app.js:232 function showEmpty()` · `app.js:768` `rankings_top.length === 0 → showEmpty()` | `이번 주 GenRank 신용카드 후보 데이터가 비어 있어요` + `다시 불러오기` |
+| 오류(API 503·네트워크) | `index.html:79` `<div id="state-banner" role="status" hidden>` | `app.js:159 function setBanner(kind, text, showRetry)` · `app.js:2168` `.catch(function (err) {` | `오류 ·` 배너 + `다시 불러오기`, 인라인 스냅샷(`data/week-latest.js` → `window.__FIRST_CARD_SNAPSHOT__`, `app.js:19`)으로 계산 유지 |
+| 지난 주 기준 | 같은 `#state-banner` | `app.js:2131 function isStaleSnapshot(snap)` · `app.js:2141 function refresh()` | `지난 주 기준 ·` 배너 |
+| 치명 오류 | `index.html:82` `<div id="fatal-state" class="state-card" hidden>` | `app.js:253 function showFatal()` · `app.js:765` `if (!state.rules || !state.snapshot) { showFatal(); return; }` | `계산에 필요한 데이터를 불러오지 못했어요` + `다시 불러오기` |
 
-- 바로 재현: `index.html?mock=empty` · `?mock=slow` · `?mock=error` · `?mock=stale` · `?mock=fatal` (`app.js:2358~2394`의 `state.mock === ...` 분기 · `?mock=slow`는 2.2초 뒤 정상 결과로 복귀).
+- 바로 재현: `index.html?mock=empty` · `?mock=slow` · `?mock=error` · `?mock=stale` · `?mock=fatal` (`app.js:2359~2395`의 `state.mock === ...` 분기 · `?mock=slow`는 2.2초 뒤 정상 결과로 복귀).
 - 자동 검증(`scripts/verify_ui.py` **8. 상태 UI** 절): `?mock=empty → JS가 빈 결과 문구 삽입(결과·스티키 숨김)` · `?mock=error → 오류 배너 + 다시 불러오기 삽입` · `API 오류 시 인라인 스냅샷으로 결과 유지(폴백)` · `?mock=slow → 스켈레톤 + '불러오는 중' 문구 삽입` · `?mock=stale → '지난 주 기준' 배너` · `?mock=fatal → 치명 오류 카드 삽입(입력·판정서 숨김)`.
 
 ### 4. 자동 갱신 일정 — `.github/workflows/refresh.yml` 원문
@@ -177,11 +177,30 @@ on:
 
 ---
 
+### D9 보강 — AI 6곳 카드 추천 채점표: 개별 AI 추천을 내 소비로 실시간 채점 (D9 · 2026-12-23)
+
+D8 심사평에서 `독창성 5.7`(*"다른 참가작 ‘AI 오추천 손실액 영수증’(0368)도 AI 추천과 개인 지출의 손실을 계산합니다"*)과 `데이터의 새 쓰임 6.0`(*"API 응답이 핵심 결과 1.3/2"*)이 막혀 있었습니다. D9는 **정적 ‘손실액 영수증’ 정체성을 버리고**, 이번 주 GenRank API 응답의 AI 6곳(모델·표면)이 각각 무엇을 추천했는지를 **내 지출로 채점하는 인터랙티브 「AI 6곳 카드 추천 채점표」**로 첫 화면(2번째 화면)을 바꿨습니다.
+
+- **새 섹션 `#ai-grade` — 「AI 6곳 카드 추천 채점표」** (`index.html` `#ai-grade` · `#ai-grade-body` · `app.js` `renderAiGrade`)
+  - **입력 데이터(전부 GenRank API 응답 필드)**: `first_choices.surfaces[].first`(질문 “사회초년생 첫 신용카드 뭐가 좋아?” AI 6곳 1순위) · `matrix.surfaces[]`(AI 6곳 원문 이름) · `matrix.rows[].cells[].mentions`(AI별 4주 언급/32) · `tracked_overall[].rank`(GenRank 종합 순위) · `questions[].top[].mentions_4w`(4주 언급·1순위) · `history.series`(4주 점수) · `citations.source_mix`(카드사 공식 인용 10.2%).
+  - **채점 규칙**: AI가 1순위로 부른 카드가 우리 계산 8장에 있으면 그 카드(`Gemini → 신한카드 Mr.Life`), 없으면 `matrix` 4주 언급 최다 카드(우리 8장 중)로 채점 — 1순위 픽이 8장 밖인 4곳은 “**계산 범위 밖**”으로 정직하게 표시합니다(발명 0). 카드사 공식 약관으로 내 소비의 **1년 순혜택**을 계산하고, `GenRank 순위 → 내 지갑 순위` 격차 **Δ = 내 지갑 순위 − GenRank 순위**, 등급 **A 정답 근접(|Δ|≤1) / B 보통(|Δ|≤3) / C 어긋남(|Δ|≥4 또는 손해)** 배지를 붙입니다.
+  - **사회초년생 55만 원 베이크 결과**: 1등 `신한카드 Mr.Life` (+189,000원 · AI 4곳 Claude Haiku 5.5 · Gemini 3.5 Flash-Lite · Google AI Overviews · Naver AI Briefing) — GenRank 1위 → 내 지갑 2위 **Δ +1 A 정답 근접** · `신한카드 Deep Oil` (GPT-6 Luna) +32,000원 · GenRank 2위 → 내 지갑 5위 **Δ +3 B 보통** · `삼성카드 & MILEAGE PLATINUM (스카이패스)` (Naver AI Tab) +21,400원 · GenRank 3위 → 내 지갑 8위 **Δ +5 C 어긋남**. **내 지갑 1위 NH 올바른 FLEX(+290,000원)를 픽한 AI 0곳**.
+  - **AI 합의도 / 분열 지수**: 1순위를 낸 4곳이 4갈래로 분열(합의도 17%) · 우리 8장 4주 최다 언급은 3갈래(Mr.Life 4곳 · 합의도 67%).
+  - **실시간 재채점(프리셋/입력 변경 시 `renderAll` → `renderAiGrade`)**: 소액 소비 26만 원 → **AI 6곳 채점 카드가 전부 손해**(1등 GPT-6 Luna Deep Oil −10,000원 · 꼴찌 Mr.Life −15,000원 · Δ +7) · 주유 많은 직장인 96만 원 → Mr.Life +267,300원 · Deep Oil +224,000원 · 삼성 MILEAGE +143,800원, 3갈래 모두 **A 정답 근접**.
+  - **4주 추이 — 어떤 AI 추천이 흔들렸나**: `history.series` 최근 4주(2026-11-29→2026-12-20) — 신한카드 Mr.Life 159.2→161.6→172.8→165.9점(1위 유지) · Deep Oil 142.3→139.9→143.4→144.5점(2위 유지) · 삼성 MILEAGE 115.7→109.1→106.7→99.8점(3위 유지, 4주 −15.9점) → **가장 크게 흔들린 추천: 삼성 MILEAGE (Naver AI Tab) −15.9점**. 저장소의 주간 스냅샷 파일은 `data/week-2026-12-20.json` 1개(2026-12-21 생성)뿐임을 확인했으므로, 4주 수치는 저장소 파일을 지어내지 않고 GenRank API `history.series`·`matrix` 4주 창(2026-11-29~2026-12-20)에서 그대로 읽습니다(저장소 스냅샷은 `refresh.yml`로 매주 월 00:15 KST 누적).
+  - **GenRank.com 링크**: 채점 행마다 `GenRank.com 질문 응답 ↗`(`/q/financial-creditcards-best-general-6`) + `GenRank 2026-52 {카드} 페이지 ↗`(`/e/…`) 2개, 섹션 아래 `GenRank 질문 … 원문 보기 ↗` + `GenRank.com 신용카드 실시간 벤치마크 보기 ↗`(`/c/services-financial-creditcards`) + 4주 데이터 링크.
+- **첫 화면 헤드라인도 채점기로 교체**: `<h1 id="hero-title" class="reversal-title">AI 6곳 카드 추천 채점 — AI 1위 신한카드 Mr.Life(165.9점)를 믿었으면 연 101,000원 손해 · API 24위 NH 올바른 FLEX가 55만 원엔 +290,000원</h1>` (`app.js` `reversalHeadline` — 프리셋을 바꾸면 즉시 다시 씀) · `<title>`/`og:title`/`og:description` = “AI 6곳 카드 추천 채점기 · 내 소비 55만 원엔 어느 AI가 맞았나 — 첫 카드 손익계산서”.
+- **D1~D9 연속 기록**: 첫 커밋 `b43e083`(2026-12-21 D1)부터 오늘 D9(2026-12-23)까지 같은 저장소에서 9라운드 연속 개선 — 단일 스냅샷이 아니라 D1부터 쌓인 커밋 이력 자체가 작품의 연속 근거입니다.
+- **검증**: `scripts/verify_ui.py` **13h 절** 신규 — 베이크 6행·등급·Δ·4주 추이·API 필드 6종·GenRank 링크·스타터→소액→직장인 실시간 재채점·모바일 가로 넘침 0px · 글자 13px+ · 링크 44px+ · 신규 스크린샷 `data/ui-mobile-390-aigrade.png` · `data/ui-desktop-1280-aigrade.png`. 휴대폰 실측 `docs/phone-audit.md` **15/15** (390×844 첫 화면: h1 59~114px · 입력 ~628px · Hero 645~837px · 터치 44px(143개) · 대비 최소 6.00:1 · 최소 글자 13px · 파랑·이모지 0).
+- **안정성**: Playwright Chromium 실행 인자에 `--disable-dev-shm-usage` 추가(`verify_ui.py` · `phone_audit.py` · `bake_static.py`) — 작은 `/dev/shm` 환경에서도 페이지 크래시 없이 검증이 끝납니다. 새 코드는 전부 null-safe 가드(`if (!fc || !fc.surfaces || !rows.length)`)와 `esc()` 이스케이프를 거치고, 0원 소비·스냅샷 누락에도 오류 없이 안내 문구를 보여 줍니다.
+
+---
+
 ### D8 보강 — 반전 헤드라인 · 발견 3을 GenRank API 응답만으로 재편 · 휴대폰 실측 증거 (D8 · 2026-12-23)
 
-- **① 첫 화면 헤드라인 교체**: `index.html:65` `<h1 id="hero-title" class="reversal-title">` = “AI 1위 신한카드 Mr.Life(165.9점)를 믿었으면 연 101,000원 손해 — API 24위·33.9점 NH 올바른 FLEX가 내 소비 55만 원에선 +290,000원”. 바로 아래 `#quick-verdict`(2줄 + 2줄)에 GenRank API 24위·33.9점 계산 결과와 **출처 앵커** `출처: GenRank.com ↗ · 2026-52`(`#qv-src`), 맨 위 맥락 한 줄 `#context-line` “첫 월급 받은 날 밤, 카드 발급 전”.
+- **① 첫 화면 헤드라인 교체**: `index.html:66` `<h1 id="hero-title" class="reversal-title">` = “AI 1위 신한카드 Mr.Life(165.9점)를 믿었으면 연 101,000원 손해 — API 24위·33.9점 NH 올바른 FLEX가 내 소비 55만 원에선 +290,000원”. 바로 아래 `#quick-verdict`(2줄 + 2줄)에 GenRank API 24위·33.9점 계산 결과와 **출처 앵커** `출처: GenRank.com ↗ · 2026-52`(`#qv-src`), 맨 위 맥락 한 줄 `#context-line` “첫 월급 받은 날 밤, 카드 발급 전”.
 - **② 발견 3을 GenRank API 응답 필드만으로 재편** (`app.js` `renderFindings`): 01 `citations.source_mix` AI 인용 127건 중 카드사 공식 13건(10.2%) · 02 `first_choices` 사회초년생 질문 AI 6곳 1순위 4갈래·우리 1위를 1순위로 부른 AI 0곳 · 03 `questions[].top` ‘혜택이 가장 좋은 신용카드는?’ 4주 언급 1위 신한카드 Mr.Life 24회(8개 AI 표면)·이번 주 1순위 4회. 숫자마다 옆에 `출처: GenRank.com ↗ · 2026-52` 앵커. 약관 계산(실적 절벽·표기 할인율 착시)은 `#traps` “약관 교차로 찾은 숨은 함정 2” 블록에 그대로 분리.
-- **③ 휴대폰 실측 증거를 안으로**: `scripts/phone_audit.py` → `docs/phone-audit.md`(390×844·360×740) · README 최상단 1b 표 · `index.html:160` `<details id="phone-rules">`(핵심 CSS 코드 원문) · 작품 설명에 실측 문장 직접 기입.
+- **③ 휴대폰 실측 증거를 안으로**: `scripts/phone_audit.py` → `docs/phone-audit.md`(390×844·360×740) · README 최상단 1b 표 · `index.html:167` `<details id="phone-rules">`(핵심 CSS 코드 원문) · 작품 설명에 실측 문장 직접 기입.
 - **① 부가**: 입력창 위 `#measure-strip` “다음 측정 12-27(일) — 그때 AI 1위가 바뀌면 이 계산도 바뀝니다” + `.ics` + 지난주와 달라진 점 · `#next-actions-title` “**3단계** 지금 할 일” 강조 · 푸터에 접힘 밖 하위 페이지 바로 가기 4개(`#pages-strip`) · 자동 갱신 1줄(`refresh.yml` · 마지막 스냅샷 2026-12-21).
 
 ### D7 보강 — GenRank API 지표를 Hero·결론 1줄에 직접 · 링크 옆 1줄 미리보기 (D7 · 2026-12-22)
@@ -461,7 +480,7 @@ cd first-card-calc && python3 -m http.server 8000   # http://127.0.0.1:8000/
 
 ---
 
-## 검증 (Playwright, 581/581 통과)
+## 검증 (Playwright, 609/609 통과)
 
 ```
 LD_LIBRARY_PATH=/workspace/libs/usr/lib/x86_64-linux-gnu:/workspace/tools/lo/sysroot/usr/lib/x86_64-linux-gnu \
@@ -470,8 +489,8 @@ LD_LIBRARY_PATH=/workspace/libs/usr/lib/x86_64-linux-gnu:/workspace/tools/lo/sys
   python3 scripts/verify_ui.py --url https://jinrov41-spec.github.io/first-card-calc/ --out data/ui-verification.txt
 ```
 
-- 결과 리포트: `data/ui-verification.txt` (**581/581 PASS**, 라이브) · `data/ui-verification-local.txt` (581/581 로컬) · 뷰포트 **390×844(모바일)** · **1280×800(데스크톱)**
-- 스크린샷: `data/ui-mobile-390.png` · `data/ui-mobile-390-traps.png` · `data/ui-mobile-390-findings.png` · `data/ui-mobile-390-ledger.png` · `data/ui-mobile-390-revisit.png` · `data/ui-desktop-1280.png` · `data/ui-receipt-sample.png`(PNG 저장 샘플)
+- 결과 리포트: `data/ui-verification.txt` (**609/609 PASS**, 라이브) · `data/ui-verification-local.txt` (609/609 로컬) · 뷰포트 **390×844(모바일)** · **1280×800(데스크톱)**
+- 스크린샷: `data/ui-mobile-390.png` · `data/ui-mobile-390-traps.png` · `data/ui-mobile-390-findings.png` · `data/ui-mobile-390-ledger.png` · `data/ui-mobile-390-revisit.png` · `data/ui-mobile-390-aigrade.png` · `data/ui-desktop-1280.png` · `data/ui-desktop-1280-aigrade.png` · `data/ui-receipt-sample.png`(PNG 저장 샘플)
 - 검증 범위: 정적 HTML 메타(og·twitter·canonical·og:image 1200×630) · **D7 Hero GenRank API 지표×약관 실손익·결론 1줄 API 순위·점수·링크 옆 1줄 미리보기(정적·동적·소액 프리셋 갱신)** · 외부 리뷰 5건 잔재 0 · non-JS 크롤러 뷰 · 스냅샷 SHA-256 · 독립 파이썬 재계산(프리셋 6종×8장=48 + 커스텀 1종 + 공유 URL 1종) · Hero 위계 · **판정서 핵심 1줄(손해액·공식 인용 10.2% 동적 갱신, AI 1위=내 1위면 '같아요 · 손해 0원')** · **발급 전 체크리스트 3줄(1위 카드 기준 동적 · 클릭 체크 표시 · 1위 변경 시 갱신)** · **원장 8행 'GenRank ↗' 링크 칩(터치 44px)** · 입력 Affordance(음영·2px 밑줄·연필 9개·포커스 링·최소 너비 72px) · 스티키 숨김/노출(390×844·DPR2·390×500) · 프리셋 그리드 비잘림(모바일·데스크톱) · 동적 축(전부 플러스 mode-pos 100% / 음수 mode-both) + 동적 설명 문구 일치 · 잘림 0·카드명 높이 균일·배지 행당 1개·빈 배지 칸 0·사람 한마디 · 통계 `·` 구분자 · 문단 인라인 링크 줄 간격·푸터 뒤 여백 · 한도 도달 이유 1줄(Hero·원장 헤더·카드별) · 정렬 토글 · 하이라이트 펄스 · PNG 저장(1080×1520) · 약관 기준일·신뢰 한 줄 · 내부 검증 숫자 비노출 · GenRank 링크 18+ · 모달 inert/스크롤 잠금/초점/ESC · 영수증 줄표·톱니·세로접힘(alpha ≤ 0.02·본문 뒤)·펀치홀·도장 · 상태 UI 5종 · 모바일/데스크톱 접근성(대비 4.5:1·13px·터치 44px·오버플로 0) · 첫 로드 깜빡임 0 · 아코디언 상태 유지·막대 재애니메이션 0·커서 보존 · reduced-motion · localStorage · 공유 URL·링크 복사 · **발견 3 블록(차액 101,000원 동적 · 인용 10.2% · 1순위 4갈래 · GenRank API 원문 링크 3)** · **체크리스트 공식 약관 링크 3·카드사 공식 페이지 버튼·localStorage 저장·3/3 완료** · **다음 주에 다시 보기(?seen= 비교 7→6▲/6→7▼ · revisit.ics 매주 월 08:00 KST · 저장 배지)** · **개별 OG PNG 18장 1200×630** · **홈·하위 첫 HTML 인라인 critical CSS** · 하위 17페이지 200·메타(개별 og:image·og:image:alt 포함)·내용·링크 · sitemap 18 URL · robots.txt · revisit.ics
 - 콘솔·페이지 오류 0
 
@@ -549,8 +568,8 @@ first-card-calc/
 │   ├── week-2026-12-20.js/.json
 │   ├── raw/2026-12-20.json    # API 응답 원시본(키 없음)
 │   ├── card-rules.json / .js  # 카드 혜택 규칙 8장 + 프리셋 + 가정
-│   ├── ui-verification.txt    # Playwright 검증 리포트 (라이브 581/581)
-│   ├── ui-verification-local.txt # 로컬 581/581
+│   ├── ui-verification.txt    # Playwright 검증 리포트 (라이브 609/609)
+│   ├── ui-verification-local.txt # 로컬 609/609
 │   └── ui-desktop-1280.png · ui-mobile-390.png · ui-mobile-390-traps.png · ui-mobile-390-findings.png · ui-mobile-390-ledger.png · ui-mobile-390-revisit.png · ui-receipt-sample.png
 ├── scripts/
 │   ├── fetch_genrank.py       # GenRank API v2 주간 스냅샷 수집
