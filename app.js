@@ -1010,7 +1010,7 @@
       '</ul>' +
       '<p id="cliff-risk-formula" class="caf-formula num">' + esc(formula) + '</p>' +
       '<p id="cliff-risk-fields" class="caf-fields num">' + esc(fields) + '</p>' +
-      '<p class="caf-links"><a id="cliff-fuse-card-link" class="finding-src" href="' + esc(cardUrl) + '" target="_blank" rel="noopener" aria-label="' + esc(ctx.card.name + ' GenRank ' + w.label + ' 페이지 열기') + '">' + esc(ctx.card.name + ' GenRank ' + w.label + ' 페이지 ↗') + '</a> · <a id="cliff-fuse-mix-link" class="finding-src" href="' + esc(catUrl) + '" target="_blank" rel="noopener">GenRank 인용 통계 원문 ↗</a></p>' +
+      '<p class="caf-links"><a id="cliff-fuse-card-link" class="finding-src" href="' + esc(cardUrl) + '" target="_blank" rel="noopener" aria-label="' + esc(ctx.card.name + ' GenRank ' + w.label + ' 페이지 열기') + '">' + esc(ctx.card.name + ' GenRank ' + w.label + ' 페이지 ↗') + '</a><a id="cliff-fuse-mix-link" class="finding-src" href="' + esc(catUrl) + '" target="_blank" rel="noopener">GenRank 인용 통계 원문 ↗</a></p>' +
       '<p id="cliff-fuse-now" class="caf-now num">' + esc(nowTxt) + '</p>' +
     '</div>';
   }

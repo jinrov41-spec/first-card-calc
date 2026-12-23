@@ -981,8 +981,8 @@ h1.reversal-title { font-size: 20px; line-height: 1.24; font-weight: 800; letter
 .caf-pv { font-weight: 800; color: var(--ink); }
 .caf-pd { font-size: 13px; color: var(--ink-2); }
 .caf-fields { font-size: 13px; color: var(--ink-3); line-height: 1.42; word-break: break-word; }
-.caf-links { margin: 1px 0; font-size: 13px; line-height: 1.3; color: var(--ink-3); }
-.caf-links .finding-src { font-size: 13px; margin: -15px 0; }
+.caf-links { display: flex; flex-direction: column; align-items: flex-start; gap: 0; margin: 1px 0; font-size: 13px; line-height: 1.3; color: var(--ink-3); }
+.caf-links .finding-src { font-size: 13px; margin: 0; }
 .qv-risk { font-weight: 800; color: var(--ink); }
 
 @media (max-width: 760px) {
