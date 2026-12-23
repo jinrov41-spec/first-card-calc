@@ -1,7 +1,7 @@
 첫 카드 손익계산서 — Playwright UI·계산·디자인·모션·SEO 검증 리포트 (D11 · 전월 실적 절벽 시뮬레이터 × GenRank API 융합 — 절벽 사각지대 위험도 · 8주 관심 변동)
 검증 스크립트: scripts/verify_ui.py (Python + Playwright Chromium)
 뷰포트: 390×844(모바일) · 1280×800(데스크톱)
-결과: 715/715 통과, 0 실패
+결과: 734/734 통과, 0 실패
 
 
 ## 0. 정적 HTML·메타·토큰 — 전월 실적 절벽 시뮬레이터 · 출처 판독 · 검색 노출 메타
@@ -33,8 +33,8 @@
 [PASS] 생 HTML ② 433,000원이면 8장 1위 Mr.Life +115,476원 · 무실적 4장 1위 카드의정석 2 SUPER +41,796원
 [PASS] 생 HTML 절벽 결과 안에 GenRank API 융합 블록(#cliff-fuse · 절벽 사각지대 위험도 · 8주 관심 변동 · 지금 위치)
 [PASS] 생 HTML 절벽 사각지대 위험도 67 — 숨은 절벽 갭 +134,211원(44.7%) · GenRank 인용 비공식 89.8%(공식 10.2%, 127건 중 13건)
-[PASS] 생 HTML 위험도 산식 공개: (숨은 절벽 갭 비율 + 인용 비공식 비율) ÷ 2
-[PASS] 생 HTML 8주 관심 변동: NH 올바른 FLEX tracked_overall 24위·33.9점 · 전주 21위→24위 ▼3
+[PASS] 생 HTML 위험도 1줄 산식 캐시션: (갭 + 비공식) ÷ 2 = 67
+[PASS] 생 HTML 8주 관심 변동(기본 NH FLEX): history.series 실데이터 44.3 → 33.9점 · 8주 −10.4점 · 4주 +2.8점 · 14위→24위
 [PASS] 생 HTML 지금 절벽 위치(슬라이더 반영) = 지금 절벽 아래 — 1,211원 부족
 [PASS] 바로 할 일 3단계 버튼(부족액 체크 · 공식 약관 · .ics) 정적 존재
 [PASS] 매월 25일 점검 .ics 링크(href·download)
@@ -46,7 +46,7 @@
 [PASS] 생 HTML 많이 인용된 도메인(blog.naver.com 20 · card-gorilla 19 · banksalad 18)
 [PASS] 사각지대 3(전월 실적 절벽·월간 한도·연회비 본전선) 표 제목
 [PASS] 사각지대 표 8행(카드 8장) — 8행
-[PASS] 사각지대 8행 + 8주 순위 7행마다 GenRank 카드 페이지 링크 — 15개
+[PASS] 사각지대 8행 + 8주 순위 8행마다 GenRank 카드 페이지 링크 — 16개
 [PASS] 생 HTML NH 실제 절벽 434,211원 · SOL 471,429원 · 카드의정석2 본전선 180,885원
 [PASS] 8주 순위 변동(history.series) 표
 [PASS] 많이 묻는 질문 3개(질문별 4주 언급)
@@ -75,8 +75,8 @@
 [PASS] 발급 전 체크리스트 3 유지
 [PASS] 다음 주에 다시 보기 패널 유지
 [PASS] 푸터 자동 갱신 주기 표기
-[PASS] 생 HTML GenRank.com 원문 링크 25개 이상 — 51개
-[PASS] GenRank 카테고리(/c/)·질문(/q/)·브랜드(/e/) 링크 공존 — c=9 q=6 e=36
+[PASS] 생 HTML GenRank.com 원문 링크 25개 이상 — 52개
+[PASS] GenRank 카테고리(/c/)·질문(/q/)·브랜드(/e/) 링크 공존 — c=9 q=6 e=37
 [PASS] '신한카드 Mr.Life' GenRank 브랜드 링크 + 측정 주 표기
 [PASS] '신한카드 Deep Oil' GenRank 브랜드 링크 + 측정 주 표기
 [PASS] '삼성카드 & MILEAGE PLATINUM (스카이패스)' GenRank 브랜드 링크 + 측정 주 표기
@@ -90,18 +90,18 @@
 [PASS] JS 꺼진 크롤러에서도 절벽 결과·다음 달 혜택·원장 텍스트 노출
 [PASS] non-JS에서도 출처 비율 10.2%·사각지대 표 노출
 [PASS] 첫 HTML의 접힌 페이지 목록에도 카드·질문 16링크 유지
-[PASS] non-JS에서도 GenRank 링크 25+ (/e/ 15+ · /q/ 3+ · /c/ 2+) — {'g': 51, 'e': 36, 'q': 6, 'c': 9}
+[PASS] non-JS에서도 GenRank 링크 25+ (/e/ 15+ · /q/ 3+ · /c/ 2+) — {'g': 52, 'e': 37, 'q': 6, 'c': 9}
 [PASS] non-JS에서 상태 배너·오류 카드 숨김 유지
 [PASS] non-JS에서도 손익계산서 8장
 
 ## 1. GenRank 스냅샷 무결성
-[PASS] 스냅샷 SHA-256 재계산 일치 — 2bc00cc74ef1be88…
+[PASS] 스냅샷 SHA-256 재계산 일치 — 5bc42444c849bd4e…
 [PASS] 측정 주 2026-52 (2026-12-20)
 [PASS] 179개 브랜드 · 질문 8개 — brands=179, questions=8
 [PASS] 출처 GenRank.com 명시
 [PASS] citations.source_mix 127건 = 공식 13 · 비교 78 · 포털 36
 [PASS] source_mix 공식 10.2% · 비공식 89.8%
-[PASS] history.series 8주 · 시리즈 8+ — weeks=8 series=10
+[PASS] history.series 8주 · 시리즈 8+ — weeks=8 series=35
 [PASS] 8장 모두 GenRank 종합 순위 존재
 
 ## 1a. 계산 가정 정합 (카페 50% · NH 연회비 · 절벽 문턱 4장)
@@ -193,10 +193,11 @@
 [PASS] 기본(NH FLEX·433,000) 공식 약관 링크 = NH 올바른 FLEX 공식 페이지 — https://card.nonghyup.com/servlet/IpCc2021R.act?CD_WRS_SQNO=90010051&W
 [PASS] 기본(NH FLEX·433,000) ① 절벽 사각지대 위험도 67 — 67
 [PASS] 기본(NH FLEX·433,000) ① 위험도 근거(숨은 절벽 갭 + GenRank 인용 비공식) — 숨은 절벽 갭 +134,211원(약관 문턱 300,000원의 44.7%) · GenRank 인용 비공식 89.8%(공식 10.2%, 127건 중 13건)
-[PASS] 기본(NH FLEX·433,000) ① 위험도 산식 문장 — 위험도 = (숨은 절벽 갭 비율 44.7 + GenRank 인용 비공식 89.8) ÷ 2 반올림 = 67
+[PASS] 기본(NH FLEX·433,000) ① 위험도 산식 문장 — 산식: (갭 44.7% + 비공식 89.8%) ÷ 2 = 67
+[PASS] 기본(NH FLEX·433,000) ① 위험도 산식 1줄 캐시션(390px) — h=18.2 lh=18.2 sw=219 cw=219
 [PASS] 기본(NH FLEX·433,000) ① 위험도 막대 너비 67% — 67%
-[PASS] 기본(NH FLEX·433,000) ② 8주 관심 변동 종합 24위 · 33.9점 — 종합 24위 · 33.9점
-[PASS] 기본(NH FLEX·433,000) ② 8주 관심 변동 근거(history.series/tracked_overall) — GenRank tracked_overall 2026-52 · 전주 21위→24위 ▼3 · history.series 상위 10 밖(8주 추이 없음)
+[PASS] 기본(NH FLEX·433,000) ② 8주 관심 변동 44.3 → 33.9점 — 44.3 → 33.9점
+[PASS] 기본(NH FLEX·433,000) ② 8주 관심 변동 근거(history.series/tracked_overall) — GenRank history.series 8주(2026-11-01~2026-12-20) · 8주 −10.4점 · 4주 +2.8점 · 14위→24위
 [PASS] 기본(NH FLEX·433,000) 지금 절벽 위치(슬라이더·카드 반영) — 지금 절벽 아래 — 절벽선 434,211원까지 1,211원 부족 (이번 달 433,000원) · 다음 달 혜택 0원
 [PASS] 기본(NH FLEX·433,000) 절벽 지도 채움 43.3% · 절벽선 43.4% — 43.3% / 43.4%
 [PASS] 기본 슬라이더 433,000 · 카드 버튼 8개 동적 렌더
@@ -214,10 +215,11 @@
 [PASS] NH FLEX·300,000원 공식 약관 링크 = NH 올바른 FLEX 공식 페이지 — https://card.nonghyup.com/servlet/IpCc2021R.act?CD_WRS_SQNO=90010051&W
 [PASS] NH FLEX·300,000원 ① 절벽 사각지대 위험도 67 — 67
 [PASS] NH FLEX·300,000원 ① 위험도 근거(숨은 절벽 갭 + GenRank 인용 비공식) — 숨은 절벽 갭 +134,211원(약관 문턱 300,000원의 44.7%) · GenRank 인용 비공식 89.8%(공식 10.2%, 127건 중 13건)
-[PASS] NH FLEX·300,000원 ① 위험도 산식 문장 — 위험도 = (숨은 절벽 갭 비율 44.7 + GenRank 인용 비공식 89.8) ÷ 2 반올림 = 67
+[PASS] NH FLEX·300,000원 ① 위험도 산식 문장 — 산식: (갭 44.7% + 비공식 89.8%) ÷ 2 = 67
+[PASS] NH FLEX·300,000원 ① 위험도 산식 1줄 캐시션(390px) — h=18.2 lh=18.2 sw=219 cw=219
 [PASS] NH FLEX·300,000원 ① 위험도 막대 너비 67% — 67%
-[PASS] NH FLEX·300,000원 ② 8주 관심 변동 종합 24위 · 33.9점 — 종합 24위 · 33.9점
-[PASS] NH FLEX·300,000원 ② 8주 관심 변동 근거(history.series/tracked_overall) — GenRank tracked_overall 2026-52 · 전주 21위→24위 ▼3 · history.series 상위 10 밖(8주 추이 없음)
+[PASS] NH FLEX·300,000원 ② 8주 관심 변동 44.3 → 33.9점 — 44.3 → 33.9점
+[PASS] NH FLEX·300,000원 ② 8주 관심 변동 근거(history.series/tracked_overall) — GenRank history.series 8주(2026-11-01~2026-12-20) · 8주 −10.4점 · 4주 +2.8점 · 14위→24위
 [PASS] NH FLEX·300,000원 지금 절벽 위치(슬라이더·카드 반영) — 지금 절벽 아래 — 절벽선 434,211원까지 134,211원 부족 (이번 달 300,000원) · 다음 달 혜택 0원
 [PASS] NH FLEX·300,000원 절벽 지도 채움 30.0% · 절벽선 43.4% — 30% / 43.4%
 [PASS] NH FLEX·434,000원 금액 표시 434,000원 — 434,000원
@@ -234,10 +236,11 @@
 [PASS] NH FLEX·434,000원 공식 약관 링크 = NH 올바른 FLEX 공식 페이지 — https://card.nonghyup.com/servlet/IpCc2021R.act?CD_WRS_SQNO=90010051&W
 [PASS] NH FLEX·434,000원 ① 절벽 사각지대 위험도 67 — 67
 [PASS] NH FLEX·434,000원 ① 위험도 근거(숨은 절벽 갭 + GenRank 인용 비공식) — 숨은 절벽 갭 +134,211원(약관 문턱 300,000원의 44.7%) · GenRank 인용 비공식 89.8%(공식 10.2%, 127건 중 13건)
-[PASS] NH FLEX·434,000원 ① 위험도 산식 문장 — 위험도 = (숨은 절벽 갭 비율 44.7 + GenRank 인용 비공식 89.8) ÷ 2 반올림 = 67
+[PASS] NH FLEX·434,000원 ① 위험도 산식 문장 — 산식: (갭 44.7% + 비공식 89.8%) ÷ 2 = 67
+[PASS] NH FLEX·434,000원 ① 위험도 산식 1줄 캐시션(390px) — h=18.2 lh=18.2 sw=219 cw=219
 [PASS] NH FLEX·434,000원 ① 위험도 막대 너비 67% — 67%
-[PASS] NH FLEX·434,000원 ② 8주 관심 변동 종합 24위 · 33.9점 — 종합 24위 · 33.9점
-[PASS] NH FLEX·434,000원 ② 8주 관심 변동 근거(history.series/tracked_overall) — GenRank tracked_overall 2026-52 · 전주 21위→24위 ▼3 · history.series 상위 10 밖(8주 추이 없음)
+[PASS] NH FLEX·434,000원 ② 8주 관심 변동 44.3 → 33.9점 — 44.3 → 33.9점
+[PASS] NH FLEX·434,000원 ② 8주 관심 변동 근거(history.series/tracked_overall) — GenRank history.series 8주(2026-11-01~2026-12-20) · 8주 −10.4점 · 4주 +2.8점 · 14위→24위
 [PASS] NH FLEX·434,000원 지금 절벽 위치(슬라이더·카드 반영) — 지금 절벽 아래 — 절벽선 434,211원까지 211원 부족 (이번 달 434,000원) · 다음 달 혜택 0원
 [PASS] NH FLEX·434,000원 절벽 지도 채움 43.4% · 절벽선 43.4% — 43.4% / 43.4%
 [PASS] NH FLEX·435,000원 금액 표시 435,000원 — 435,000원
@@ -254,10 +257,11 @@
 [PASS] NH FLEX·435,000원 공식 약관 링크 = NH 올바른 FLEX 공식 페이지 — https://card.nonghyup.com/servlet/IpCc2021R.act?CD_WRS_SQNO=90010051&W
 [PASS] NH FLEX·435,000원 ① 절벽 사각지대 위험도 67 — 67
 [PASS] NH FLEX·435,000원 ① 위험도 근거(숨은 절벽 갭 + GenRank 인용 비공식) — 숨은 절벽 갭 +134,211원(약관 문턱 300,000원의 44.7%) · GenRank 인용 비공식 89.8%(공식 10.2%, 127건 중 13건)
-[PASS] NH FLEX·435,000원 ① 위험도 산식 문장 — 위험도 = (숨은 절벽 갭 비율 44.7 + GenRank 인용 비공식 89.8) ÷ 2 반올림 = 67
+[PASS] NH FLEX·435,000원 ① 위험도 산식 문장 — 산식: (갭 44.7% + 비공식 89.8%) ÷ 2 = 67
+[PASS] NH FLEX·435,000원 ① 위험도 산식 1줄 캐시션(390px) — h=18.2 lh=18.2 sw=219 cw=219
 [PASS] NH FLEX·435,000원 ① 위험도 막대 너비 67% — 67%
-[PASS] NH FLEX·435,000원 ② 8주 관심 변동 종합 24위 · 33.9점 — 종합 24위 · 33.9점
-[PASS] NH FLEX·435,000원 ② 8주 관심 변동 근거(history.series/tracked_overall) — GenRank tracked_overall 2026-52 · 전주 21위→24위 ▼3 · history.series 상위 10 밖(8주 추이 없음)
+[PASS] NH FLEX·435,000원 ② 8주 관심 변동 44.3 → 33.9점 — 44.3 → 33.9점
+[PASS] NH FLEX·435,000원 ② 8주 관심 변동 근거(history.series/tracked_overall) — GenRank history.series 8주(2026-11-01~2026-12-20) · 8주 −10.4점 · 4주 +2.8점 · 14위→24위
 [PASS] NH FLEX·435,000원 지금 절벽 위치(슬라이더·카드 반영) — 지금 절벽 통과 — 절벽선 434,211원 위 +789원 (이번 달 435,000원) · 다음 달 혜택 24,745원
 [PASS] NH FLEX·435,000원 절벽 지도 채움 43.5% · 절벽선 43.4% — 43.5% / 43.4%
 [PASS] NH FLEX·500,000원 금액 표시 500,000원 — 500,000원
@@ -274,10 +278,11 @@
 [PASS] NH FLEX·500,000원 공식 약관 링크 = NH 올바른 FLEX 공식 페이지 — https://card.nonghyup.com/servlet/IpCc2021R.act?CD_WRS_SQNO=90010051&W
 [PASS] NH FLEX·500,000원 ① 절벽 사각지대 위험도 67 — 67
 [PASS] NH FLEX·500,000원 ① 위험도 근거(숨은 절벽 갭 + GenRank 인용 비공식) — 숨은 절벽 갭 +134,211원(약관 문턱 300,000원의 44.7%) · GenRank 인용 비공식 89.8%(공식 10.2%, 127건 중 13건)
-[PASS] NH FLEX·500,000원 ① 위험도 산식 문장 — 위험도 = (숨은 절벽 갭 비율 44.7 + GenRank 인용 비공식 89.8) ÷ 2 반올림 = 67
+[PASS] NH FLEX·500,000원 ① 위험도 산식 문장 — 산식: (갭 44.7% + 비공식 89.8%) ÷ 2 = 67
+[PASS] NH FLEX·500,000원 ① 위험도 산식 1줄 캐시션(390px) — h=18.2 lh=18.2 sw=219 cw=219
 [PASS] NH FLEX·500,000원 ① 위험도 막대 너비 67% — 67%
-[PASS] NH FLEX·500,000원 ② 8주 관심 변동 종합 24위 · 33.9점 — 종합 24위 · 33.9점
-[PASS] NH FLEX·500,000원 ② 8주 관심 변동 근거(history.series/tracked_overall) — GenRank tracked_overall 2026-52 · 전주 21위→24위 ▼3 · history.series 상위 10 밖(8주 추이 없음)
+[PASS] NH FLEX·500,000원 ② 8주 관심 변동 44.3 → 33.9점 — 44.3 → 33.9점
+[PASS] NH FLEX·500,000원 ② 8주 관심 변동 근거(history.series/tracked_overall) — GenRank history.series 8주(2026-11-01~2026-12-20) · 8주 −10.4점 · 4주 +2.8점 · 14위→24위
 [PASS] NH FLEX·500,000원 지금 절벽 위치(슬라이더·카드 반영) — 지금 절벽 통과 — 절벽선 434,211원 위 +65,789원 (이번 달 500,000원) · 다음 달 혜택 25,000원
 [PASS] NH FLEX·500,000원 절벽 지도 채움 50.0% · 절벽선 43.4% — 50% / 43.4%
 [PASS] NH FLEX·1,000,000원 금액 표시 1,000,000원 — 1,000,000원
@@ -294,10 +299,11 @@
 [PASS] NH FLEX·1,000,000원 공식 약관 링크 = NH 올바른 FLEX 공식 페이지 — https://card.nonghyup.com/servlet/IpCc2021R.act?CD_WRS_SQNO=90010051&W
 [PASS] NH FLEX·1,000,000원 ① 절벽 사각지대 위험도 67 — 67
 [PASS] NH FLEX·1,000,000원 ① 위험도 근거(숨은 절벽 갭 + GenRank 인용 비공식) — 숨은 절벽 갭 +134,211원(약관 문턱 300,000원의 44.7%) · GenRank 인용 비공식 89.8%(공식 10.2%, 127건 중 13건)
-[PASS] NH FLEX·1,000,000원 ① 위험도 산식 문장 — 위험도 = (숨은 절벽 갭 비율 44.7 + GenRank 인용 비공식 89.8) ÷ 2 반올림 = 67
+[PASS] NH FLEX·1,000,000원 ① 위험도 산식 문장 — 산식: (갭 44.7% + 비공식 89.8%) ÷ 2 = 67
+[PASS] NH FLEX·1,000,000원 ① 위험도 산식 1줄 캐시션(390px) — h=18.2 lh=18.2 sw=219 cw=219
 [PASS] NH FLEX·1,000,000원 ① 위험도 막대 너비 67% — 67%
-[PASS] NH FLEX·1,000,000원 ② 8주 관심 변동 종합 24위 · 33.9점 — 종합 24위 · 33.9점
-[PASS] NH FLEX·1,000,000원 ② 8주 관심 변동 근거(history.series/tracked_overall) — GenRank tracked_overall 2026-52 · 전주 21위→24위 ▼3 · history.series 상위 10 밖(8주 추이 없음)
+[PASS] NH FLEX·1,000,000원 ② 8주 관심 변동 44.3 → 33.9점 — 44.3 → 33.9점
+[PASS] NH FLEX·1,000,000원 ② 8주 관심 변동 근거(history.series/tracked_overall) — GenRank history.series 8주(2026-11-01~2026-12-20) · 8주 −10.4점 · 4주 +2.8점 · 14위→24위
 [PASS] NH FLEX·1,000,000원 지금 절벽 위치(슬라이더·카드 반영) — 지금 절벽 통과 — 절벽선 434,211원 위 +565,789원 (이번 달 1,000,000원) · 다음 달 혜택 25,000원
 [PASS] NH FLEX·1,000,000원 절벽 지도 채움 100.0% · 절벽선 43.4% — 100% / 43.4%
 [PASS] Mr.Life 전환 시 슬라이더 자동 299,000 (절벽 1,000원 아래) — 299000
@@ -315,7 +321,8 @@
 [PASS] Mr.Life·299,000(절벽 아래) 공식 약관 링크 = 신한카드 Mr.Life 공식 페이지 — https://www.shinhancard.com/pconts/html/card/apply/credit/1187937_2207
 [PASS] Mr.Life·299,000(절벽 아래) ① 절벽 사각지대 위험도 45 — 45
 [PASS] Mr.Life·299,000(절벽 아래) ① 위험도 근거(숨은 절벽 갭 + GenRank 인용 비공식) — 숨은 절벽 갭 +0원(약관 문턱 300,000원의 0%) · GenRank 인용 비공식 89.8%(공식 10.2%, 127건 중 13건)
-[PASS] Mr.Life·299,000(절벽 아래) ① 위험도 산식 문장 — 위험도 = (숨은 절벽 갭 비율 0 + GenRank 인용 비공식 89.8) ÷ 2 반올림 = 45
+[PASS] Mr.Life·299,000(절벽 아래) ① 위험도 산식 문장 — 산식: (갭 0% + 비공식 89.8%) ÷ 2 = 45
+[PASS] Mr.Life·299,000(절벽 아래) ① 위험도 산식 1줄 캐시션(390px) — h=18.2 lh=18.2 sw=219 cw=219
 [PASS] Mr.Life·299,000(절벽 아래) ① 위험도 막대 너비 45% — 45%
 [PASS] Mr.Life·299,000(절벽 아래) ② 8주 관심 변동 165.2 → 165.9점 — 165.2 → 165.9점
 [PASS] Mr.Life·299,000(절벽 아래) ② 8주 관심 변동 근거(history.series/tracked_overall) — GenRank history.series 8주(2026-11-01~2026-12-20) · 8주 +0.7점 · 4주 +6.7점 · 1위 유지
@@ -335,7 +342,8 @@
 [PASS] Mr.Life·300,000원 공식 약관 링크 = 신한카드 Mr.Life 공식 페이지 — https://www.shinhancard.com/pconts/html/card/apply/credit/1187937_2207
 [PASS] Mr.Life·300,000원 ① 절벽 사각지대 위험도 45 — 45
 [PASS] Mr.Life·300,000원 ① 위험도 근거(숨은 절벽 갭 + GenRank 인용 비공식) — 숨은 절벽 갭 +0원(약관 문턱 300,000원의 0%) · GenRank 인용 비공식 89.8%(공식 10.2%, 127건 중 13건)
-[PASS] Mr.Life·300,000원 ① 위험도 산식 문장 — 위험도 = (숨은 절벽 갭 비율 0 + GenRank 인용 비공식 89.8) ÷ 2 반올림 = 45
+[PASS] Mr.Life·300,000원 ① 위험도 산식 문장 — 산식: (갭 0% + 비공식 89.8%) ÷ 2 = 45
+[PASS] Mr.Life·300,000원 ① 위험도 산식 1줄 캐시션(390px) — h=18.2 lh=18.2 sw=219 cw=219
 [PASS] Mr.Life·300,000원 ① 위험도 막대 너비 45% — 45%
 [PASS] Mr.Life·300,000원 ② 8주 관심 변동 165.2 → 165.9점 — 165.2 → 165.9점
 [PASS] Mr.Life·300,000원 ② 8주 관심 변동 근거(history.series/tracked_overall) — GenRank history.series 8주(2026-11-01~2026-12-20) · 8주 +0.7점 · 4주 +6.7점 · 1위 유지
@@ -355,7 +363,8 @@
 [PASS] Mr.Life·500,000원 공식 약관 링크 = 신한카드 Mr.Life 공식 페이지 — https://www.shinhancard.com/pconts/html/card/apply/credit/1187937_2207
 [PASS] Mr.Life·500,000원 ① 절벽 사각지대 위험도 45 — 45
 [PASS] Mr.Life·500,000원 ① 위험도 근거(숨은 절벽 갭 + GenRank 인용 비공식) — 숨은 절벽 갭 +0원(약관 문턱 300,000원의 0%) · GenRank 인용 비공식 89.8%(공식 10.2%, 127건 중 13건)
-[PASS] Mr.Life·500,000원 ① 위험도 산식 문장 — 위험도 = (숨은 절벽 갭 비율 0 + GenRank 인용 비공식 89.8) ÷ 2 반올림 = 45
+[PASS] Mr.Life·500,000원 ① 위험도 산식 문장 — 산식: (갭 0% + 비공식 89.8%) ÷ 2 = 45
+[PASS] Mr.Life·500,000원 ① 위험도 산식 1줄 캐시션(390px) — h=18.2 lh=18.2 sw=219 cw=219
 [PASS] Mr.Life·500,000원 ① 위험도 막대 너비 45% — 45%
 [PASS] Mr.Life·500,000원 ② 8주 관심 변동 165.2 → 165.9점 — 165.2 → 165.9점
 [PASS] Mr.Life·500,000원 ② 8주 관심 변동 근거(history.series/tracked_overall) — GenRank history.series 8주(2026-11-01~2026-12-20) · 8주 +0.7점 · 4주 +6.7점 · 1위 유지
@@ -375,7 +384,8 @@
 [PASS] Mr.Life·700,000원 공식 약관 링크 = 신한카드 Mr.Life 공식 페이지 — https://www.shinhancard.com/pconts/html/card/apply/credit/1187937_2207
 [PASS] Mr.Life·700,000원 ① 절벽 사각지대 위험도 45 — 45
 [PASS] Mr.Life·700,000원 ① 위험도 근거(숨은 절벽 갭 + GenRank 인용 비공식) — 숨은 절벽 갭 +0원(약관 문턱 300,000원의 0%) · GenRank 인용 비공식 89.8%(공식 10.2%, 127건 중 13건)
-[PASS] Mr.Life·700,000원 ① 위험도 산식 문장 — 위험도 = (숨은 절벽 갭 비율 0 + GenRank 인용 비공식 89.8) ÷ 2 반올림 = 45
+[PASS] Mr.Life·700,000원 ① 위험도 산식 문장 — 산식: (갭 0% + 비공식 89.8%) ÷ 2 = 45
+[PASS] Mr.Life·700,000원 ① 위험도 산식 1줄 캐시션(390px) — h=18.2 lh=18.2 sw=219 cw=219
 [PASS] Mr.Life·700,000원 ① 위험도 막대 너비 45% — 45%
 [PASS] Mr.Life·700,000원 ② 8주 관심 변동 165.2 → 165.9점 — 165.2 → 165.9점
 [PASS] Mr.Life·700,000원 ② 8주 관심 변동 근거(history.series/tracked_overall) — GenRank history.series 8주(2026-11-01~2026-12-20) · 8주 +0.7점 · 4주 +6.7점 · 1위 유지
@@ -395,7 +405,8 @@
 [PASS] Mr.Life·1,000,000원 공식 약관 링크 = 신한카드 Mr.Life 공식 페이지 — https://www.shinhancard.com/pconts/html/card/apply/credit/1187937_2207
 [PASS] Mr.Life·1,000,000원 ① 절벽 사각지대 위험도 45 — 45
 [PASS] Mr.Life·1,000,000원 ① 위험도 근거(숨은 절벽 갭 + GenRank 인용 비공식) — 숨은 절벽 갭 +0원(약관 문턱 300,000원의 0%) · GenRank 인용 비공식 89.8%(공식 10.2%, 127건 중 13건)
-[PASS] Mr.Life·1,000,000원 ① 위험도 산식 문장 — 위험도 = (숨은 절벽 갭 비율 0 + GenRank 인용 비공식 89.8) ÷ 2 반올림 = 45
+[PASS] Mr.Life·1,000,000원 ① 위험도 산식 문장 — 산식: (갭 0% + 비공식 89.8%) ÷ 2 = 45
+[PASS] Mr.Life·1,000,000원 ① 위험도 산식 1줄 캐시션(390px) — h=18.2 lh=18.2 sw=219 cw=219
 [PASS] Mr.Life·1,000,000원 ① 위험도 막대 너비 45% — 45%
 [PASS] Mr.Life·1,000,000원 ② 8주 관심 변동 165.2 → 165.9점 — 165.2 → 165.9점
 [PASS] Mr.Life·1,000,000원 ② 8주 관심 변동 근거(history.series/tracked_overall) — GenRank history.series 8주(2026-11-01~2026-12-20) · 8주 +0.7점 · 4주 +6.7점 · 1위 유지
@@ -415,7 +426,8 @@
 [PASS] Deep Oil·299,000 공식 약관 링크 = 신한카드 Deep Oil 공식 페이지 — https://www.shinhancard.com/pconts/html/card/apply/credit/1188274_2207
 [PASS] Deep Oil·299,000 ① 절벽 사각지대 위험도 45 — 45
 [PASS] Deep Oil·299,000 ① 위험도 근거(숨은 절벽 갭 + GenRank 인용 비공식) — 숨은 절벽 갭 +0원(약관 문턱 300,000원의 0%) · GenRank 인용 비공식 89.8%(공식 10.2%, 127건 중 13건)
-[PASS] Deep Oil·299,000 ① 위험도 산식 문장 — 위험도 = (숨은 절벽 갭 비율 0 + GenRank 인용 비공식 89.8) ÷ 2 반올림 = 45
+[PASS] Deep Oil·299,000 ① 위험도 산식 문장 — 산식: (갭 0% + 비공식 89.8%) ÷ 2 = 45
+[PASS] Deep Oil·299,000 ① 위험도 산식 1줄 캐시션(390px) — h=18.2 lh=18.2 sw=219 cw=219
 [PASS] Deep Oil·299,000 ① 위험도 막대 너비 45% — 45%
 [PASS] Deep Oil·299,000 ② 8주 관심 변동 130.8 → 144.5점 — 130.8 → 144.5점
 [PASS] Deep Oil·299,000 ② 8주 관심 변동 근거(history.series/tracked_overall) — GenRank history.series 8주(2026-11-01~2026-12-20) · 8주 +13.7점 · 4주 +2.2점 · 2위 유지
@@ -435,7 +447,8 @@
 [PASS] Deep Oil·700,000(계단) 공식 약관 링크 = 신한카드 Deep Oil 공식 페이지 — https://www.shinhancard.com/pconts/html/card/apply/credit/1188274_2207
 [PASS] Deep Oil·700,000(계단) ① 절벽 사각지대 위험도 45 — 45
 [PASS] Deep Oil·700,000(계단) ① 위험도 근거(숨은 절벽 갭 + GenRank 인용 비공식) — 숨은 절벽 갭 +0원(약관 문턱 300,000원의 0%) · GenRank 인용 비공식 89.8%(공식 10.2%, 127건 중 13건)
-[PASS] Deep Oil·700,000(계단) ① 위험도 산식 문장 — 위험도 = (숨은 절벽 갭 비율 0 + GenRank 인용 비공식 89.8) ÷ 2 반올림 = 45
+[PASS] Deep Oil·700,000(계단) ① 위험도 산식 문장 — 산식: (갭 0% + 비공식 89.8%) ÷ 2 = 45
+[PASS] Deep Oil·700,000(계단) ① 위험도 산식 1줄 캐시션(390px) — h=18.2 lh=18.2 sw=219 cw=219
 [PASS] Deep Oil·700,000(계단) ① 위험도 막대 너비 45% — 45%
 [PASS] Deep Oil·700,000(계단) ② 8주 관심 변동 130.8 → 144.5점 — 130.8 → 144.5점
 [PASS] Deep Oil·700,000(계단) ② 8주 관심 변동 근거(history.series/tracked_overall) — GenRank history.series 8주(2026-11-01~2026-12-20) · 8주 +13.7점 · 4주 +2.2점 · 2위 유지
@@ -456,7 +469,8 @@
 [PASS] SOL·470,000 공식 약관 링크 = 신한 SOL트래블 체크 공식 페이지 — https://www.shinhancard.com/pconts/html/card/apply/check/1225714_2206.
 [PASS] SOL·470,000 ① 절벽 사각지대 위험도 73 — 73
 [PASS] SOL·470,000 ① 위험도 근거(숨은 절벽 갭 + GenRank 인용 비공식) — 숨은 절벽 갭 +171,429원(약관 문턱 300,000원의 57.1%) · GenRank 인용 비공식 89.8%(공식 10.2%, 127건 중 13건)
-[PASS] SOL·470,000 ① 위험도 산식 문장 — 위험도 = (숨은 절벽 갭 비율 57.1 + GenRank 인용 비공식 89.8) ÷ 2 반올림 = 73
+[PASS] SOL·470,000 ① 위험도 산식 문장 — 산식: (갭 57.1% + 비공식 89.8%) ÷ 2 = 73
+[PASS] SOL·470,000 ① 위험도 산식 1줄 캐시션(390px) — h=18.2 lh=18.2 sw=219 cw=219
 [PASS] SOL·470,000 ① 위험도 막대 너비 73% — 73%
 [PASS] SOL·470,000 ② 8주 관심 변동 77.6 → 83.6점 — 77.6 → 83.6점
 [PASS] SOL·470,000 ② 8주 관심 변동 근거(history.series/tracked_overall) — GenRank history.series 8주(2026-11-01~2026-12-20) · 8주 +6.1점 · 4주 +11.3점 · 7위→6위
@@ -476,7 +490,8 @@
 [PASS] SOL·472,000(절벽 471,429 위) 공식 약관 링크 = 신한 SOL트래블 체크 공식 페이지 — https://www.shinhancard.com/pconts/html/card/apply/check/1225714_2206.
 [PASS] SOL·472,000(절벽 471,429 위) ① 절벽 사각지대 위험도 73 — 73
 [PASS] SOL·472,000(절벽 471,429 위) ① 위험도 근거(숨은 절벽 갭 + GenRank 인용 비공식) — 숨은 절벽 갭 +171,429원(약관 문턱 300,000원의 57.1%) · GenRank 인용 비공식 89.8%(공식 10.2%, 127건 중 13건)
-[PASS] SOL·472,000(절벽 471,429 위) ① 위험도 산식 문장 — 위험도 = (숨은 절벽 갭 비율 57.1 + GenRank 인용 비공식 89.8) ÷ 2 반올림 = 73
+[PASS] SOL·472,000(절벽 471,429 위) ① 위험도 산식 문장 — 산식: (갭 57.1% + 비공식 89.8%) ÷ 2 = 73
+[PASS] SOL·472,000(절벽 471,429 위) ① 위험도 산식 1줄 캐시션(390px) — h=18.2 lh=18.2 sw=219 cw=219
 [PASS] SOL·472,000(절벽 471,429 위) ① 위험도 막대 너비 73% — 73%
 [PASS] SOL·472,000(절벽 471,429 위) ② 8주 관심 변동 77.6 → 83.6점 — 77.6 → 83.6점
 [PASS] SOL·472,000(절벽 471,429 위) ② 8주 관심 변동 근거(history.series/tracked_overall) — GenRank history.series 8주(2026-11-01~2026-12-20) · 8주 +6.1점 · 4주 +11.3점 · 7위→6위
@@ -497,7 +512,8 @@
 [PASS] 우리 카드의정석 2 SUPER 무실적 공식 약관 링크 = 우리 카드의정석 2 SUPER 공식 페이지 — https://m.wooricard.com/ai-data/cardDetail_standard2Super.html
 [PASS] 우리 카드의정석 2 SUPER 무실적 ① 절벽 사각지대 위험도 0 — 0
 [PASS] 우리 카드의정석 2 SUPER 무실적 ① 위험도 근거(숨은 절벽 갭 + GenRank 인용 비공식) — 전월 실적 절벽 없는 카드 — 숨은 절벽 갭 0원 · GenRank 인용 비공식 89.8%(공식 10.2%, 127건 중 13건)
-[PASS] 우리 카드의정석 2 SUPER 무실적 ① 위험도 산식 문장 — 절벽이 없어 사각지대 위험도 0 · 인용 비공식 비율은 아래 #sources 참고
+[PASS] 우리 카드의정석 2 SUPER 무실적 ① 위험도 산식 문장 — 산식: 절벽 없음(갭 0%) → 0
+[PASS] 우리 카드의정석 2 SUPER 무실적 ① 위험도 산식 1줄 캐시션(390px) — h=18.2 lh=18.2 sw=219 cw=219
 [PASS] 우리 카드의정석 2 SUPER 무실적 ① 위험도 막대 너비 0% — 0%
 [PASS] 우리 카드의정석 2 SUPER 무실적 ② 8주 관심 변동 43.5 → 77.5점 — 43.5 → 77.5점
 [PASS] 우리 카드의정석 2 SUPER 무실적 ② 8주 관심 변동 근거(history.series/tracked_overall) — GenRank history.series 8주(2026-11-01~2026-12-20) · 8주 +34.0점 · 4주 −8.0점 · 16위→7위
@@ -517,7 +533,8 @@
 [PASS] 현대카드 ZERO Edition3 (할인형) 무실적 공식 약관 링크 = 현대카드 ZERO Edition3 (할인형) 공식 페이지 — https://www.hyundaicard.com/cpc/cr/CPCCR0201_01.hc?cardWcd=ZROE3&event
 [PASS] 현대카드 ZERO Edition3 (할인형) 무실적 ① 절벽 사각지대 위험도 0 — 0
 [PASS] 현대카드 ZERO Edition3 (할인형) 무실적 ① 위험도 근거(숨은 절벽 갭 + GenRank 인용 비공식) — 전월 실적 절벽 없는 카드 — 숨은 절벽 갭 0원 · GenRank 인용 비공식 89.8%(공식 10.2%, 127건 중 13건)
-[PASS] 현대카드 ZERO Edition3 (할인형) 무실적 ① 위험도 산식 문장 — 절벽이 없어 사각지대 위험도 0 · 인용 비공식 비율은 아래 #sources 참고
+[PASS] 현대카드 ZERO Edition3 (할인형) 무실적 ① 위험도 산식 문장 — 산식: 절벽 없음(갭 0%) → 0
+[PASS] 현대카드 ZERO Edition3 (할인형) 무실적 ① 위험도 산식 1줄 캐시션(390px) — h=18.2 lh=18.2 sw=219 cw=219
 [PASS] 현대카드 ZERO Edition3 (할인형) 무실적 ① 위험도 막대 너비 0% — 0%
 [PASS] 현대카드 ZERO Edition3 (할인형) 무실적 ② 8주 관심 변동 43.4 → 84.7점 — 43.4 → 84.7점
 [PASS] 현대카드 ZERO Edition3 (할인형) 무실적 ② 8주 관심 변동 근거(history.series/tracked_overall) — GenRank history.series 8주(2026-11-01~2026-12-20) · 8주 +41.2점 · 4주 +21.9점 · 17위→5위
@@ -537,7 +554,8 @@
 [PASS] 하나 트래블로그 무실적 공식 약관 링크 = 하나 트래블로그 공식 페이지 — https://www.hanacard.co.kr/OPI41000000D.web?CD_PD_SEQ=16787&mID=PI4101
 [PASS] 하나 트래블로그 무실적 ① 절벽 사각지대 위험도 0 — 0
 [PASS] 하나 트래블로그 무실적 ① 위험도 근거(숨은 절벽 갭 + GenRank 인용 비공식) — 전월 실적 절벽 없는 카드 — 숨은 절벽 갭 0원 · GenRank 인용 비공식 89.8%(공식 10.2%, 127건 중 13건)
-[PASS] 하나 트래블로그 무실적 ① 위험도 산식 문장 — 절벽이 없어 사각지대 위험도 0 · 인용 비공식 비율은 아래 #sources 참고
+[PASS] 하나 트래블로그 무실적 ① 위험도 산식 문장 — 산식: 절벽 없음(갭 0%) → 0
+[PASS] 하나 트래블로그 무실적 ① 위험도 산식 1줄 캐시션(390px) — h=18.2 lh=18.2 sw=219 cw=219
 [PASS] 하나 트래블로그 무실적 ① 위험도 막대 너비 0% — 0%
 [PASS] 하나 트래블로그 무실적 ② 8주 관심 변동 100.0 → 98.6점 — 100.0 → 98.6점
 [PASS] 하나 트래블로그 무실적 ② 8주 관심 변동 근거(history.series/tracked_overall) — GenRank history.series 8주(2026-11-01~2026-12-20) · 8주 −1.4점 · 4주 +1.7점 · 4위 유지
@@ -557,7 +575,8 @@
 [PASS] 삼성카드 & MILEAGE PLATINUM (스카이패스) 무실적 공식 약관 링크 = 삼성카드 & MILEAGE PLATINUM (스카이패스) 공식 페이지 — https://www.samsungcard.com/home/card/cardinfo/PGHPPCCCardCardinfoDeta
 [PASS] 삼성카드 & MILEAGE PLATINUM (스카이패스) 무실적 ① 절벽 사각지대 위험도 0 — 0
 [PASS] 삼성카드 & MILEAGE PLATINUM (스카이패스) 무실적 ① 위험도 근거(숨은 절벽 갭 + GenRank 인용 비공식) — 전월 실적 절벽 없는 카드 — 숨은 절벽 갭 0원 · GenRank 인용 비공식 89.8%(공식 10.2%, 127건 중 13건)
-[PASS] 삼성카드 & MILEAGE PLATINUM (스카이패스) 무실적 ① 위험도 산식 문장 — 절벽이 없어 사각지대 위험도 0 · 인용 비공식 비율은 아래 #sources 참고
+[PASS] 삼성카드 & MILEAGE PLATINUM (스카이패스) 무실적 ① 위험도 산식 문장 — 산식: 절벽 없음(갭 0%) → 0
+[PASS] 삼성카드 & MILEAGE PLATINUM (스카이패스) 무실적 ① 위험도 산식 1줄 캐시션(390px) — h=18.2 lh=18.2 sw=219 cw=219
 [PASS] 삼성카드 & MILEAGE PLATINUM (스카이패스) 무실적 ① 위험도 막대 너비 0% — 0%
 [PASS] 삼성카드 & MILEAGE PLATINUM (스카이패스) 무실적 ② 8주 관심 변동 100.6 → 99.8점 — 100.6 → 99.8점
 [PASS] 삼성카드 & MILEAGE PLATINUM (스카이패스) 무실적 ② 8주 관심 변동 근거(history.series/tracked_overall) — GenRank history.series 8주(2026-11-01~2026-12-20) · 8주 −0.9점 · 4주 −15.9점 · 3위 유지
@@ -607,7 +626,7 @@
 [PASS] 하나 트래블로그 행: 본전선 208,293원 · 해외 3% 월 5만 하나머니
 [PASS] 삼성 MILEAGE 행: 본전선 377,929원 · 국내형 옵션 월 2,000마일
 [PASS] Deep Oil 행: 제외 주유 0원(0%) → 절벽 300,000원 · 주유 한도 15,000→30,000원
-[PASS] history.series 8주 행 7장(상위 10 안의 추적 카드) — 7행
+[PASS] history.series 8주 행 8장(추적 카드 8장 모두 top=25 안) — 8행
 [PASS] history 행에 카드명 링크 포함
 [PASS] Mr.Life 4주 +6.7점 · 8주 +0.7점 · 1위 유지 (history.series 미러) — 신한카드 Mr.Life ↗ 159.2→165.9점 · 4주 +6.7점 · 8주 +0.7점 · 1위 유지
 [PASS] history 행마다 GenRank /e/ 링크
@@ -687,7 +706,7 @@
 [PASS] 390×844 둥근 모서리(radius > 6px) 0개 (펀치홀·원형 도장 제외) — 0개
 [PASS] 390×844 박스 그림자 0개 (펀치홀·종이 바램 제외) — 0개
 [PASS] 390×844 그라디언트/글로우 0개 (접힘선·절취선·세로접힘 제외) — 0개
-[PASS] 390×844 모든 텍스트 대비 ≥ 4.5:1 — 최저 5.71:1 · 751개 노드
+[PASS] 390×844 모든 텍스트 대비 ≥ 4.5:1 — 최저 5.71:1 · 753개 노드
 [PASS] 390×844 최소 글자 ≥ 13px — 최저 13px
 [PASS] 390×844 터치 대상 높이 ≥ 44px — 전체 통과
 [PASS] 390×844 텍스트 넘침·줄바꿈 깨짐 0 — 0개
@@ -699,7 +718,7 @@
 [PASS] 360×740 둥근 모서리(radius > 6px) 0개 (펀치홀·원형 도장 제외) — 0개
 [PASS] 360×740 박스 그림자 0개 (펀치홀·종이 바램 제외) — 0개
 [PASS] 360×740 그라디언트/글로우 0개 (접힘선·절취선·세로접힘 제외) — 0개
-[PASS] 360×740 모든 텍스트 대비 ≥ 4.5:1 — 최저 5.71:1 · 751개 노드
+[PASS] 360×740 모든 텍스트 대비 ≥ 4.5:1 — 최저 5.71:1 · 753개 노드
 [PASS] 360×740 최소 글자 ≥ 13px — 최저 13px
 [PASS] 360×740 터치 대상 높이 ≥ 44px — 전체 통과
 [PASS] 360×740 텍스트 넘침·줄바꿈 깨짐 0 — 0개
@@ -710,13 +729,13 @@
 ## 11. 데스크톱 1280×800 — 2단 문서·절벽 시뮬레이터·접근성 실측
 [PASS] 1280×800 가로 넘침 0px
 [PASS] 데스크톱 2단 문서(.doc-body grid)
-[PASS] 데스크톱 절벽 시뮬레이터 전체 폭 — {'top': 247, 'bottom': 987, 'left': 181, 'right': 1113, 'w': 932, 'h': 740, 'shown': True}
+[PASS] 데스크톱 절벽 시뮬레이터 전체 폭 — {'top': 247, 'bottom': 968, 'left': 181, 'right': 1113, 'w': 932, 'h': 721, 'shown': True}
 [PASS] 1280×800 파랑 계열 렌더 0개 (b > r+20) — 0개
 [PASS] 1280×800 이모지 0개 — 0개
 [PASS] 1280×800 둥근 모서리(radius > 6px) 0개 (펀치홀·원형 도장 제외) — 0개
 [PASS] 1280×800 박스 그림자 0개 (펀치홀·종이 바램 제외) — 0개
 [PASS] 1280×800 그라디언트/글로우 0개 (접힘선·절취선·세로접힘 제외) — 0개
-[PASS] 1280×800 모든 텍스트 대비 ≥ 4.5:1 — 최저 5.71:1 · 756개 노드
+[PASS] 1280×800 모든 텍스트 대비 ≥ 4.5:1 — 최저 5.71:1 · 758개 노드
 [PASS] 1280×800 최소 글자 ≥ 13px — 최저 13px
 [PASS] 1280×800 터치 대상 높이 ≥ 44px — 전체 통과
 [PASS] 1280×800 텍스트 넘침·줄바꿈 깨짐 0 — 0개
@@ -744,7 +763,7 @@
 [PASS] README에 절벽·출처 비율 핵심 수치
 [PASS] README에 GenRank API 필드(citations.source_mix · history.series · questions)
 [PASS] README에 D9 금지 프레임 잔재 0
-[PASS] README 최상단 순서: ① 실행 방법 → ② 상태 UI 4장 → ③ GenRank API 전체 URL 9종 → ④ 주간 자동 갱신 → ⑤ 하위 17페이지 검색 노출 — 실행 346 · 상태 1076 · API 3038 · 갱신 4882 · SEO 6194 · 본문 12419
+[PASS] README 최상단 순서: ① 실행 방법 → ② 상태 UI 4장 → ③ GenRank API 전체 URL 9종 → ④ 주간 자동 갱신 → ⑤ 하위 17페이지 검색 노출 — 실행 346 · 상태 1076 · API 3038 · 갱신 4911 · SEO 6223 · 본문 12448
 [PASS] README 최상단(실행 방법 바로 아래)에 호출하는 GenRank API 전체 URL 9종 — 9/9
 [PASS] README 최상단 상태 UI 절: 스크린샷 4장 + ?mock=empty/slow/error + 오프라인 재현(week-latest.json 차단) + capture_states.py — img 4 · mock 3/3
 [PASS] README 최상단 주간 갱신 절: cron 15 15 * * 0 · 매주 월요일 00:15 KST · week.week_start 비교 조건
@@ -756,4 +775,4 @@
 [PASS] data/ui-verification.txt 공개 접근 — HTTP 200
 
 ## 15. 요약
-[PASS] 실패 0 — 모든 검증 통과 — 직전까지 통과 714 · 실패 0
+[PASS] 실패 0 — 모든 검증 통과 — 직전까지 통과 733 · 실패 0
