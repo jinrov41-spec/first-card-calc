@@ -285,7 +285,7 @@ def build_snapshot(client: GenRankClient) -> dict:
     # 4) 매트릭스 · 인용 출처 · 8주 히스토리 · 실행 상태
     matrix = client.get(f"categories/{cat_key}/matrix", language="ko", limit=15)
     citations = client.get(f"categories/{cat_key}/citations", language="ko", limit=50, urls=2)
-    history = client.get(f"categories/{cat_key}/history", language="ko", weeks=8, top=10)
+    history = client.get(f"categories/{cat_key}/history", language="ko", weeks=8, top=25)
     runs = client.get("runs", language="ko", weeks=4)
 
     week_start = rankings_resp.get("week_start")
@@ -394,7 +394,7 @@ def build_snapshot(client: GenRankClient) -> dict:
             "matrix": ({"rank": mrow["rank"], "total": mrow["total"], "cells": mrow["cells"]} if mrow else None),
         }
 
-    # ---- 히스토리(상위 10, 8주) : 순위·점수
+    # ---- 히스토리(상위 25, 8주) : 순위·점수 — 기본 카드 NH 올바른 FLEX(24위)도 8주 추이 포함
     h_weeks = [w["week_start"] for w in history.get("weeks", [])]
     name_by_id = {e["id"]: e["name"] for e in history.get("entities", [])}
     series_map: dict[str, dict[str, dict]] = {}
@@ -410,7 +410,7 @@ def build_snapshot(client: GenRankClient) -> dict:
         ],
         "series": [
             {"name": nm, "points": [{"week_start": w, **(series_map[nm].get(w) or {})} for w in h_weeks]}
-            for nm in [e["name"] for e in history.get("entities", [])][:10]
+            for nm in [e["name"] for e in history.get("entities", [])]
         ],
     }
 

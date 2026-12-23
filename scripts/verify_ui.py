@@ -708,11 +708,11 @@ def fuse_texts(m, card, total, snap, rules):
         gap_pct = min(100.0, js_round1(gap / th * 100))
         score = js_round_half(0.5 * gap_pct + 0.5 * non)
         risk_why = f"숨은 절벽 갭 +{fmt_won2(gap)}(약관 문턱 {fmt_won2(th)}의 {js_num(gap_pct)}%) · {mix_txt}"
-        risk_formula = f"위험도 = (숨은 절벽 갭 비율 {js_num(gap_pct)} + GenRank 인용 비공식 {js_num(non)}) ÷ 2 반올림 = {score}"
+        risk_formula = f"산식: (갭 {js_num(gap_pct)}% + 비공식 {js_num(non)}%) ÷ 2 = {score}"
     else:
         gap = 0.0; gap_pct = 0.0; score = 0
         risk_why = f"전월 실적 절벽 없는 카드 — 숨은 절벽 갭 0원 · {mix_txt}"
-        risk_formula = "절벽이 없어 사각지대 위험도 0 · 인용 비공식 비율은 아래 #sources 참고"
+        risk_formula = "산식: 절벽 없음(갭 0%) → 0"
     if th <= 0:
         now = f"지금 위치 — 전월 실적 절벽 없음 · 이번 달 {fmt_won2(total)}이면 다음 달 혜택 {fmt_won2(det['monthly'])} · 1년 {signed_won(det['net'])}"
     elif not m["met"]:
@@ -732,7 +732,7 @@ def fuse_texts(m, card, total, snap, rules):
         dlt = int(ov.get("delta") or 0)
         move = f"▲{dlt}" if dlt > 0 else (f"▼{abs(dlt)}" if dlt < 0 else "변동 없음")
         trend_main = f"종합 {ov['rank']}위 · {ov['score']:.1f}점"
-        trend_why = f"GenRank tracked_overall {snap['week']['week_label']} · 전주 {ov['previous_rank']}위→{ov['rank']}위 {move} · history.series 상위 10 밖(8주 추이 없음)"
+        trend_why = f"GenRank tracked_overall {snap['week']['week_label']} · 전주 {ov['previous_rank']}위→{ov['rank']}위 {move} · history.series 상위 25 밖(8주 추이 없음)"
     return {"score": score, "risk_why": risk_why, "risk_formula": risk_formula, "now": now,
             "trend_main": trend_main, "trend_why": trend_why, "bar": f"{score}%"}
 
@@ -831,9 +831,9 @@ def main(argv=None) -> int:
                 "생 HTML 절벽 결과 안에 GenRank API 융합 블록(#cliff-fuse · 절벽 사각지대 위험도 · 8주 관심 변동 · 지금 위치)")
         rep.add('id="cliff-risk-score" class="caf-num num">67</b>' in raw_html and "숨은 절벽 갭 +134,211원" in plain and "44.7%" in plain and "127건 중 13건" in plain,
                 "생 HTML 절벽 사각지대 위험도 67 — 숨은 절벽 갭 +134,211원(44.7%) · GenRank 인용 비공식 89.8%(공식 10.2%, 127건 중 13건)")
-        rep.add("위험도 = (숨은 절벽 갭 비율 44.7 + GenRank 인용 비공식 89.8) ÷ 2 반올림 = 67" in plain, "생 HTML 위험도 산식 공개: (숨은 절벽 갭 비율 + 인용 비공식 비율) ÷ 2")
-        rep.add("종합 24위 · 33.9점" in plain and "전주 21위→24위 ▼3" in plain and "history.series 상위 10 밖(8주 추이 없음)" in plain,
-                "생 HTML 8주 관심 변동: NH 올바른 FLEX tracked_overall 24위·33.9점 · 전주 21위→24위 ▼3")
+        rep.add("산식: (갭 44.7% + 비공식 89.8%) ÷ 2 = 67" in plain, "생 HTML 위험도 1줄 산식 캐시션: (갭 + 비공식) ÷ 2 = 67")
+        rep.add("44.3 → 33.9점" in plain and "8주 −10.4점" in plain and "4주 +2.8점" in plain and "14위→24위" in plain and "8주 추이 없음" not in plain,
+                "생 HTML 8주 관심 변동(기본 NH FLEX): history.series 실데이터 44.3 → 33.9점 · 8주 −10.4점 · 4주 +2.8점 · 14위→24위")
         rep.add("지금 절벽 아래 — 절벽선 434,211원까지 1,211원 부족 (이번 달 433,000원) · 다음 달 혜택 0원" in plain,
                 "생 HTML 지금 절벽 위치(슬라이더 반영) = 지금 절벽 아래 — 1,211원 부족")
         rep.add('id="cliff-check-btn"' in raw_html and 'id="cliff-official"' in raw_html and 'id="cliff-ics"' in raw_html, "바로 할 일 3단계 버튼(부족액 체크 · 공식 약관 · .ics) 정적 존재")
@@ -850,7 +850,7 @@ def main(argv=None) -> int:
         rep.add("블로그가 빼먹는 약관 사각지대 3" in plain and "전월 실적 절벽" in plain and "연회비 본전선" in plain, "사각지대 3(전월 실적 절벽·월간 한도·연회비 본전선) 표 제목")
         gap_rows_static = re.findall(r'<tr class="src-gap-row"', raw_html)
         rep.add(len(gap_rows_static) == 8, "사각지대 표 8행(카드 8장)", f"{len(gap_rows_static)}행")
-        rep.add(raw_html.count('class="src-card-link"') >= 8 + 7, "사각지대 8행 + 8주 순위 7행마다 GenRank 카드 페이지 링크", f"{raw_html.count('class=\"src-card-link\"')}개")
+        rep.add(raw_html.count('class="src-card-link"') >= 8 + 8, "사각지대 8행 + 8주 순위 8행마다 GenRank 카드 페이지 링크", f"{raw_html.count('class=\"src-card-link\"')}개")
         rep.add("434,211원" in plain and "471,429원" in plain and "180,885원" in plain, "생 HTML NH 실제 절벽 434,211원 · SOL 471,429원 · 카드의정석2 본전선 180,885원")
         rep.add('id="src-history"' in raw_html and "4주 " in plain and "8주 " in plain, "8주 순위 변동(history.series) 표")
         rep.add('id="src-questions"' in raw_html and "전월 실적 조건 없는 신용카드 추천해 줘" in plain and "혜택이 가장 좋은 신용카드는?" in plain, "많이 묻는 질문 3개(질문별 4주 언급)")
@@ -1065,6 +1065,8 @@ def main(argv=None) -> int:
                 rep.add(c["riskScore"] == str(fx["score"]), f"{tag} ① 절벽 사각지대 위험도 {fx['score']}", c["riskScore"])
                 rep.add(c["riskWhy"] == fx["risk_why"], f"{tag} ① 위험도 근거(숨은 절벽 갭 + GenRank 인용 비공식)", (c["riskWhy"] or "")[:110])
                 rep.add(c["riskFormula"] == fx["risk_formula"], f"{tag} ① 위험도 산식 문장", (c["riskFormula"] or "")[:110])
+                fl = page.eval_on_selector("#cliff-risk-formula", "e => { const s = getComputedStyle(e); return { h: e.getBoundingClientRect().height, lh: parseFloat(s.lineHeight), sw: e.scrollWidth, cw: e.clientWidth }; }")
+                rep.add(fl["h"] <= fl["lh"] * 1.25 and fl["sw"] <= fl["cw"] + 1, f"{tag} ① 위험도 산식 1줄 캐시션(390px)", f"h={fl['h']:.1f} lh={fl['lh']:.1f} sw={fl['sw']} cw={fl['cw']}")
                 rep.add(c["riskBar"] == fx["bar"], f"{tag} ① 위험도 막대 너비 {fx['bar']}", str(c["riskBar"]))
                 rep.add(c["trendMain"] == fx["trend_main"], f"{tag} ② 8주 관심 변동 {fx['trend_main']}", c["trendMain"])
                 rep.add(c["trendWhy"] == fx["trend_why"], f"{tag} ② 8주 관심 변동 근거(history.series/tracked_overall)", (c["trendWhy"] or "")[:110])
@@ -1222,7 +1224,7 @@ def main(argv=None) -> int:
             g_do = by_id["shinhan-deep-oil"]["text"]
             rep.add("제외 주유 0원(0%)" in g_do and "주유 15,000원→30,000원" in g_do, "Deep Oil 행: 제외 주유 0원(0%) → 절벽 300,000원 · 주유 한도 15,000→30,000원")
             # history
-            rep.add(len(src["hist"]) == 7, "history.series 8주 행 7장(상위 10 안의 추적 카드)", f"{len(src['hist'])}행")
+            rep.add(len(src["hist"]) == 8, "history.series 8주 행 8장(추적 카드 8장 모두 top=25 안)", f"{len(src['hist'])}행")
             rep.add(all(h.startswith("신한카드 Mr.Life") is False for h in src["hist"]) or any("신한카드 Mr.Life" in h for h in src["hist"]), "history 행에 카드명 링크 포함")
             series_map = {s["name"]: s["points"] for s in snap["history"]["series"]}
             mr_pts = series_map["신한카드 Mr.Life"]
@@ -1505,7 +1507,7 @@ def main(argv=None) -> int:
                 "https://www.genrank.com/api/v2/categories/services-financial-creditcards/rankings?language=ko&limit=100&offset=0",
                 "https://www.genrank.com/api/v2/categories/services-financial-creditcards/matrix?language=ko&limit=15",
                 "https://www.genrank.com/api/v2/categories/services-financial-creditcards/citations?language=ko&limit=50&urls=2",
-                "https://www.genrank.com/api/v2/categories/services-financial-creditcards/history?language=ko&weeks=8&top=10",
+                "https://www.genrank.com/api/v2/categories/services-financial-creditcards/history?language=ko&weeks=8&top=25",
                 "https://www.genrank.com/api/v2/runs?language=ko&weeks=4",
             ]
             found_api = sum(1 for u in api_urls if u in top)

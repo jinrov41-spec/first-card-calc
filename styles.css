@@ -966,7 +966,7 @@ h1.reversal-title { font-size: 20px; line-height: 1.24; font-weight: 800; letter
 .caf-bar { display: block; height: 6px; width: 100%; margin: 1px 0; background: var(--input-bg); border: 1px solid var(--rule-strong); border-radius: 2px; overflow: hidden; }
 .caf-bar-fill { display: block; height: 100%; background: var(--stamp); }
 .caf-why { font-size: 13px; color: var(--ink-2); line-height: 1.4; word-break: keep-all; }
-.caf-formula { font-size: 13px; color: var(--ink-3); line-height: 1.4; word-break: keep-all; }
+.caf-formula { font-size: 13px; color: var(--ink-3); line-height: 1.4; letter-spacing: -.02em; word-break: keep-all; }
 .caf-now { font-size: 13px; font-weight: 700; color: var(--ink); line-height: 1.4; word-break: keep-all; }
 
 @media (max-width: 760px) {

@@ -55,7 +55,7 @@ python3 scripts/verify_ui.py --out data/ui-verification.txt
 5. `https://www.genrank.com/api/v2/categories/services-financial-creditcards/rankings?language=ko&limit=100&offset=0` — 종합 1~25위·전체 179위 (이어서 `https://www.genrank.com/api/v2/categories/services-financial-creditcards/rankings?language=ko&limit=100&offset=100` 로 나머지)
 6. `https://www.genrank.com/api/v2/categories/services-financial-creditcards/matrix?language=ko&limit=15` — AI 6곳별 4주 언급/시도
 7. `https://www.genrank.com/api/v2/categories/services-financial-creditcards/citations?language=ko&limit=50&urls=2` — 이번 주 인용 도메인 50곳·성향 분류·상위 페이지
-8. `https://www.genrank.com/api/v2/categories/services-financial-creditcards/history?language=ko&weeks=8&top=10` — 상위 10개 카드 8주 순위·점수
+8. `https://www.genrank.com/api/v2/categories/services-financial-creditcards/history?language=ko&weeks=8&top=25` — 상위 25개 카드 8주 순위·점수 (기본 카드 NH 올바른 FLEX 24위까지 포함)
 9. `https://www.genrank.com/api/v2/runs?language=ko&weeks=4` — 2026-52 측정 완료 상태 확인
 
 → 실행: `GENRANK_API_KEY=… python3 scripts/fetch_genrank.py --out-dir data` → `data/week-2026-12-20.json` · `data/week-latest.json` · `data/raw/2026-12-20.json` (키는 저장하지 않음).
@@ -116,15 +116,15 @@ D10에서는 GenRank 데이터가 `#sources` 보조 상자에만 있었습니다
   - 숨은 절벽 갭 = 실제 절벽 − 약관 문턱(전월 실적 제외 항목 때문에 생기는 차이, 카드사 공식 약관에서 계산) · 갭 비율 = 갭 ÷ 약관 문턱 × 100
   - GenRank 인용 비공식 비율 = `citations.source_mix` 비공식 비율 **89.8%** (공식 10.2% = 127건 중 13건)
   - 예: NH 올바른 FLEX — `(44.7 + 89.8) ÷ 2 = 67.25 → 67` · SOL트래블 체크 — `(57.1 + 89.8) ÷ 2 = 73.5 → 73` · Mr.Life·Deep Oil(제외 0원) — `(0.0 + 89.8) ÷ 2 = 45` · 무실적 4장 — 절벽이 없어 0
-  - 절벽 결과 안에 표시: 숫자 `67 / 100` · 막대(`#cliff-risk-bar` 너비 67%) · 근거 `숨은 절벽 갭 +134,211원(약관 문턱 300,000원의 44.7%) · GenRank 인용 비공식 89.8%(공식 10.2%, 127건 중 13건)` · 산식 `위험도 = (숨은 절벽 갭 비율 44.7 + GenRank 인용 비공식 89.8) ÷ 2 반올림 = 67`
+  - 절벽 결과 안에 표시: 숫자 `67 / 100` · 막대(`#cliff-risk-bar` 너비 67%) · 근거 `숨은 절벽 갭 +134,211원(약관 문턱 300,000원의 44.7%) · GenRank 인용 비공식 89.8%(공식 10.2%, 127건 중 13건)` · 1줄 산식 캡션 `산식: (갭 44.7% + 비공식 89.8%) ÷ 2 = 67` (무실적 4장은 `산식: 절벽 없음(갭 0%) → 0`)
 - **② 8주 관심 변동** = `history.series[].points[]` 에서 **그 카드의** 8주(2026-11-01 → 2026-12-20) 점수 변화 + 4주 변화 + 순위 이동
-  - 예: 신한카드 Mr.Life `165.2 → 165.9점 · 8주 +0.7점 · 4주 +6.7점 · 1위 유지` · 현대 ZERO Edition3 `43.4 → 84.7점 · 8주 +41.2점 · 4주 +21.9점 · 17위→5위` · SOL트래블 체크 `77.6 → 83.6점 · 8주 +6.1점 · 4주 +11.3점 · 7위→6위`
-  - `history.series` 는 상위 10개 카드만 주므로, 밖인 **NH 올바른 FLEX**는 `tracked_overall` 로 대신합니다 — `종합 24위 · 33.9점 · 전주 21위→24위 ▼3 · history.series 상위 10 밖(8주 추이 없음)` (없는 추이를 지어내지 않음)
+  - 예: 신한카드 Mr.Life `165.2 → 165.9점 · 8주 +0.7점 · 4주 +6.7점 · 1위 유지` · 현대 ZERO Edition3 `43.4 → 84.7점 · 8주 +41.2점 · 4주 +21.9점 · 17위→5위` · SOL트래블 체크 `77.6 → 83.6점 · 8주 +6.1점 · 4주 +11.3점 · 7위→6위` · **기본 카드 NH 올바른 FLEX** `44.3 → 33.9점 · 8주 −10.4점 · 4주 +2.8점 · 14위→24위`
+  - `history.series` 는 `history?language=ko&weeks=8&top=25` 로 불러 **추적 카드 8장이 모두** 들어 있습니다(2026-52 기준 35개 카드 시리즈). 상위 25 밖 카드만 `tracked_overall` 로 대신합니다 — `종합 24위 · 33.9점 · 전주 21위→24위 ▼3 · history.series 상위 25 밖(8주 추이 없음)` (없는 추이를 지어내지 않음)
 - **지금 절벽 위치** (`#cliff-fuse-now`, 슬라이더 값에 따라 갱신): 기본 화면 `지금 절벽 아래 — 절벽선 434,211원까지 1,211원 부족 (이번 달 433,000원) · 다음 달 혜택 0원` → 500,000원으로 움직이면 `지금 절벽 통과 — 절벽선 434,211원 위 +65,789원 (이번 달 500,000원) · 다음 달 혜택 25,000원`.
 
 **카드 8장 실측표** (프리셋: 사회초년생 · 첫 월급 55만 원 · `data/week-latest.json` 2026-52 · 카드사 공식 약관 2026-12-21):
 
-| 카드 | 약관 전월 실적 | 실제 절벽 | 숨은 절벽 갭 | 갭 비율 | ① 절벽 사각지대 위험도 | ② 8주 관심 변동 (`history.series` 8주 / `tracked_overall`) |
+| 카드 | 약관 전월 실적 | 실제 절벽 | 숨은 절벽 갭 | 갭 비율 | ① 절벽 사각지대 위험도 | ② 8주 관심 변동 (`history.series` top=25 8주 / 상위 25 밖은 `tracked_overall`) |
 |---|---|---|---|---|---|---|
 | 신한카드 Mr.Life | 300,000원 | 300,000원 | +0원 | 0.0% | **45** / 100 | 165.2 → 165.9점 · 8주 +0.7점 · 4주 +6.7점 · 1위 유지 |
 | 신한카드 Deep Oil | 300,000원 | 300,000원 | +0원 | 0.0% | **45** / 100 | 130.8 → 144.5점 · 8주 +13.7점 · 4주 +2.2점 · 2위 유지 |
@@ -133,7 +133,7 @@ D10에서는 GenRank 데이터가 `#sources` 보조 상자에만 있었습니다
 | 현대카드 ZERO Edition3 (할인형) | 없음(무실적) | 절벽 없음 | 0원 | — | **0** / 100 | 43.4 → 84.7점 · 8주 +41.2점 · 4주 +21.9점 · 17위→5위 |
 | 신한 SOL트래블 체크 | 300,000원 | 471,429원 | +171,429원 | 57.1% | **73** / 100 | 77.6 → 83.6점 · 8주 +6.1점 · 4주 +11.3점 · 7위→6위 |
 | 우리 카드의정석 2 SUPER | 없음(무실적) | 절벽 없음 | 0원 | — | **0** / 100 | 43.5 → 77.5점 · 8주 +34.0점 · 4주 −8.0점 · 16위→7위 |
-| NH 올바른 FLEX | 300,000원 | 434,211원 | +134,211원 | 44.7% | **67** / 100 | history 상위 10 밖 → tracked_overall 종합 24위·33.9점 · 전주 21위→24위 ▼3 |
+| NH 올바른 FLEX | 300,000원 | 434,211원 | +134,211원 | 44.7% | **67** / 100 | 44.3 → 33.9점 · 8주 −10.4점 · 4주 +2.8점 · 14위→24위 |
 
 - 실시간 갱신: 카드 칩을 바꾸면 위험도·8주 관심 변동·지금 위치가 그 카드 값으로, 슬라이더를 움직이면 지금 위치 줄과 달러 절벽(다음 달 혜택·1년 순혜택·도장)이 함께 바뀝니다. 검증: `scripts/verify_ui.py` **3. 절벽 시뮬레이터** 가 카드 8장 · 슬라이더 18개 상태에서 위험도 점수·근거·산식·막대 너비·8주 변동·지금 위치를 독립 파이썬 미러(`fuse_texts`)와 1글자까지 대조합니다.
 
@@ -257,7 +257,7 @@ body { background: var(--paper); color: var(--ink); font-family: var(--sans); }
 
 | 바뀐 것 | 내용 | 근거 |
 |---|---|---|
-| **절벽 결과에 GenRank API 융합** | `#cliff-fuse` — ① 절벽 사각지대 위험도 `(숨은 절벽 갭 비율 + citations.source_mix 비공식 89.8%) ÷ 2` ② 8주 관심 변동 `history.series`(그 카드 8주·4주·순위 / 상위 10 밖은 `tracked_overall` 전주 대비) ③ 지금 절벽 위치(슬라이더 반영) | `app.js` `cliffFuseInfo`·`cliffFuseHtml` · `styles.css` `.cliff-fuse` · `verify_ui.py` 3절 |
+| **절벽 결과에 GenRank API 융합** | `#cliff-fuse` — ① 절벽 사각지대 위험도 `(숨은 절벽 갭 비율 + citations.source_mix 비공식 89.8%) ÷ 2` + 1줄 산식 캡션 ② 8주 관심 변동 `history.series` top=25(그 카드 8주·4주·순위 / 상위 25 밖은 `tracked_overall` 전주 대비) ③ 지금 절벽 위치(슬라이더 반영) | `app.js` `cliffFuseInfo`·`cliffFuseHtml` · `styles.css` `.cliff-fuse` · `verify_ui.py` 3절 |
 | **README 최상단 재배치** | 실행 방법 바로 아래 ① 실행 ② 상태 UI 4장+재현표 ③ GenRank API 전체 URL 9종 ④ 주간 갱신 일정·조건 ⑤ 하위 17페이지 per-URL title·description·og 표 | README 1~5절 |
 | **주간 갱신 조건 명시·구현** | `.github/workflows/refresh.yml` cron `15 15 * * 0` + `git diff --cached --quiet` 조건 → `scripts/fetch_genrank.py` 가 최신 `week.week_start`·본문을 커밋된 스냅샷과 비교(`is_same_measurement`)해 같으면 파일을 쓰지 않아 커밋 0 | `.github/workflows/refresh.yml` · `scripts/fetch_genrank.py` 4절 |
 | **meta·FAQ 갱신** | description에 `citations.source_mix·history.series` 결합 문장, FAQ Q1·Q4에 절벽 사각지대 위험도·8주 관심 변동 설명 추가 | `index.html` head |

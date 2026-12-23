@@ -870,7 +870,7 @@
   // ① 절벽 사각지대 위험도 = (숨은 절벽 갭 비율 + GenRank citations.source_mix 인용 비공식 비율) ÷ 2 (0~100)
   //    숨은 절벽 갭 = 실제 절벽 − 약관 문턱(실적 제외 항목 때문에 생김) · 인용 비공식 = 100 − 공식 비율
   // ② 8주 관심 변동 = history.series 의 그 카드 8주(첫 주 → 이번 주) 점수 변화 + 4주 변화 + 순위 이동
-  //    history 상위 10 밖 카드(NH 올바른 FLEX)는 tracked_overall 의 전주 대비 순위 이동으로 대신한다.
+  //    history 상위 25 밖 카드는 tracked_overall 의 전주 대비 순위 이동으로 대신한다.
   function fuseRound1(v) { return Math.round(Number(v || 0) * 10) / 10; }
   function fusePtsDelta(v) { return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(1) + '점'; }
   function seriesForCard(cardName) {
@@ -931,12 +931,12 @@
       : 'GenRank 인용 데이터 없음';
     if (risk.none) {
       riskWhy = '전월 실적 절벽 없는 카드 — 숨은 절벽 갭 0원 · ' + mixTxt;
-      riskFormula = '절벽이 없어 사각지대 위험도 0 · 인용 비공식 비율은 아래 #sources 참고';
+      riskFormula = '산식: 절벽 없음(갭 0%) → 0';
     } else {
       riskWhy = '숨은 절벽 갭 +' + fmt(risk.gap) + '(약관 문턱 ' + fmt(ctx.threshold) + '의 ' + risk.gapPct + '%) · ' + mixTxt;
       riskFormula = sm
-        ? '위험도 = (숨은 절벽 갭 비율 ' + risk.gapPct + ' + GenRank 인용 비공식 ' + sm.nonOfficialPct + ') ÷ 2 반올림 = ' + riskScore
-        : '위험도 = 숨은 절벽 갭 비율 ' + risk.gapPct + ' (인용 데이터 없음)';
+        ? '산식: (갭 ' + risk.gapPct + '% + 비공식 ' + sm.nonOfficialPct + '%) ÷ 2 = ' + riskScore
+        : '산식: 갭 ' + risk.gapPct + '% (인용 데이터 없음)';
     }
     var trendMain, trendWhy;
     if (trend.has) {
@@ -949,7 +949,7 @@
       var move = dlt > 0 ? ('▲' + dlt) : dlt < 0 ? ('▼' + Math.abs(dlt)) : '변동 없음';
       trendMain = '종합 ' + ov.rank + '위 · ' + Number(ov.score).toFixed(1) + '점';
       trendWhy = 'GenRank tracked_overall ' + w.label + ' · 전주 ' + ov.previous_rank + '위→' + ov.rank + '위 ' + move +
-        ' · history.series 상위 10 밖(8주 추이 없음)';
+        ' · history.series 상위 25 밖(8주 추이 없음)';
     } else {
       trendMain = '순위 밖';
       trendWhy = 'GenRank tracked_overall에 없는 카드 — 8주 추이 없음';
@@ -1722,7 +1722,7 @@
       '<p class="src-foot num">실제 절벽 = 내 소비 9항목 비율 그대로 실적 제외 항목을 뺀 뒤 전월 실적 문턱에 닿는 총 사용액 · 본전선 = 1년 순혜택 ≥ 0이 되는 최소 월 사용액 · 출처: 카드사 공식 약관 8장(확인 2026-12-21)</p>' +
       '<h3 class="src-sec-title">정보 유통기한 — 8주 순위 변동 (history.series)</h3>' +
       '<ul id="src-history" class="src-history">' + histHtml + '</ul>' +
-      '<p id="src-history-src" class="src-src-line">출처: GenRank API <code>history.series</code> 8주(' + esc(histWeeks.length ? histWeeks[0] : '') + '~' + esc(histWeeks.length ? histWeeks[histWeeks.length - 1] : '') + ') · 4주 = ' + esc(hist.length ? hist[0].p4.week_start : w.start) + ' 대비' + (histOut.length ? ' · history 상위 10 밖 추적 카드: ' + esc(histOut.join(' · ')) : '') + ' · <a class="finding-src" href="' + esc(catUrl) + '" target="_blank" rel="noopener">GenRank.com 신용카드 실시간 데이터 보기 ↗</a></p>' +
+      '<p id="src-history-src" class="src-src-line">출처: GenRank API <code>history.series</code> 8주(' + esc(histWeeks.length ? histWeeks[0] : '') + '~' + esc(histWeeks.length ? histWeeks[histWeeks.length - 1] : '') + ') · 4주 = ' + esc(hist.length ? hist[0].p4.week_start : w.start) + ' 대비' + (histOut.length ? ' · history 상위 25 밖 추적 카드: ' + esc(histOut.join(' · ')) : '') + ' · <a class="finding-src" href="' + esc(catUrl) + '" target="_blank" rel="noopener">GenRank.com 신용카드 실시간 데이터 보기 ↗</a></p>' +
       '<h3 class="src-sec-title">사람들이 많이 묻는 카드 (questions 4주 언급)</h3>' +
       '<ul id="src-questions" class="src-questions">' + qHtml + '</ul>' +
       '<p id="src-fields" class="src-src-line num">GenRank API 필드: <code>citations.source_mix</code> · <code>citations.domains[]</code> · <code>history.series[].points[]</code> · <code>questions[].top[].mentions_4w</code> · <code>tracked_overall[].rank</code> — 측정 주 ' + esc(w.label) + ' (' + esc(w.start) + ')</p>' +
