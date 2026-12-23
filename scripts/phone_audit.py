@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""첫 카드 손익계산서 — 휴대폰 실측 감사(phone audit · D11 전월 실적 절벽 시뮬레이터 × GenRank API 융합).
+"""첫 카드 손익계산서 — 휴대폰 실측 감사(phone audit · D13 인기 착시 판독기 · GenRank API 종합 순위 vs 내 지갑 순위).
 
 Playwright Chromium으로 390×844 · 360×740 두 휴대폰 화면을 실제로 열어
-가로 넘침(px) · 첫 화면에 보이는 요소(절벽 제목 h1 · 슬라이더 · 절벽 결과 문장) ·
+가로 넘침(px) · 첫 화면에 보이는 요소(인기 착시 제목 h1 · 월 지출 슬라이더 · 최대 착시 결과 문장) ·
 터치 대상 높이(px) · 글자 대비(명도비) · 최소 글자 크기(px)를 재고,
 리뷰어가 그대로 읽을 수 있는 `docs/phone-audit.md`를 만든다.
 
@@ -72,26 +72,29 @@ PHONE_JS = r"""
 
   const h1 = document.querySelector('#hero-title');
   const input = document.querySelector('#input-panel');
-  const slider = document.querySelector('#cliff-slider');
-  const verdict = document.querySelector('#cliff-verdict');
-  const sim = document.querySelector('#cliff-sim');
+  const slider = document.querySelector('#illusion-slider');
+  const verdict = document.querySelector('#illusion-shock');
+  const sim = document.querySelector('#illusion-sim');
+  const cliffSlider = document.querySelector('#cliff-slider');
+  const cliffSim = document.querySelector('#cliff-sim');
   const inFirst = el => { if (!el) return false; const r = el.getBoundingClientRect(); return r.height > 1 && r.bottom > 0 && r.bottom <= vh + 1; };
   const startsInFirst = el => { if (!el) return false; const r = el.getBoundingClientRect(); return r.height > 1 && r.top >= 0 && r.top < vh; };
   const h1r = h1 ? rect(h1) : null, inputr = input ? rect(input) : null, sliderr = slider ? rect(slider) : null, verdictr = verdict ? rect(verdict) : null, simr = sim ? rect(sim) : null;
+  const cliffSimr = cliffSim ? rect(cliffSim) : null;
   const bestName = document.querySelector('#best-card-name');
   const bestNet = document.querySelector('#best-net');
-  const amt = document.querySelector('#cliff-amount');
+  const amt = document.querySelector('#illusion-amount');
 
   return {
     vw, vh,
     scrollWidth: document.documentElement.scrollWidth,
     overflowPx: document.documentElement.scrollWidth - vw,
     h1Text: h1 ? h1.innerText.replace(/\s+/g, ' ').trim() : '',
-    h1: h1r, input: inputr, slider: sliderr, verdict: verdictr, sim: simr,
+    h1: h1r, input: inputr, slider: sliderr, verdict: verdictr, sim: simr, cliffSim: cliffSimr,
     h1InFirst: inFirst(h1), sliderInFirst: inFirst(slider), verdictStartsInFirst: startsInFirst(verdict),
     amount: amt ? amt.innerText.trim() : '', verdictText: verdict ? verdict.innerText.replace(/\s+/g, ' ').trim() : '',
     heroName: bestName ? bestName.innerText.trim() : '', heroNet: bestNet ? bestNet.innerText.trim() : '',
-    firstScreenTitle: h1 ? (h1.innerText.indexOf('절벽') >= 0) : false,
+    firstScreenTitle: h1 ? (h1.innerText.indexOf('착시') >= 0) : false,
     touchMin: touchCount ? touchMin : 0, touchCount, smallTouch: smallTouch.slice(0, 5),
     minContrast: Math.round(minContrast * 100) / 100, lowContrast: lowContrast.slice(0, 5),
     minFont: Math.round(minFont * 10) / 10, textCount, smallFont: smallFont.slice(0, 5),
@@ -156,16 +159,16 @@ def main(argv=None) -> int:
     for r in results:
         tag = f"{r['vw']}×{r['vh']}"
         checks.append((f"{tag} 가로 넘침 0px", r["overflowPx"] <= 0, f"{r['overflowPx']}px (scrollWidth {r['scrollWidth']}/{r['vw']})"))
-        checks.append((f"{tag} 첫 화면에 절벽 제목(h1)", r["h1InFirst"] and r["firstScreenTitle"], r["h1Text"][:60]))
-        checks.append((f"{tag} 첫 화면에 절벽 슬라이더", r["sliderInFirst"], f"slider {r['slider']['top'] if r['slider'] else '-'}~{r['slider']['bottom'] if r['slider'] else '-'}px"))
-        checks.append((f"{tag} 첫 화면에 절벽 결과 문장 시작", r["verdictStartsInFirst"], f"verdict top {r['verdict']['top'] if r['verdict'] else '-'}px · {r['verdictText'][:36]}"))
+        checks.append((f"{tag} 첫 화면에 인기 착시 제목(h1)", r["h1InFirst"] and r["firstScreenTitle"], r["h1Text"][:60]))
+        checks.append((f"{tag} 첫 화면에 인기 착시 슬라이더", r["sliderInFirst"], f"slider {r['slider']['top'] if r['slider'] else '-'}~{r['slider']['bottom'] if r['slider'] else '-'}px · {r['amount']}"))
+        checks.append((f"{tag} 첫 화면에 최대 착시 결과 문장 시작", r["verdictStartsInFirst"], f"verdict top {r['verdict']['top'] if r['verdict'] else '-'}px · {r['verdictText'][:36]}"))
         checks.append((f"{tag} 터치 대상 ≥44px", r["touchMin"] >= 44, f"최소 {r['touchMin']}px · {r['touchCount']}개"))
         checks.append((f"{tag} 글자 대비 ≥4.5:1", r["minContrast"] >= 4.5, f"최저 {r['minContrast']}:1"))
         checks.append((f"{tag} 최소 글자 ≥13px", r["minFont"] >= 13, f"최저 {r['minFont']}px"))
         checks.append((f"{tag} 파랑·이모지 0", r["blueCount"] == 0 and r["emojiCount"] == 0, f"파랑 {r['blueCount']} · 이모지 {r['emojiCount']}"))
 
     first = results[0]
-    checks.append(("390×844 첫 화면에 절벽 결과 문장 전체(한 줄) 시작", first["verdictStartsInFirst"] and "0원" in first["verdictText"], f"verdict top {first['verdict']['top'] if first['verdict'] else '-'}px · {first['verdictText'][:60]}"))
+    checks.append(("390×844 첫 화면에 최대 착시 결과 문장 전체 시작", first["verdictStartsInFirst"] and "계단" in first["verdictText"], f"verdict top {first['verdict']['top'] if first['verdict'] else '-'}px · {first['verdictText'][:60]}"))
 
     passed = sum(1 for _, ok, _ in checks if ok)
 
@@ -178,7 +181,7 @@ def main(argv=None) -> int:
     lines.append("")
     lines.append("## 요약")
     lines.append("")
-    lines.append("| 화면 | 가로 넘침 | 첫 화면에 절벽 제목 | 첫 화면에 슬라이더 | 첫 화면에 절벽 결과 시작 | 터치 최소 | 글자 대비 최저 | 최소 글자 |")
+    lines.append("| 화면 | 가로 넘침 | 첫 화면에 인기 착시 제목 | 첫 화면에 슬라이더 | 첫 화면에 최대 착시 결과 시작 | 터치 최소 | 글자 대비 최저 | 최소 글자 |")
     lines.append("|---|---:|---|---|---|---:|---:|---:|")
     for r in results:
         lines.append("| {vw}×{vh} | {ov}px | {t} {hr} | {i} {ir} | {v} {vr} | {tm}px | {mc}:1 | {mf}px |".format(
@@ -201,11 +204,12 @@ def main(argv=None) -> int:
     def row(label, fn):
         lines.append(f"| {label} | " + " | ".join(fn(r) for r in results) + " |")
     row("가로 넘침", lambda r: f"{r['overflowPx']}px (scrollWidth {r['scrollWidth']} / innerWidth {r['vw']})")
-    row("절벽 제목(h1)", lambda r: f"{r['h1']['top']}~{r['h1']['bottom']}px · {r['h1']['h']}px 높이" if r["h1"] else "-")
+    row("인기 착시 제목(h1)", lambda r: f"{r['h1']['top']}~{r['h1']['bottom']}px · {r['h1']['h']}px 높이" if r["h1"] else "-")
     row("h1 문장", lambda r: "“" + r["h1Text"] + "”")
-    row("절벽 슬라이더(#cliff-slider)", lambda r: f"{r['slider']['top']}~{r['slider']['bottom']}px · 이번 달 {r['amount']}" if r["slider"] else "-")
-    row("절벽 결과 문장(#cliff-verdict)", lambda r: f"top {r['verdict']['top']}px · {r['verdictText']}" if r["verdict"] else "-")
-    row("시뮬레이터 전체(#cliff-sim)", lambda r: f"{r['sim']['top']}~{r['sim']['bottom']}px" if r["sim"] else "-")
+    row("인기 착시 슬라이더(#illusion-slider)", lambda r: f"{r['slider']['top']}~{r['slider']['bottom']}px · 내 월 지출 {r['amount']}" if r["slider"] else "-")
+    row("최대 착시 결과 문장(#illusion-shock)", lambda r: f"top {r['verdict']['top']}px · {r['verdictText']}" if r["verdict"] else "-")
+    row("인기 착시 판독기 전체(#illusion-sim)", lambda r: f"{r['sim']['top']}~{r['sim']['bottom']}px" if r["sim"] else "-")
+    row("절벽 시뮬레이터 전체(#cliff-sim)", lambda r: f"{r['cliffSim']['top']}~{r['cliffSim']['bottom']}px" if r["cliffSim"] else "-")
     row("내 소비 판정서 1위(#hero-card)", lambda r: f"{r['heroName']} {r['heroNet']}")
     row("터치 대상 최소 높이", lambda r: f"{r['touchMin']}px ({r['touchCount']}개)")
     row("글자 대비 최저", lambda r: f"{r['minContrast']:.2f}:1 ({r['textCount']}개 텍스트 노드)")

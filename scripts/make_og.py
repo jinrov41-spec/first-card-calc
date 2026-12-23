@@ -59,7 +59,7 @@ HOME_CSS = """
   .hero-left { display: flex; flex-direction: column; gap: 2px; }
   .role { font-size: 22px; font-weight: 800; color: #423B32; }
   .name { font-size: 44px; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; }
-  .net { font-size: 82px; font-weight: 800; letter-spacing: -.03em; line-height: 1.02; font-variant-numeric: tabular-nums; }
+  .net { font-size: 82px; font-weight: 800; letter-spacing: -.03em; line-height: 1.02; font-variant-numeric: tabular-nums; color: #B3261E; }
   .rank { text-align: right; font-size: 20px; color: #5B5245; line-height: 1.4; max-width: 300px; }
   .compare { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px dashed #A79B87; padding: 6px 4px 8px; }
   .compare-lines { display: flex; flex-direction: column; gap: 2px; }
@@ -75,26 +75,26 @@ HOME_BODY = """
   </div>
   <div class="tear"></div>
   <div class="sheet">
-    <p class="kicker">02 내 소비 판정서 · 첫 월급 받고 첫 신용카드를 만들기 직전, 전날 밤 내 소비로 직접 따져보는 계산</p>
+    <p class="kicker">01 인기 착시 판독기 · GenRank AI 인기 순위 vs 내 지갑 순위</p>
     <div class="hero">
       <div class="hero-left">
-        <span class="role">내 소비 기준 1년 순혜택 1위</span>
-        <span class="name">NH 올바른 FLEX</span>
-        <span class="net">+290,000원</span>
-        <span class="sub">연간 혜택 <b>300,000원</b> − 연회비 <b>10,000원</b> · 커피 50% 할인 월 10,000원</span>
+        <span class="role">최대 착시 — 남들은 3위, 내 지갑은 8위</span>
+        <span class="name">삼성카드 &amp; MILEAGE PLATINUM</span>
+        <span class="net">▼5계단</span>
+        <span class="sub">GenRank 3위 → 내 지갑 8위 · 내 월 550,000원 소비 · 1년 <b>+21,400원</b></span>
       </div>
-      <div class="rank">GenRank 2026-52<br>신용카드 종합 24위<br>질문 4주 언급 2위</div>
+      <div class="rank">GenRank 2026-52<br>신용카드 종합 3위 → 내 8위<br>최대 역전 24위 NH → 1위 ▲23계단</div>
     </div>
     <div class="compare">
       <div class="compare-lines">
-        <span class="compare-role">GenRank 2026-52 종합 1위 · 내 소비에선</span>
-        <span class="compare-main">신한카드 Mr.Life <span>+267,000원</span></span>
-        <span class="compare-note">같은 소비로 내 1위 쪽이 +23,000원 더 남아요</span>
+        <span class="compare-role">GenRank 2026-52 종합 1위 · 내 지갑에선</span>
+        <span class="compare-main">신한카드 Mr.Life <span>▼1계단 · +189,000원</span></span>
+        <span class="compare-note">GenRank 24위 NH 올바른 FLEX는 내 지갑 1위 ▲23계단 · 결과 카드 PNG 저장</span>
       </div>
-      <span class="stamp">이득</span>
+      <span class="stamp">착시</span>
     </div>
     <div class="foot">
-      <span>GenRank 신용카드 8장 × 카드사 공식 약관 기준 계산 · 금융 조언·광고 아님</span>
+      <span>GenRank API 종합 순위 × 카드사 공식 약관 8장 · 금융 조언·광고 아님</span>
       <span><b>내 소비 넣고 1분 만에 확인</b></span>
     </div>
   </div>

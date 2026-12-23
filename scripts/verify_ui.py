@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""첫 카드 손익계산서 — D12 Playwright UI·계산·디자인·모션·SEO 검증 리포트 (전월 실적 절벽 시뮬레이터 × GenRank API 실적 방심 위험 지수).
+"""첫 카드 손익계산서 — D13 Playwright UI·계산·디자인·모션·SEO 검증 리포트 (인기 착시 판독기 — GenRank API 종합 순위 × 내 지갑 순위 · 최대 역전폭 · 결과 카드 PNG · 전월 실적 절벽 시뮬레이터 × GenRank API 실적 방심 위험 지수).
 
 실제 Chromium(Playwright)으로 로컬 정적 서버(또는 --url 라이브 URL)의 페이지를 열어
 390×844(모바일) · 1280×800(데스크톱)에서 계산·디자인·접근성·모션·SEO·하위 페이지를 실측하고,
@@ -385,7 +385,7 @@ class Report:
     def text(self) -> str:
         total = self.passed + self.failed
         head = [
-            "첫 카드 손익계산서 — Playwright UI·계산·디자인·모션·SEO 검증 리포트 (D12 · 전월 실적 절벽 시뮬레이터 × GenRank API — 실적 방심 위험 지수 = 절벽 노출 · 8주 관심 하락 · 순위 이탈 · 인용 비공식)",
+            "첫 카드 손익계산서 — Playwright UI·계산·디자인·모션·SEO 검증 리포트 (D13 · 인기 착시 판독기 = GenRank API 종합 순위 vs 내 지갑 순위 · 최대 역전폭 · 결과 카드 PNG + 전월 실적 절벽 시뮬레이터 × GenRank API 실적 방심 위험 지수)",
             "검증 스크립트: scripts/verify_ui.py (Python + Playwright Chromium)",
             "뷰포트: 390×844(모바일) · 1280×800(데스크톱)",
             f"결과: {self.passed}/{total} 통과, {self.failed} 실패",
@@ -680,6 +680,75 @@ def switch_text_m(spend, total, cur_card, rules, assumptions, tracked):
 
 
 
+def illusion_mirror(spend, total, rules, assumptions, tracked):
+    """D13 인기 착시 판독기 독립 미러 — GenRank API 종합 순위(tracked_overall) vs 내 지갑 순위(1년 순혜택 순위)."""
+    sp = js_scale_spend(spend, total)
+    details = {}
+    for cid, c in rules_cards_map.items():
+        details[cid] = compute_card_detail(c, sp, "yes", assumptions)
+    order = sorted(details.keys(), key=lambda cid: (
+        -details[cid]["net"], -details[cid]["annual"], (tracked.get(cid) or {}).get("rank") or 999))
+    wallet_rank = {cid: i + 1 for i, cid in enumerate(order)}
+    cards = []
+    for cid, c in rules_cards_map.items():
+        tr = tracked.get(cid) or {}
+        api_rank = tr.get("rank")
+        api_score = tr.get("score")
+        w = wallet_rank[cid]
+        delta = (w - api_rank) if api_rank is not None else 0
+        gain = (api_rank - w) if api_rank is not None else -999
+        cards.append({
+            "id": cid, "name": c["name"], "short": c.get("short_name") or c["name"],
+            "net": details[cid]["net"], "api_rank": api_rank, "api_score": api_score,
+            "wallet_rank": w, "delta": delta, "gain": gain,
+            "is_top": api_rank is not None and api_rank <= 8, "slug": tr.get("slug", ""),
+        })
+    by_api = sorted(cards, key=lambda x: (x["api_rank"] if x["api_rank"] is not None else 999, x["wallet_rank"]))
+    shock = None
+    for c in by_api:
+        if not c["is_top"]:
+            continue
+        if (shock is None or c["delta"] > shock["delta"] or
+                (c["delta"] == shock["delta"] and (c["api_rank"] < shock["api_rank"] or
+                 (c["api_rank"] == shock["api_rank"] and c["wallet_rank"] > shock["wallet_rank"])))):
+            shock = c
+    reversal = None
+    for c in cards:
+        if c["api_rank"] is None:
+            continue
+        if (reversal is None or c["gain"] > reversal["gain"] or
+                (c["gain"] == reversal["gain"] and c["api_rank"] > reversal["api_rank"])):
+            reversal = c
+    return {"total": total, "cards": cards, "by_api": by_api, "shock": shock, "reversal": reversal, "wallet_rank": wallet_rank}
+
+
+def ill_delta_text(delta: int) -> str:
+    if delta > 0:
+        return f"▼{delta}계단"
+    if delta < 0:
+        return f"▲{abs(delta)}계단"
+    return "0계단"
+
+
+def illusion_texts(il, week_label):
+    s = il["shock"]; rev = il["reversal"]
+    h1 = f"인기 착시 판독기 — GenRank {s['api_rank']}위 {s['name']}, 내 지갑에선 {s['wallet_rank']}위" + (
+        f" · ▼{s['delta']}계단 착시" if s["delta"] > 0 else "")
+    qv = f"GenRank {s['api_rank']}위 {s['short']} → 내 지갑 {s['wallet_rank']}위 {ill_delta_text(s['delta'])}" + (
+        " 착시" if s["delta"] > 0 else "")
+    if rev and rev["gain"] > 0:
+        qv += f" · 최대 역전 {rev['short']} {rev['api_rank']}위→{rev['wallet_rank']}위 ▲{rev['gain']}계단"
+    qsub = (f"내 월 지출 {fmt_won2(il['total'])} · GenRank API {week_label} 종합 순위 − 내 지갑 순위(약관 1년 순혜택 8장) · "
+            f"출처: GenRank.com API ↗ · {week_label}")
+    shock = f"GenRank {s['api_rank']}위 → 내 지갑 {s['wallet_rank']}위 {ill_delta_text(s['delta'])}"
+    shock_sub = (f"남들은 {s['api_rank']}위, 내 월 {fmt_won2(il['total'])} 소비는 {s['wallet_rank']}위 · 1년 {signed_won(s['net'])} · "
+                 f"역전폭 = 내 지갑 순위 {s['wallet_rank']} − GenRank API {s['api_rank']} = +{s['delta']}계단")
+    rev_txt = (f"최대 역전 — GenRank {rev['api_rank']}위 {rev['short']} → 내 지갑 {rev['wallet_rank']}위 " +
+               (f"▲{rev['gain']}계단" if rev["gain"] > 0 else "0계단") + f" · 1년 {signed_won(rev['net'])}")
+    formula = "역전폭 = 내 지갑 순위 − GenRank API 종합 순위 · API 필드: tracked_overall[].rank · rankings_top[].rank · 내 지갑 순위는 8장 1년 순혜택 순"
+    return {"h1": h1, "qv": qv, "qsub": qsub, "shock": shock, "shock_sub": shock_sub, "rev": rev_txt, "formula": formula}
+
+
 def js_round_half(x: float) -> int:
     return int(math.floor(float(x) + 0.5))
 
@@ -835,7 +904,7 @@ def main(argv=None) -> int:
 
     try:
         # ── 0. 정적 HTML·메타
-        rep.section("0. 정적 HTML·메타·토큰 — 전월 실적 절벽 시뮬레이터 · 출처 판독 · 검색 노출 메타")
+        rep.section("0. 정적 HTML·메타·토큰 — 인기 착시 판독기 · 전월 실적 절벽 시뮬레이터 · 출처 판독 · 검색 노출 메타")
         status, raw_html = fetch(base_url + "index.html")
         _, css = fetch(base_url + "styles.css")
         _, app_js = fetch(base_url + "app.js")
@@ -843,10 +912,10 @@ def main(argv=None) -> int:
         rep.add(status == 200, "홈 index.html 공개 접근 200", f"HTTP {status}")
         title_m = re.search(r"<title>(.*?)</title>", raw_html)
         title = title_m.group(1) if title_m else ""
-        rep.add("전월 실적 절벽 시뮬레이터" in title and "첫 카드 손익계산서" in title, "title = 전월 실적 절벽 시뮬레이터 · … — 첫 카드 손익계산서", title)
+        rep.add("인기 착시 판독기" in title and "첫 카드 손익계산서" in title, "title = 인기 착시 판독기 · … — 첫 카드 손익계산서", title)
         desc_m = re.search(r'<meta name="description" content="([^"]*)"', raw_html)
         desc = desc_m.group(1) if desc_m else ""
-        rep.add(all(t in desc for t in ["전월 실적 절벽", "다음 달 혜택이 0원", "citations.source_mix", "GenRank.com"]), "meta description에 절벽 시뮬레이터·0원·출처 비율·GenRank 포함", desc[:90])
+        rep.add(all(t in desc for t in ["인기 착시 판독기", "GenRank", "내 소비", "순위", "결과 카드 PNG", "GenRank.com"]), "meta description에 인기 착시 판독기·GenRank 순위·PNG·GenRank.com 포함", desc[:90])
         rep.add(len(desc) >= 80 and len(desc) <= 340, "meta description 길이 적절", f"{len(desc)}자")
         rep.add("AI 6곳" not in title and "채점" not in title and "손해" not in title, "title에 'AI 6곳 · 채점 · 손해' 표현 0 (금지 형식 제거)")
         # FAQ JSON-LD
@@ -860,13 +929,13 @@ def main(argv=None) -> int:
             except Exception:
                 faq_ok = False
         rep.add(faq_ok, "FAQPage JSON-LD 5문항 파싱 성공", f"{len(faq_names)}문항")
-        rep.add(any("전월 실적 절벽" in n for n in faq_names) and any("30만 원" in n for n in faq_names) and any("43만 4,211원" in n for n in faq_names)
-                and any("GenRank" in n for n in faq_names) and any("전월 실적 조건" in n for n in faq_names), "FAQ JSON-LD가 절벽·30만·434,211원·출처 비율·무실적 카드를 모두 다룸", " / ".join(faq_names)[:120])
+        rep.add(any("인기 착시" in n for n in faq_names) and any("전월 실적 절벽" in n for n in faq_names) and any("30만 원" in n for n in faq_names)
+                and any("43만 4,211원" in n for n in faq_names) and any("GenRank" in n for n in faq_names), "FAQ JSON-LD가 인기 착시·절벽·30만·434,211원·출처 비율을 모두 다룸", " / ".join(faq_names)[:120])
         rep.add("434,211원" in ld_m.group(1) if ld_m else False, "FAQ JSON-LD에 434,211원 사실 포함")
         rep.add("127건 중 카드사 공식 도메인 13건(10.2%)" in (ld_m.group(1) if ld_m else "") or "13건(10.2%)" in (ld_m.group(1) if ld_m else ""), "FAQ JSON-LD에 인용 127건·공식 13건(10.2%)")
         # og / twitter / canonical
-        rep.add('property="og:title" content="전월 실적 절벽 시뮬레이터' in raw_html and 'property="og:description"' in raw_html and 'property="og:url"' in raw_html and 'property="og:image"' in raw_html, "og:title·og:description·og:url·og:image 메타")
-        rep.add('name="twitter:card" content="summary_large_image"' in raw_html and 'name="twitter:title" content="전월 실적 절벽 시뮬레이터' in raw_html and 'name="twitter:description"' in raw_html, "twitter:card·title·description 메타")
+        rep.add('property="og:title" content="인기 착시 판독기' in raw_html and 'property="og:description"' in raw_html and 'property="og:url"' in raw_html and 'property="og:image"' in raw_html, "og:title·og:description·og:url·og:image 메타")
+        rep.add('name="twitter:card" content="summary_large_image"' in raw_html and 'name="twitter:title" content="인기 착시 판독기' in raw_html and 'name="twitter:description"' in raw_html, "twitter:card·title·description 메타")
         rep.add(f'<link rel="canonical" href="{BASE}">' in raw_html, "홈 canonical 링크", BASE)
         og_status, _ = fetch(base_url + "og.png")
         rep.add(og_status == 200, "og.png 공개 접근 200", f"HTTP {og_status}")
@@ -877,8 +946,20 @@ def main(argv=None) -> int:
         found_frames = [b for b in banned_frames if b in raw_html]
         rep.add(not found_frames, "index.html에 D9 'AI 채점표·손해액 영수증' 프레임 잔재 0", ", ".join(found_frames))
         rep.add("AI 6곳" not in title and "AI 6곳" not in h1_raw and "AI 6곳 카드 추천" not in plain, "title·h1·본문에 'AI 6곳 카드 추천' 채점 프레임 0")
-        rep.add(h1_raw.startswith("전월 실적 절벽 시뮬레이터 —"), "생 HTML h1(정적 크롤러 뷰) = 전월 실적 절벽 시뮬레이터 문장", h1_raw[:80])
-        rep.add("434,211원" in h1_raw and "433,000원" in h1_raw and "286,844원" in h1_raw, "생 HTML h1에 스타터 절벽 수치(433,000→0원 / 434,211원→+286,844원) 포함")
+        rep.add(h1_raw.startswith("인기 착시 판독기 —"), "생 HTML h1(정적 크롤러 뷰) = 인기 착시 판독기 문장", h1_raw[:80])
+        rep.add("GenRank 3위" in h1_raw and "내 지갑에선 8위" in h1_raw and "▼5계단 착시" in h1_raw, "생 HTML h1에 스타터 최대 착시(GenRank 3위 → 내 지갑 8위 · ▼5계단) 포함")
+        # D13: 인기 착시 판독기 정적 마크업(bake)
+        rep.add('id="illusion-sim"' in raw_html and 'id="illusion-title"' in raw_html and "인기 착시 판독기</h2>" in raw_html, "MAIN 섹션 #illusion-sim · h2 '인기 착시 판독기'")
+        rep.add(re.search(r'<input type="range" id="illusion-slider"[^>]*min="0"[^>]*max="1500000"[^>]*step="10000"[^>]*value="550000"', raw_html) is not None,
+                "슬라이더 #illusion-slider: 0~1,500,000원 · step 10,000 · 기본 550,000(스타터 총액)")
+        rep.add('id="illusion-shock"' in raw_html and "GenRank 3위 → 내 지갑 8위" in plain and "▼5계단" in plain, "생 HTML 최대 착시: GenRank 3위 → 내 지갑 8위 ▼5계단")
+        rep.add('id="illusion-shock-sub"' in raw_html and "남들은 3위, 내 월 550,000원 소비는 8위 · 1년 +21,400원" in plain and "역전폭 = 내 지갑 순위 8 − GenRank API 3 = +5계단" in plain,
+                "생 HTML 최대 착시 근거 줄: 1년 +21,400원 · 역전폭 8−3=+5계단")
+        rep.add('id="illusion-reversal"' in raw_html and "최대 역전 — GenRank 24위 올바른 FLEX → 내 지갑 1위 ▲23계단" in plain, "생 HTML 최대 역전: GenRank 24위 올바른 FLEX → 내 지갑 1위 ▲23계단")
+        rep.add(raw_html.count('data-api-rank=') == 8 and raw_html.count('class="ill-row-track"') == 8, "생 HTML 인기 착시 판독표 8행(역전폭 막대 8개)", f"{raw_html.count('data-api-rank=')}행")
+        rep.add('id="illusion-formula"' in raw_html and "API 필드: tracked_overall[].rank · rankings_top[].rank" in plain, "생 HTML 역전폭 산식·API 필드 줄")
+        rep.add('id="save-share-card"' in raw_html and "결과 카드 저장 (PNG)" in plain and 'id="illusion-card-link"' in raw_html and 'id="illusion-cat-link"' in raw_html,
+                "생 HTML '결과 카드 저장 (PNG)' 버튼 · GenRank 카드·카테고리 링크")
         # cliff-sim 정적 마크업
         rep.add('id="cliff-sim"' in raw_html and 'aria-labelledby="cliff-title"' in raw_html and "전월 실적 절벽 시뮬레이터</h2>" in raw_html, "MAIN 섹션 #cliff-sim · h2 '전월 실적 절벽 시뮬레이터'")
         rep.add(re.search(r'<input type="range" id="cliff-slider"[^>]*min="0"[^>]*max="1000000"[^>]*step="1000"[^>]*value="433000"', raw_html) is not None,
@@ -934,8 +1015,8 @@ def main(argv=None) -> int:
         rep.add("₩" not in raw_html and "₩" not in app_js, "금액 표기 '원' 하나로 통일(HTML·app.js에 ₩ 0)")
         html_emoji = re.findall(r"[\U0001F300-\U0001FAFF\u2600-\u27BF]", raw_html)
         rep.add(not html_emoji, "index.html 이모지 0", "".join(html_emoji[:5]))
-        tokens_ok = all(t in css for t in ["#F4EFE6", "#F8F5EE", "#1F1B16", "#D8CFBE", "#B3261E", "tabular-nums", "prefers-reduced-motion", ".cliff-sim", ".cliff-slider", ".src-gap-table", ".hero-card", ".stamp"])
-        rep.add(tokens_ok, "styles.css 서류지 토큰·절벽 시뮬레이터·사각지대 표·도장 규칙 존재")
+        tokens_ok = all(t in css for t in ["#F4EFE6", "#F8F5EE", "#1F1B16", "#D8CFBE", "#B3261E", "tabular-nums", "prefers-reduced-motion", ".illusion-sim", ".ill-row", ".ill-shock", ".ill-delta", ".cliff-sim", ".cliff-slider", ".src-gap-table", ".hero-card", ".stamp"])
+        rep.add(tokens_ok, "styles.css 서류지 토큰·인기 착시 판독기·절벽 시뮬레이터·사각지대 표·도장 규칙 존재")
         rep.add("--paper: #F4EFE6" in css or "--paper:#F4EFE6" in css, "creamy paper 토큰(#F4EFE6) 유지 — 파랑 0")
         rep.add(css.count("linear-gradient(") <= 2 and css.count("radial-gradient(") == 0, "styles.css 그라디언트는 종이 접힘 음영(.crease·.fold) 2곳만 · 나머지 0", f"linear={css.count('linear-gradient(')} radial={css.count('radial-gradient(')}")
         rep.add(plain.count("측정 주 2026-52 (2026-12-20) · 출처: GenRank.com") >= 1, "정적 HTML 하단에 측정 주·출처 표기")
@@ -988,8 +1069,8 @@ def main(argv=None) -> int:
             page_nj.goto(base_url, wait_until="load")
             page_nj.wait_for_timeout(250)
             nj_text = page_nj.inner_text("body")
-            rep.add(all(t in nj_text for t in ["전월 실적 절벽 시뮬레이터", "이번 달 433,000원 쓰면, 다음 달 혜택 0원 증발", "절벽선 434,211원까지 1,211원 부족", "다음 달 혜택", "1년 순혜택", "내 소비 판정서", "NH 올바른 FLEX", "+290,000원"]),
-                    "JS 꺼진 크롤러에서도 절벽 결과·다음 달 혜택·원장 텍스트 노출")
+            rep.add(all(t in nj_text for t in ["인기 착시 판독기", "GenRank 3위 → 내 지갑 8위", "▼5계단", "24위 올바른 FLEX → 내 지갑 1위 ▲23계단", "전월 실적 절벽 시뮬레이터", "이번 달 433,000원 쓰면, 다음 달 혜택 0원 증발", "절벽선 434,211원까지 1,211원 부족", "1년 순혜택", "내 소비 판정서", "NH 올바른 FLEX", "+290,000원"]),
+                    "JS 꺼진 크롤러에서도 인기 착시 판독표·최대 착시·절벽 결과·원장 텍스트 노출")
             rep.add("10.2%" in nj_text and "카드사 공식 도메인" in nj_text and "블로그가 빼먹는 약관 사각지대 3" in nj_text, "non-JS에서도 출처 비율 10.2%·사각지대 표 노출")
             rep.add(page_nj.evaluate("() => [...document.querySelectorAll('#pages-nav details a')].filter(a => /^(cards|questions)\\//.test(a.getAttribute('href') || '')).length") == 16,
                     "첫 HTML의 접힌 페이지 목록에도 카드·질문 16링크 유지")
@@ -1045,12 +1126,14 @@ def main(argv=None) -> int:
             page0.goto(base_url, wait_until="domcontentloaded")
             page0.wait_for_selector("#result-main:not([hidden])", timeout=10000)
             page0.wait_for_timeout(500)
-            rep.add(page0.inner_text("#hero-title").startswith("전월 실적 절벽 시뮬레이터 — 이번 달 433,000원"), "첫 렌더 h1 = 절벽 문장(433,000원)", page0.inner_text("#hero-title")[:70])
+            rep.add(page0.inner_text("#hero-title").startswith("인기 착시 판독기 — GenRank 3위"), "첫 렌더 h1 = 인기 착시 판독기 문장(GenRank 3위 → 내 지갑 8위)", page0.inner_text("#hero-title")[:70])
+            rep.add(page0.inner_text("#illusion-amount") == "550,000원" and "▼5계단" in page0.inner_text("#illusion-shock"), "첫 렌더 최대 착시: 550,000원 · GenRank 3위 → 내 지갑 8위 ▼5계단")
             rep.add(page0.inner_text("#cliff-amount") == "433,000원" and "0원 증발" in page0.inner_text("#cliff-verdict"), "첫 렌더 절벽 결과: 이번 달 433,000원 → 다음 달 혜택 0원")
-            rep.add(page0.is_visible("#cliff-sim") and page0.is_visible("#sources") and page0.is_visible("#statement"), "첫 렌더에 시뮬레이터·판정서·출처 섹션 모두 표시")
+            rep.add(page0.is_visible("#illusion-sim") and page0.is_visible("#cliff-sim") and page0.is_visible("#sources") and page0.is_visible("#statement"), "첫 렌더에 판독기·절벽 시뮬레이터·판정서·출처 섹션 모두 표시")
             rep.add(len(err0) == 0, "첫 렌더 콘솔·페이지 오류 0", "; ".join(err0[:3]))
             # 첫 렌더가 선렌더 값에서 시작하는지: 슬라이더 값 재기록
-            rep.add(page0.eval_on_selector("#cliff-slider", "e => Number(e.value)") == 433000, "첫 렌더 슬라이더 = 433,000 (절벽 1,000원 아래 자동 세팅)")
+            rep.add(page0.eval_on_selector("#illusion-slider", "e => Number(e.value)") == 550000, "첫 렌더 인기 착시 슬라이더 = 550,000 (내 소비 총액)")
+            rep.add(page0.eval_on_selector("#cliff-slider", "e => Number(e.value)") == 433000, "첫 렌더 절벽 슬라이더 = 433,000 (절벽 1,000원 아래 자동 세팅)")
 
             # ── 2. 계산 일치 (프리셋 6 × 카드 8 = 48)
             rep.section("2. 계산 일치 — 독립 파이썬 미러 vs 원장 8장 (프리셋 6종 × 8장 = 48)")
@@ -1077,7 +1160,9 @@ def main(argv=None) -> int:
             page0.wait_for_timeout(250)
 
             # ── 3. 절벽 시뮬레이터
-            rep.section("3. 절벽 시뮬레이터 — 슬라이더·카드 전환·h1·결론 1줄·절벽 지도 (독립 미러 대조)")
+            rep.section("3. 절벽 시뮬레이터 — 슬라이더·카드 전환·결과 문장·절벽 지도 (독립 미러 대조)")
+            il0 = illusion_mirror(starter_spend, 550000, rules, assumptions, tracked)
+            it0 = illusion_texts(il0, week_label)
 
             def read_cliff(page):
                 return page.evaluate("""() => {
@@ -1130,10 +1215,10 @@ def main(argv=None) -> int:
                 rep.add(c["monthly"] == tx["monthly"] and c["annual"] == tx["annual"], f"{tag} 다음 달 혜택 {tx['monthly']} · 1년 {tx['annual']}", f"{c['monthly']} / {c['annual']}")
                 rep.add(c["lines"] == tx["lines"], f"{tag} 기준 줄(실적 인정액·문턱·제외→실제 절벽)", (c["lines"] or "")[:100])
                 rep.add(c["fillText"] == tx["fill"], f"{tag} ① 부족액 채우기 문장", (c["fillText"] or "")[:100])
-                rep.add(c["h1"] == tx["h1"], f"{tag} h1 = {tx['h1'][:44]}…", (c["h1"] or "")[:70])
+                rep.add(c["h1"] == it0["h1"], f"{tag} h1 = 인기 착시 판독기(내 지갑 순위 — 절벽 슬라이더와 독립)", (c["h1"] or "")[:70])
                 fx = fuse_texts(m, card, total, snap, rules)
-                rep.add(c["qvMain"] == tx["qv"] + f" · 실적 방심 위험 {fx['index']}/100", f"{tag} 결론 1줄(qv-main) = … · 실적 방심 위험 {fx['index']}/100", (c["qvMain"] or "")[:110])
-                rep.add(c["qvSub"] == tx["qsub"], f"{tag} 결론 보조줄(qv-sub): 실적 제외·실제 절벽", (c["qvSub"] or "")[:100])
+                rep.add(c["qvMain"] == it0["qv"], f"{tag} 결론 1줄(qv-main) = 최대 착시·최대 역전(내 지갑 순위 — 절벽 슬라이더와 독립)", (c["qvMain"] or "")[:110])
+                rep.add(c["qvSub"] == it0["qsub"], f"{tag} 결론 보조줄(qv-sub): 내 월 지출·GenRank API·약관", (c["qvSub"] or "")[:100])
                 rep.add(c["stamp"] == tx["stamp"], f"{tag} 도장 '{tx['stamp']}'", c["stamp"])
                 exp_sw = switch_text_m(starter_spend, total, card, rules, assumptions, tracked)
                 rep.add(c["switchText"] == exp_sw, f"{tag} ② 다른 카드 전환 문장", (c["switchText"] or "")[:110])
@@ -1205,6 +1290,119 @@ def main(argv=None) -> int:
             set_slider(page1, 433000)
             ctx1.close()
             rep.add(len(err1) == 0, "절벽 시뮬레이터 조작 중 콘솔 오류 0", "; ".join(err1[:3]))
+
+            # ── 3b. D13 인기 착시 판독기 — GenRank API 종합 순위 vs 내 지갑 순위 · 슬라이더 · 프리셋 · 결과 카드 PNG
+            rep.section("3b. 인기 착시 판독기 — GenRank API 종합 순위 × 내 지갑 순위(독립 미러) · 역전폭 막대 · 슬라이더 · 프리셋 · 결과 카드 PNG")
+            import struct as _struct, tempfile as _tempfile
+            ctx3b, page3b, err3b = new_page(MOBILE)
+            page3b.goto(base_url, wait_until="domcontentloaded")
+            page3b.wait_for_selector("#result-main:not([hidden])", timeout=10000)
+            page3b.wait_for_timeout(400)
+
+            def read_illusion(page):
+                return page.evaluate("""() => {
+                  const t = s => { const e = document.querySelector(s); return e ? e.textContent.replace(/\s+/g, ' ').trim() : null; };
+                  const slider = document.querySelector('#illusion-slider');
+                  const btn = document.querySelector('#save-share-card');
+                  return {
+                    amount: t('#illusion-amount'), h1: t('#hero-title'), qvMain: t('#qv-main'), qvSub: t('#qv-sub'),
+                    shock: t('#illusion-shock'), shockSub: t('#illusion-shock-sub'), rev: t('#illusion-reversal'), formula: t('#illusion-formula'),
+                    sliderValue: slider ? Number(slider.value) : null,
+                    cardLink: t('#illusion-card-link'), catLink: t('#illusion-cat-link'),
+                    rows: [...document.querySelectorAll('#illusion-bars .ill-row')].map(r => ({
+                      id: r.getAttribute('data-card-id'), api: Number(r.getAttribute('data-api-rank')), wallet: Number(r.getAttribute('data-wallet-rank')),
+                      delta: Number(r.getAttribute('data-delta')), text: r.textContent.replace(/\s+/g, ' ').trim(),
+                      bar: (r.querySelector('.ill-row-bar') || {}).style ? r.querySelector('.ill-row-bar').style.width : null,
+                      shock: r.classList.contains('is-shock')
+                    })),
+                    btnH: btn ? Math.round(btn.getBoundingClientRect().height) : 0
+                  };
+                }""")
+
+            def set_ill_slider(page, value):
+                page.eval_on_selector("#illusion-slider", "(e, v) => { e.value = String(v); e.dispatchEvent(new Event('input', {bubbles: true})); }", value)
+                page.wait_for_timeout(260)
+
+            def check_illusion(page, total, tag, spend_base=None):
+                base_spend = spend_base if spend_base is not None else starter_spend
+                il = illusion_mirror(base_spend, total, rules, assumptions, tracked)
+                tx = illusion_texts(il, week_label)
+                c = read_illusion(page)
+                rep.add(c["sliderValue"] == total and c["amount"] == fmt_won2(total), f"{tag} 슬라이더 {fmt_won2(total)} · 금액 표시", f"{c['sliderValue']} / {c['amount']}")
+                rep.add(c["h1"] == tx["h1"], f"{tag} h1 = {tx['h1'][:52]}…", (c["h1"] or "")[:80])
+                rep.add(c["qvMain"] == tx["qv"], f"{tag} 결론 1줄(qv-main) = 최대 착시·최대 역전", (c["qvMain"] or "")[:110])
+                rep.add(c["qvSub"] == tx["qsub"], f"{tag} 결론 보조줄(qv-sub)", (c["qvSub"] or "")[:110])
+                rep.add(c["shock"] == tx["shock"], f"{tag} 최대 착시 문장 {tx['shock']}", c["shock"])
+                rep.add(c["shockSub"] == tx["shock_sub"], f"{tag} 최대 착시 근거 줄(1년 순혜택·역전폭 계산)", (c["shockSub"] or "")[:120])
+                rep.add(c["rev"] == tx["rev"], f"{tag} 최대 역전 문장 {tx['rev'][:48]}…", (c["rev"] or "")[:120])
+                rep.add(c["formula"] == tx["formula"], f"{tag} 역전폭 산식·API 필드 줄", (c["formula"] or "")[:110])
+                rep.add(len(c["rows"]) == 8, f"{tag} 판독표 8행", f"{len(c['rows'])}행")
+                rep.add([r["id"] for r in c["rows"]] == [x["id"] for x in il["by_api"]], f"{tag} 판독표 순서 = GenRank API 종합 순위순(1→7→24)")
+                byid = {x["id"]: x for x in il["cards"]}
+                rows_ok = all(r["api"] == byid[r["id"]]["api_rank"] and r["wallet"] == byid[r["id"]]["wallet_rank"] and r["delta"] == byid[r["id"]]["delta"] for r in c["rows"])
+                rep.add(rows_ok, f"{tag} 8행 GenRank 순위·내 지갑 순위·역전폭 미러 일치",
+                        "; ".join(f"{r['id']} {r['api']}→{r['wallet']} vs {byid[r['id']]['api_rank']}→{byid[r['id']]['wallet_rank']}" for r in c["rows"] if not (r["api"] == byid[r["id"]]["api_rank"] and r["wallet"] == byid[r["id"]]["wallet_rank"] and r["delta"] == byid[r["id"]]["delta"])))
+                sh = il["shock"]
+                sh_row = next((r for r in c["rows"] if r["id"] == sh["id"]), None)
+                exp_w = max(0.0, min(100.0, abs(sh['delta']) / 8 * 100))
+                try:
+                    got_w = float(str(sh_row["bar"]).rstrip("%")) if sh_row and sh_row["bar"] else -1.0
+                except ValueError:
+                    got_w = -1.0
+                rep.add(sh_row is not None and sh_row["shock"] and abs(got_w - exp_w) <= 0.05, f"{tag} 최대 착시 행 강조 · 막대 {exp_w:.1f}%", f"{sh_row and sh_row['bar']}")
+                rep.add(c["cardLink"] == f"GenRank {week_label} {sh['short']} {sh['api_rank']}위 페이지 ↗", f"{tag} GenRank 카드 페이지 링크 문구", c["cardLink"])
+                rep.add(c["catLink"] == f"GenRank 신용카드 종합 {snap.get('rankings_total')}장 순위 ↗", f"{tag} GenRank 카테고리 링크 문구", c["catLink"])
+                return c, il
+
+            c_il0, il_il0 = check_illusion(page3b, 550000, "기본(550,000)")
+            rep.add(il_il0["shock"]["api_rank"] == 3 and il_il0["shock"]["wallet_rank"] == 8 and il_il0["shock"]["delta"] == 5,
+                    "기본 최대 착시 = GenRank 3위 → 내 지갑 8위 ▼5계단", f"{il_il0['shock']['short']}")
+            rep.add(il_il0["reversal"]["api_rank"] == 24 and il_il0["reversal"]["wallet_rank"] == 1 and il_il0["reversal"]["gain"] == 23,
+                    "기본 최대 역전 = GenRank 24위 → 내 지갑 1위 ▲23계단", f"{il_il0['reversal']['short']}")
+            for total in (260000, 300000, 400000, 650000, 780000, 960000, 1090000, 1300000, 1500000, 0):
+                set_ill_slider(page3b, total)
+                check_illusion(page3b, total, f"슬라이더 {fmt_won2(total)}")
+            set_ill_slider(page3b, 260000)
+            rep.add(page3b.inner_text("#hero-title").startswith("인기 착시 판독기 — GenRank 1위 신한카드 Mr.Life, 내 지갑에선 8위 · ▼7계단 착시"),
+                    "260,000원이면 최대 착시 = GenRank 1위 Mr.Life → 내 지갑 8위 ▼7계단", page3b.inner_text("#hero-title")[:80])
+            for pid in ("small", "monthly78", "driver", "traveler", "foodie", "starter"):
+                p = presets[pid]
+                page3b.click(f'.preset-btn[data-preset="{pid}"]')
+                page3b.wait_for_timeout(320)
+                total_p = sum(p["spend"].values())
+                check_illusion(page3b, total_p, f"프리셋 {pid}({fmt_won2(total_p)})", spend_base=p["spend"])
+            page3b.fill("#num-cafe", "90,000")
+            page3b.wait_for_timeout(350)
+            total_c = sum(starter_spend.values()) - 40000 + 90000
+            check_illusion(page3b, total_c, f"입력 변경(카페 90,000 → 총 {fmt_won2(total_c)})", spend_base=dict(starter_spend, cafe=90000))
+            page3b.click('.preset-btn[data-preset="starter"]')
+            page3b.wait_for_timeout(320)
+            c_before = read_illusion(page3b)
+            set_slider(page3b, 500000)
+            c_after = read_illusion(page3b)
+            rep.add(c_before["sliderValue"] == 550000 and c_after["sliderValue"] == 550000 and c_after["h1"] == c_before["h1"],
+                    "절벽 슬라이더를 움직여도 인기 착시 판독기(내 지갑 순위)는 그대로")
+            rep.add(c_il0["btnH"] >= 44 and "결과 카드 저장 (PNG)" == page3b.inner_text("#save-share-card"), "결과 카드 저장 버튼 높이 ≥ 44px·문구", f"{c_il0['btnH']}px")
+            with page3b.expect_download(timeout=10000) as _dl_info:
+                page3b.click("#save-share-card")
+            _dl = _dl_info.value
+            _fn = _dl.suggested_filename
+            _tmp_dir = pathlib.Path(_tempfile.mkdtemp(prefix="fcc-d13-"))
+            _tmp = _tmp_dir / "share-card.png"
+            _dl.save_as(str(_tmp))
+            _bytes = _tmp.read_bytes()
+            rep.add(_fn == f"첫카드-인기착시-판독기-{week_label}.png", "결과 카드 다운로드 파일명", _fn)
+            rep.add(_bytes[:8] == b"\x89PNG\r\n\x1a\n", "결과 카드 PNG 시그니처")
+            _w, _h = _struct.unpack(">II", _bytes[16:24])
+            rep.add(_w == 1080 and _h == 1350, "결과 카드 해상도 1080×1350", f"{_w}×{_h}")
+            rep.add(len(_bytes) > 30000, "결과 카드 PNG 용량(빈 캔버스 아님)", f"{len(_bytes)} bytes")
+            rep.add("결과 카드를 저장했어요" in page3b.inner_text("#save-share-card"), "저장 버튼 피드백 문구")
+            page3b.wait_for_timeout(1900)
+            rep.add(page3b.inner_text("#save-share-card") == "결과 카드 저장 (PNG)", "저장 버튼 문구 복귀")
+            _tmp.unlink(missing_ok=True)
+            _tmp_dir.rmdir()
+            rep.add(len(err3b) == 0, "인기 착시 판독기 조작 중 콘솔 오류 0", "; ".join(err3b[:3]))
+            ctx3b.close()
 
             # ── 4. 바로 할 일 3단계
             rep.section("4. 바로 할 일 3단계 — 부족액 체크 · 공식 약관 링크 · 매월 25일 .ics")
@@ -1452,7 +1650,7 @@ def main(argv=None) -> int:
                 rep.add(st == 200, f"상태 UI 스크린샷 data/{fn} ({lab}) 공개 접근 200", f"HTTP {st}")
 
             # ── 10. 모바일 390×844
-            rep.section("10. 모바일 390×844 — 첫 화면 절벽 시뮬레이터 · 접근성 실측 · 가로 넘침 0")
+            rep.section("10. 모바일 390×844 — 첫 화면 인기 착시 판독기 · 접근성 실측 · 가로 넘침 0")
             ctx_m, page_m, err_m = new_page(MOBILE)
             page_m.goto(base_url, wait_until="domcontentloaded")
             page_m.wait_for_selector("#result-main:not([hidden])", timeout=10000)
@@ -1460,12 +1658,13 @@ def main(argv=None) -> int:
             rep.add(page_m.evaluate("() => document.documentElement.scrollWidth - window.innerWidth") == 0, "390×844 가로 넘침 0px",
                     str(page_m.evaluate("() => [document.documentElement.scrollWidth, window.innerWidth]")))
             h1r = page_m.evaluate(RECT_JS, "#hero-title")
-            slide_r = page_m.evaluate(RECT_JS, "#cliff-slider")
-            ver_r = page_m.evaluate(RECT_JS, "#cliff-verdict")
-            rep.add(h1r["shown"] and h1r["top"] >= 0 and h1r["bottom"] <= 844, "첫 화면에 h1 절벽 문장", f"{h1r['top']}~{h1r['bottom']}")
-            rep.add(slide_r["shown"] and slide_r["top"] >= 0 and slide_r["bottom"] <= 844, "첫 화면에 절벽 슬라이더", f"{slide_r['top']}~{slide_r['bottom']}")
-            rep.add(ver_r["shown"] and ver_r["top"] <= 844, "첫 화면에 절벽 결과 문장 시작", f"{ver_r['top']}~{ver_r['bottom']}")
-            rep.add(page_m.evaluate(RECT_JS, "#cliff-official")["h"] >= 44 and page_m.evaluate(RECT_JS, "#cliff-check-btn")["h"] >= 44 and page_m.evaluate(RECT_JS, "#cliff-ics")["h"] >= 44, "바로 할 일 3버튼 높이 ≥ 44px")
+            slide_r = page_m.evaluate(RECT_JS, "#illusion-slider")
+            ver_r = page_m.evaluate(RECT_JS, "#illusion-shock")
+            rep.add(h1r["shown"] and h1r["top"] >= 0 and h1r["bottom"] <= 844, "첫 화면에 h1 인기 착시 문장", f"{h1r['top']}~{h1r['bottom']}")
+            rep.add(slide_r["shown"] and slide_r["top"] >= 0 and slide_r["bottom"] <= 844, "첫 화면에 인기 착시 슬라이더", f"{slide_r['top']}~{slide_r['bottom']}")
+            rep.add(ver_r["shown"] and ver_r["top"] <= 844, "첫 화면에 최대 착시 결과 문장 시작", f"{ver_r['top']}~{ver_r['bottom']}")
+            rep.add(page_m.evaluate(RECT_JS, "#save-share-card")["h"] >= 44 and page_m.evaluate(RECT_JS, "#cliff-official")["h"] >= 44 and page_m.evaluate(RECT_JS, "#cliff-check-btn")["h"] >= 44 and page_m.evaluate(RECT_JS, "#cliff-ics")["h"] >= 44, "결과 카드 저장·바로 할 일 3버튼 높이 ≥ 44px")
+            rep.add(page_m.evaluate(RECT_JS, "#cliff-slider")["shown"] and page_m.evaluate(RECT_JS, "#cliff-sim")["shown"], "390×844에 절벽 시뮬레이터도 그대로 표시(아래로 이어짐)")
             res390 = audit(page_m, rep, "390×844", True)
             rep.add(res390["minContrast"] >= 4.5 and res390["minFont"] >= 13, f"390×844 대비 최저 {res390['minContrast']}:1 · 최소 글자 {res390['minFont']}px")
             # 360×740
@@ -1476,7 +1675,7 @@ def main(argv=None) -> int:
             rep.add(page_sm.evaluate("() => document.documentElement.scrollWidth - window.innerWidth") == 0, "360×740 가로 넘침 0px",
                     str(page_sm.evaluate("() => [document.documentElement.scrollWidth, window.innerWidth]")))
             res360 = audit(page_sm, rep, "360×740", True)
-            rep.add(page_sm.evaluate(RECT_JS, "#hero-title")["shown"] and page_sm.evaluate(RECT_JS, "#cliff-slider")["bottom"] <= 740, "360×740 첫 화면에 h1·슬라이더", str(page_sm.evaluate(RECT_JS, "#cliff-slider")))
+            rep.add(page_sm.evaluate(RECT_JS, "#hero-title")["shown"] and page_sm.evaluate(RECT_JS, "#illusion-slider")["bottom"] <= 740, "360×740 첫 화면에 h1·인기 착시 슬라이더", str(page_sm.evaluate(RECT_JS, "#illusion-slider")))
             ctx_sm.close()
             ctx_m.close()
             rep.add(len(err_m) == 0 and len(err_sm) == 0, "모바일 콘솔 오류 0", "; ".join((err_m + err_sm)[:3]))
@@ -1489,7 +1688,7 @@ def main(argv=None) -> int:
             page_d.wait_for_timeout(500)
             rep.add(page_d.evaluate("() => document.documentElement.scrollWidth - window.innerWidth") == 0, "1280×800 가로 넘침 0px")
             rep.add(page_d.evaluate("() => getComputedStyle(document.querySelector('.doc-body')).display") == "grid", "데스크톱 2단 문서(.doc-body grid)")
-            rep.add(page_d.evaluate(RECT_JS, "#cliff-sim")["w"] >= 900, "데스크톱 절벽 시뮬레이터 전체 폭", str(page_d.evaluate(RECT_JS, "#cliff-sim")))
+            rep.add(page_d.evaluate(RECT_JS, "#illusion-sim")["w"] >= 900 and page_d.evaluate(RECT_JS, "#cliff-sim")["w"] >= 900, "데스크톱 인기 착시 판독기·절벽 시뮬레이터 전체 폭", str(page_d.evaluate(RECT_JS, "#illusion-sim")) + " / " + str(page_d.evaluate(RECT_JS, "#cliff-sim")))
             res1280 = audit(page_d, rep, "1280×800", False)
             rep.add(res1280["minContrast"] >= 4.5 and res1280["minFont"] >= 13, f"1280×800 대비 최저 {res1280['minContrast']}:1 · 최소 글자 {res1280['minFont']}px")
             ctx_d.close()
@@ -1567,7 +1766,7 @@ def main(argv=None) -> int:
             readme = (ROOT / "README.md").read_text(encoding="utf-8")
             rep.add("data/ui-state-empty.png" in readme and "data/ui-state-slow.png" in readme and "data/ui-state-error.png" in readme and "data/ui-state-offline.png" in readme,
                     "README에 상태 UI 스크린샷 4장(빈 결과·느린 응답·오류 배너·오프라인 폴백) 임베드")
-            rep.add("전월 실적 절벽 시뮬레이터" in readme and "공식 약관 vs 인용 출처 비율" in readme, "README 상단에 절벽 시뮬레이터 + 출처 비율 판독 정체성")
+            rep.add("인기 착시 판독기" in readme and "전월 실적 절벽 시뮬레이터" in readme and "공식 약관 vs 인용 출처 비율" in readme, "README 상단에 인기 착시 판독기 + 절벽 시뮬레이터 + 출처 비율 판독 정체성")
             rep.add("434,211원" in readme and "471,429원" in readme and "10.2%" in readme and "89.8%" in readme, "README에 절벽·출처 비율 핵심 수치")
             rep.add("citations.source_mix" in readme and "history.series" in readme and "questions" in readme, "README에 GenRank API 필드(citations.source_mix · history.series · questions)")
             rep.add("AI 6곳 카드 추천 채점표" not in readme and "손실액 영수증" not in readme, "README에 D9 금지 프레임 잔재 0")
@@ -1577,7 +1776,7 @@ def main(argv=None) -> int:
             i_api = readme.find("### 3. 호출하는 GenRank API")
             i_cron = readme.find("### 4. 주간 자동 갱신")
             i_seo = readme.find("### 5. 검색 노출")
-            i_after = readme.find("### 6. D12 핵심")
+            i_after = readme.find("### 6. D13 핵심")
             rep.add(0 <= i_run < i_state < i_api < i_cron < i_seo < i_after,
                     "README 최상단 순서: ① 실행 방법 → ② 상태 UI 4장 → ③ GenRank API 전체 URL 9종 → ④ 주간 자동 갱신 → ⑤ 하위 17페이지 검색 노출",
                     f"실행 {i_run} · 상태 {i_state} · API {i_api} · 갱신 {i_cron} · SEO {i_seo} · 본문 {i_after}")
@@ -1610,8 +1809,11 @@ def main(argv=None) -> int:
             rep.add("실적 방심 위험 지수" in readme and "절벽 노출 100" in readme and "8주 관심 하락 92" in readme and "순위 이탈 100" in readme
                     and "인용 비공식 89.8" in readme and "134,211원" in readme and "44.7%" in readme and "÷ 4 = 95" in readme,
                     "README에 D12 실적 방심 위험 지수(절벽 노출 100 · 8주 관심 하락 92 · 순위 이탈 100 · 인용 비공식 89.8 ÷ 4 = 95 · 숨은 갭 134,211원/44.7%)")
-            i_mobile = readme.find("docs/mobile-390-d12-top.png")
-            i_mobile2 = readme.find("docs/mobile-390-d12-index.png")
+            rep.add("최대 착시" in readme and "▼5계단" in readme and "▲23계단" in readme and "결과 카드 저장 (PNG)" in readme
+                    and "tracked_overall[].rank" in readme and "rankings_top[].rank" in readme and "1080×1350" in readme,
+                    "README에 D13 인기 착시 판독기(최대 착시 ▼5계단 · 최대 역전 ▲23계단 · 결과 카드 저장 PNG 1080×1350 · API 필드)")
+            i_mobile = readme.find("docs/mobile-390-d13-top.png")
+            i_mobile2 = readme.find("docs/mobile-390-d13-index.png")
             rep.add(0 <= i_mobile < i_run and 0 <= i_mobile2 < i_run and "휴대폰 실측 1줄 요약" in readme[:i_run]
                     and all(t in readme[:i_run] for t in ["390×844", "360×740", "0px", "44px", "5.71:1", "13px", "17/17"]),
                     "README 맨 위(실행 방법 위 = 접힘선 위)에 라이브 390×844 스크린샷 2장 + 휴대폰 실측 1줄 요약",
@@ -1625,7 +1827,7 @@ def main(argv=None) -> int:
             rep.add("week.week_start" in fg_src and "is_same_measurement" in fg_src and "no change: latest week" in fg_src,
                     "scripts/fetch_genrank.py: 최신 week.week_start 비교(is_same_measurement) — 같은 주·같은 내용이면 파일을 쓰지 않아 커밋 0")
             pa = (ROOT / "docs" / "phone-audit.md").read_text(encoding="utf-8")
-            rep.add("17/17" in pa and "390×844" in pa and "360×740" in pa and "절벽 슬라이더" in pa, "docs/phone-audit.md 17/17 · 390×844 · 360×740")
+            rep.add("17/17" in pa and "390×844" in pa and "360×740" in pa and "인기 착시 슬라이더" in pa, "docs/phone-audit.md 17/17 · 390×844 · 360×740")
             st, live_rep = fetch(base_url + "data/ui-verification.txt")
             rep.add(st == 200 and "통과" in live_rep, "data/ui-verification.txt 공개 접근", f"HTTP {st}")
 

@@ -46,7 +46,9 @@
     cliffInitDone: false,
     cliffCheckOpen: false,
     cliffCheckPicked: {},
-    cliffNoteTimer: 0
+    cliffNoteTimer: 0,
+    illusionTotal: null,
+    illusionSpendKey: ''
   };
   var liveTimer = 0;
   var stampTimer = 0;
@@ -1267,6 +1269,7 @@
     var spendKey = JSON.stringify(state.spend) + '|' + state.performance;
     var pulse = !first && state.lastSpendKey !== '' && state.lastSpendKey !== spendKey;
     ensureCliffState(result);
+    renderIllusion(result);
     renderQuickVerdict(result);
     renderHero(result, dur);
     renderCliffSim(result);
@@ -1584,38 +1587,187 @@
       '</ol>';
   }
 
-  // ── D10: 첫 화면 맨 위 '결론 1줄' — 전월 실적 절벽(선택 카드 × 이번 달 사용액) · 슬라이더를 움직이면 즉시 갱신 ──
+  // ─────────────────────────── D13 MAIN: 인기 착시 판독기 — GenRank API 종합 순위 vs 내 지갑 순위 ───────────────────────────
+  // GenRank API tracked_overall[].rank(종합 순위, rankings_top[].rank 원천) − 내 지갑 순위(내 소비 1년 순혜택 순위) = 역전폭.
+  //   +면 착시 하락(남들은 높은데 내 지갑에선 낮음) · −면 역전 상승(숨은 카드).
+  //   최대 착시 = GenRank 종합 8위 안 카드 중 역전폭 최대 · 최대 역전 = 8장 전체 중 역전 상승 최대.
+  function illusionData(total, result) {
+    var Calc = window.FirstCardCalc;
+    if (!state.rules || !state.snapshot) return null;
+    var spend = Calc.scaleSpend(state.spend, total);
+    var at = Calc.computeAll(state.rules, spend, 'yes', { genrankRankById: genrankRankMap() });
+    var tracked = (state.snapshot && state.snapshot.tracked_overall) || {};
+    var cards = at.cards.map(function (c) {
+      var ov = tracked[c.id] || null;
+      return {
+        id: c.id,
+        name: c.card.name,
+        short: c.card.short_name || c.card.name,
+        net: c.net,
+        annualBenefit: c.annualBenefit,
+        annualFee: c.annualFee,
+        apiRank: ov && ov.rank !== undefined && ov.rank !== null ? Number(ov.rank) : null,
+        apiScore: ov && ov.score !== undefined && ov.score !== null ? Number(ov.score) : null,
+        slug: ov && ov.slug ? ov.slug : ''
+      };
+    });
+    var sorted = cards.slice().sort(function (a, b) {
+      if (b.net !== a.net) return b.net - a.net;
+      if (b.annualBenefit !== a.annualBenefit) return b.annualBenefit - a.annualBenefit;
+      var ra = a.apiRank === null ? 999 : a.apiRank;
+      var rb = b.apiRank === null ? 999 : b.apiRank;
+      return ra - rb;
+    });
+    sorted.forEach(function (c, i) { c.walletRank = i + 1; });
+    cards.forEach(function (c) {
+      c.delta = c.apiRank !== null ? (c.walletRank - c.apiRank) : 0; // + = 착시 하락(계단)
+      c.gain = c.apiRank !== null ? (c.apiRank - c.walletRank) : -999;
+      c.isTop = c.apiRank !== null && c.apiRank <= 8;
+    });
+    var byApi = cards.slice().sort(function (a, b) {
+      var ra = a.apiRank === null ? 999 : a.apiRank;
+      var rb = b.apiRank === null ? 999 : b.apiRank;
+      if (ra !== rb) return ra - rb;
+      return a.walletRank - b.walletRank;
+    });
+    var shock = null;
+    byApi.forEach(function (c) {
+      if (!c.isTop) return;
+      if (!shock || c.delta > shock.delta ||
+        (c.delta === shock.delta && (c.apiRank < shock.apiRank ||
+          (c.apiRank === shock.apiRank && c.walletRank > shock.walletRank)))) shock = c;
+    });
+    var reversal = null;
+    cards.forEach(function (c) {
+      if (c.apiRank === null) return;
+      if (!reversal || c.gain > reversal.gain ||
+        (c.gain === reversal.gain && c.apiRank > reversal.apiRank)) reversal = c;
+    });
+    return { total: total, cards: cards, byApi: byApi, byWallet: sorted, shock: shock, reversal: reversal };
+  }
+  function illDeltaText(delta) {
+    if (delta > 0) return '▼' + delta + '계단';
+    if (delta < 0) return '▲' + (-delta) + '계단';
+    return '0계단';
+  }
+  function illDeltaClass(delta) {
+    return delta > 0 ? 'drop' : delta < 0 ? 'rise' : 'same';
+  }
+  function illusionHeadline(il) {
+    var s = il && il.shock;
+    if (!s) return '인기 착시 판독기 — GenRank API 종합 순위 × 내 지갑 순위';
+    return '인기 착시 판독기 — GenRank ' + s.apiRank + '위 ' + s.name + ', 내 지갑에선 ' + s.walletRank + '위' +
+      (s.delta > 0 ? ' · ▼' + s.delta + '계단 착시' : '');
+  }
+  function illusionResultHtml(il) {
+    var w = weekMeta();
+    var s = il.shock;
+    var rev = il.reversal;
+    var maxScale = 8;
+    var rows = il.byApi.map(function (c) {
+      var dw = illDeltaClass(c.delta);
+      var wPct = Math.max(0, Math.min(100, (Math.abs(c.delta) / maxScale) * 100));
+      var isShock = !!(s && c.id === s.id);
+      var url = c.slug ? genrankEntityUrl(c.slug) : genrankCategoryUrl();
+      var scoreTxt = c.apiScore !== null ? Number(c.apiScore).toFixed(1) + '점' : '점수 없음';
+      return '<div class="ill-row' + (isShock ? ' is-shock' : '') + '" role="listitem" data-card-id="' + esc(c.id) +
+        '" data-api-rank="' + esc(String(c.apiRank)) + '" data-wallet-rank="' + c.walletRank + '" data-delta="' + c.delta + '">' +
+        '<div class="ill-row-top">' +
+          '<span class="ill-ranks num" aria-label="GenRank 종합 ' + c.apiRank + '위에서 내 지갑 ' + c.walletRank + '위"><span class="ill-rk ill-rk-api">' + c.apiRank + '</span><span class="ill-arrow" aria-hidden="true">→</span><span class="ill-rk ill-rk-wallet">' + c.walletRank + '</span></span>' +
+          '<span class="ill-name">' + esc(c.name) + '</span>' +
+          '<b class="ill-delta ' + dw + ' num">' + esc(illDeltaText(c.delta)) + '</b>' +
+        '</div>' +
+        '<div class="ill-row-track" aria-hidden="true"><span class="ill-row-bar ' + dw + '" style="width:' + wPct.toFixed(1) + '%"></span></div>' +
+        '<p class="ill-row-sub num">GenRank ' + c.apiRank + '위·' + esc(scoreTxt) + ' · 1년 ' + esc(signed(c.net)) +
+          ' <a class="ill-genrank-link" href="' + esc(url) + '" target="_blank" rel="noopener" aria-label="' + esc(c.name + ' GenRank ' + w.label + ' ' + c.apiRank + '위 페이지 열기') + '"><span class="row-genrank-chip">GenRank ↗</span></a></p>' +
+      '</div>';
+    }).join('');
+    var shockHtml;
+    if (s) {
+      var sUrl = s.slug ? genrankEntityUrl(s.slug) : genrankCategoryUrl();
+      shockHtml =
+        '<div class="ill-shock-box" id="illusion-shock-box">' +
+          '<p class="ill-shock-head"><span class="ill-tag">최대 착시</span> <a id="illusion-shock-link" class="ill-card-link" href="' + esc(sUrl) + '" target="_blank" rel="noopener">' + esc(s.name) + ' ↗</a></p>' +
+          '<p id="illusion-shock" class="ill-shock num">GenRank ' + s.apiRank + '위 → 내 지갑 ' + s.walletRank + '위 <span class="ill-bigdrop ' + illDeltaClass(s.delta) + ' num">' + esc(illDeltaText(s.delta)) + '</span></p>' +
+          '<p id="illusion-shock-sub" class="ill-shock-sub num">남들은 ' + s.apiRank + '위, 내 월 ' + esc(fmt(il.total)) + ' 소비는 ' + s.walletRank + '위 · 1년 ' + esc(signed(s.net)) + ' · 역전폭 = 내 지갑 순위 ' + s.walletRank + ' − GenRank API ' + s.apiRank + ' = +' + s.delta + '계단</p>' +
+        '</div>';
+    } else {
+      shockHtml = '<div class="ill-shock-box" id="illusion-shock-box"><p id="illusion-shock" class="ill-shock">GenRank API 순위가 있는 카드가 없어요</p></div>';
+    }
+    var revHtml = rev
+      ? '<p id="illusion-reversal" class="ill-reversal num">최대 역전 — GenRank ' + rev.apiRank + '위 ' + esc(rev.short) + ' → 내 지갑 ' + rev.walletRank + '위 ' + (rev.gain > 0 ? '▲' + rev.gain + '계단' : '0계단') + ' · 1년 ' + esc(signed(rev.net)) + '</p>'
+      : '';
+    var formula = '역전폭 = 내 지갑 순위 − GenRank API 종합 순위 · API 필드: tracked_overall[].rank · rankings_top[].rank · 내 지갑 순위는 8장 1년 순혜택 순';
+    var totalCnt = state.snapshot && state.snapshot.rankings_total ? String(state.snapshot.rankings_total) : '';
+    return shockHtml +
+      '<div id="illusion-bars" class="ill-bars" role="list" aria-label="GenRank 종합 순위 vs 내 지갑 순위 8장">' + rows + '</div>' +
+      revHtml +
+      '<p id="illusion-formula" class="ill-formula num">' + esc(formula) + '</p>' +
+      '<p class="ill-links"><a id="illusion-card-link" class="finding-src" href="' + esc(s ? (s.slug ? genrankEntityUrl(s.slug) : genrankCategoryUrl()) : genrankCategoryUrl()) + '" target="_blank" rel="noopener">GenRank ' + esc(w.label) + ' ' + esc(s ? s.short : '') + (s ? ' ' + s.apiRank + '위' : '') + ' 페이지 ↗</a>' +
+      '<a id="illusion-cat-link" class="finding-src" href="' + esc(genrankCategoryUrl()) + '" target="_blank" rel="noopener">GenRank 신용카드 종합 ' + esc(totalCnt) + '장 순위 ↗</a></p>';
+  }
+  function renderIllusion(result) {
+    var box = $('illusion-sim');
+    if (!box || !result || !result.best) return;
+    var slider = $('illusion-slider');
+    var spendKey = JSON.stringify(state.spend) + '|' + state.performance;
+    if (state.illusionTotal === null || state.illusionSpendKey !== spendKey) {
+      var initTotal = Math.round(Number(result.totalSpend || 0) / 10000) * 10000;
+      initTotal = Math.max(0, Math.min(1500000, initTotal));
+      state.illusionTotal = initTotal;
+      state.illusionSpendKey = spendKey;
+      if (slider) slider.value = String(initTotal);
+    }
+    var total = Math.max(0, Math.min(1500000, Number(state.illusionTotal || 0)));
+    state.illusionTotal = total;
+    var amount = $('illusion-amount');
+    if (amount) amount.textContent = fmt(total);
+    if (slider) slider.setAttribute('aria-valuetext', fmt(total));
+    var il = illusionData(total, result);
+    if (!il) return;
+    window.__FCC_ILLUSION__ = il;
+    var resEl = $('illusion-result');
+    if (resEl) resEl.innerHTML = illusionResultHtml(il);
+  }
+  // D13: Hero h1·결론 1줄 — 인기 착시 판독기(GenRank API 종합 순위 ↔ 내 지갑 순위 역전폭)
   function renderQuickVerdict(result) {
     var el = $('quick-verdict');
     if (!el || !result || !result.best) return;
     var main = $('qv-main');
     var sub = $('qv-sub');
     if (!main || !sub) return;
-    var ctx = cliffContext(result);
-    if (!ctx) return;
-    var fx = cliffFuseInfo(ctx);
-    var riskSuffix = ' · 실적 방심 위험 <span class="qv-risk num">' + fx.index + '/100</span>';
+    var il = window.__FCC_ILLUSION__;
+    if (!il) return;
     var w = weekMeta();
+    var s = il.shock;
+    var rev = il.reversal;
     var h1 = $('hero-title');
-    if (h1) h1.textContent = cliffHeadlineText(ctx);
-    var c = ctx.card;
-    var src = '<a id="qv-src" class="finding-src src-anchor" href="' + esc(genrankCategoryUrl()) + '" target="_blank" rel="noopener">출처: 카드사 공식 약관 · GenRank.com ↗ · ' + esc(w.label) + '</a>';
-    var exclTxt = exclText(ctx);
-    if (ctx.threshold <= 0) {
-      main.innerHTML = '전월 실적 조건 없음 — 이번 달 ' + esc(fmt(ctx.total)) + '이면 1년 <span class="qv-amt num">' + esc(signed(ctx.at.net)) + '</span>' + (ctx.be !== null ? ' · 연회비 본전선 월 ' + esc(fmt(ctx.be)) : '') + riskSuffix;
-      sub.innerHTML = esc(c.name + ' · 연회비 ' + fmt(ctx.at.annualFee) + ' · 전월 실적 문턱 없음') + ' · ' + src;
-      return;
-    }
-    var cliffPctTxt = exclTxt
-      ? ('약관 문턱 ' + fmt(ctx.threshold) + ' → ' + exclTxt + ' 실적 제외 → 지금 소비 비율이면 실제 절벽 ' + fmt(ctx.cliffTotal))
-      : ('약관 문턱 ' + fmt(ctx.threshold) + ' · 실적 제외 없음 → 절벽 ' + fmt(ctx.cliffTotal));
-    if (!ctx.met) {
-      main.innerHTML = '이번 달 ' + esc(fmt(ctx.total)) + '이면 1년 <span class="qv-amt num">' + esc(signed(ctx.at.net)) + '</span> (연회비만) — 절벽선 ' + esc(fmt(ctx.cliffTotal)) + '까지 ' + esc(fmt(Math.max(0, ctx.cliffTotal - ctx.total))) + ' 부족' + riskSuffix;
-      sub.innerHTML = esc(c.name + ' · ' + cliffPctTxt) + ' · ' + src;
+    if (h1) h1.textContent = illusionHeadline(il);
+    var src = '<a id="qv-src" class="finding-src src-anchor" href="' + esc(genrankCategoryUrl()) + '" target="_blank" rel="noopener">출처: GenRank.com API ↗ · ' + esc(w.label) + '</a>';
+    var mainHtml;
+    if (s) {
+      mainHtml = 'GenRank ' + s.apiRank + '위 ' + esc(s.short) + ' → 내 지갑 ' + s.walletRank + '위 <span class="qv-amt num">' + esc(illDeltaText(s.delta)) + (s.delta > 0 ? ' 착시' : '') + '</span>';
+      if (rev && rev.gain > 0) {
+        mainHtml += ' · 최대 역전 ' + esc(rev.short) + ' ' + rev.apiRank + '위→' + rev.walletRank + '위 ▲' + rev.gain + '계단';
+      }
     } else {
-      main.innerHTML = '이번 달 ' + esc(fmt(ctx.total)) + '이면 1년 <span class="qv-amt num">' + esc(signed(ctx.at.net)) + '</span> — 절벽선 ' + esc(fmt(ctx.cliffTotal)) + ' 통과 (' + esc(fmt(Math.max(0, ctx.total - ctx.cliffTotal))) + ' 여유)' + riskSuffix;
-      sub.innerHTML = esc(c.name + ' · ' + cliffPctTxt) + ' · ' + src;
+      mainHtml = 'GenRank API 순위가 있는 카드가 없어 인기 착시를 계산할 수 없어요';
     }
+    main.innerHTML = mainHtml;
+    sub.innerHTML = '내 월 지출 <b id="qv-total" class="num">' + esc(fmt(il.total)) + '</b> · GenRank API ' + esc(w.label) + ' 종합 순위 − 내 지갑 순위(약관 1년 순혜택 8장) · ' + src;
+  }
+  function bindIllusion() {
+    var slider = $('illusion-slider');
+    if (slider) {
+      var onSlide = function () {
+        state.illusionTotal = Math.max(0, Math.min(1500000, Number(slider.value || 0)));
+        scheduleRender();
+      };
+      slider.addEventListener('input', onSlide);
+      slider.addEventListener('change', onSlide);
+    }
+    var saveBtn = $('save-share-card');
+    if (saveBtn) saveBtn.addEventListener('click', saveShareCardPng);
   }
 
   // ── D10 SECONDARY: 공식 약관 vs 인용 출처 비율 (정보 유통기한 판독) ──
@@ -2724,6 +2876,156 @@
     } catch (e) { done(); }
   }
 
+  // ─────────────────────────── D13: 인기 착시 판독기 결과 카드 PNG 저장 (Canvas, 외부 라이브러리 0) ───────────────────────────
+  function todayIso() {
+    try {
+      var d = new Date();
+      var m = String(d.getMonth() + 1); if (m.length < 2) m = '0' + m;
+      var day = String(d.getDate()); if (day.length < 2) day = '0' + day;
+      return d.getFullYear() + '-' + m + '-' + day;
+    } catch (e) { return ''; }
+  }
+  function saveShareCardPng() {
+    var il = window.__FCC_ILLUSION__;
+    var btn = $('save-share-card');
+    if (!il || !il.shock) return;
+    var origLabel = '결과 카드 저장 (PNG)';
+    var done = function () {
+      if (!btn) return;
+      btn.textContent = '결과 카드를 저장했어요';
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(function () { if (btn) btn.textContent = origLabel; }, 1800);
+    };
+    try {
+      var w = weekMeta();
+      var s = il.shock;
+      var rev = il.reversal;
+      var W = 1080, H = 1350;
+      var canvas = document.createElement('canvas');
+      canvas.width = W; canvas.height = H;
+      var ctx = canvas.getContext('2d');
+      if (!ctx) { return; }
+      var ink = '#1F1B16', ink2 = '#3B342B', ink3 = '#4C4438', sheet = '#F8F5EE', paper = '#F4EFE6', rule = '#D8CFBE', stamp = '#B3261E';
+      var sans = '"Noto Sans KR", "Noto Sans CJK KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+      var mono = '"SF Mono", "JetBrains Mono", "Roboto Mono", ui-monospace, Menlo, Consolas, monospace';
+      function label(text, x, y, size, weight, color, align, font) {
+        ctx.font = (weight || 400) + ' ' + size + 'px ' + (font || sans);
+        ctx.fillStyle = color || ink;
+        ctx.textAlign = align || 'left';
+        ctx.textBaseline = 'alphabetic';
+        ctx.fillText(String(text), x, y);
+        return ctx.measureText(String(text)).width;
+      }
+      function fitLabel(text, x, y, maxW, size, weight, color, align, minSize) {
+        var sz = size;
+        while (sz > (minSize || 18)) {
+          ctx.font = (weight || 400) + ' ' + sz + 'px ' + sans;
+          if (ctx.measureText(String(text)).width <= maxW) break;
+          sz -= 1;
+        }
+        label(text, x, y, sz, weight, color, align);
+        return sz;
+      }
+      function wrap(text, x, y, maxW, lineH, size, weight, color) {
+        ctx.font = (weight || 400) + ' ' + size + 'px ' + sans;
+        ctx.fillStyle = color || ink;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'alphabetic';
+        var words = String(text).split(' ');
+        var line = '';
+        var cy = y;
+        words.forEach(function (wd) {
+          var test = line ? line + ' ' + wd : wd;
+          if (ctx.measureText(test).width > maxW && line) { ctx.fillText(line, x, cy); cy += lineH; line = wd; }
+          else line = test;
+        });
+        if (line) { ctx.fillText(line, x, cy); cy += lineH; }
+        return cy;
+      }
+      var mmdd = (w.start || '').slice(5, 7) + (w.start || '').slice(8, 10);
+      // 종이 + 테두리
+      ctx.fillStyle = paper; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = sheet; ctx.fillRect(30, 30, W - 60, H - 60);
+      ctx.strokeStyle = rule; ctx.lineWidth = 2; ctx.strokeRect(30, 30, W - 60, H - 60);
+      // 머리글
+      label('첫 카드 손익계산서', 72, 96, 28, 800, ink);
+      ctx.font = '400 22px ' + mono; ctx.fillStyle = ink3; ctx.textAlign = 'right';
+      ctx.fillText('NO. ' + w.label + '-' + mmdd, W - 72, 96);
+      ctx.strokeStyle = ink; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(72, 118); ctx.lineTo(W - 72, 118); ctx.stroke();
+      // 제목
+      label('인기 착시 판독기', 72, 178, 30, 800, ink3);
+      label('남들의 카드 vs 내 지갑 순위', 72, 258, 62, 800, ink);
+      label('GenRank API ' + w.label + ' (' + w.start + ') · 내 월 지출 ' + fmt(il.total) + ' · 최대 역전폭', 72, 304, 24, 600, ink3);
+      // 최대 착시 블록
+      ctx.fillStyle = paper; ctx.fillRect(72, 340, W - 144, 320);
+      ctx.strokeStyle = ink; ctx.lineWidth = 4; ctx.strokeRect(72, 340, W - 144, 320);
+      label('최대 착시', 100, 392, 26, 800, stamp);
+      var dwTxt = illDeltaText(s.delta);
+      label(dwTxt, 100, 500, 88, 800, s.delta > 0 ? stamp : ink);
+      label('GenRank ' + s.apiRank + '위 → 내 지갑 ' + s.walletRank + '위', 468, 420, 32, 800, ink);
+      wrap(s.name, 468, 458, 330, 32, 26, 800, ink);
+      wrap('남들은 ' + s.apiRank + '위, 내 ' + fmt(il.total) + ' 소비는 ' + s.walletRank + '위 · 1년 ' + signed(s.net), 100, 574, 760, 32, 24, 600, ink2);
+      label('역전폭 = 내 지갑 순위 ' + s.walletRank + ' − GenRank API ' + s.apiRank + ' = +' + s.delta + '계단', 100, 636, 22, 400, ink3, 'left', mono);
+      // 인주 도장 '착시'
+      ctx.save();
+      ctx.translate(W - 180, 462);
+      ctx.rotate(-9 * Math.PI / 180);
+      ctx.strokeStyle = stamp; ctx.lineWidth = 6; ctx.globalAlpha = .88;
+      ctx.beginPath(); ctx.arc(0, 0, 78, 0, Math.PI * 2); ctx.stroke();
+      ctx.lineWidth = 2; ctx.globalAlpha = .55;
+      ctx.beginPath(); ctx.arc(0, 0, 66, 0, Math.PI * 2); ctx.stroke();
+      ctx.globalAlpha = .88;
+      ctx.textBaseline = 'middle';
+      label('착시', 0, 4, 46, 800, stamp, 'center');
+      ctx.restore();
+      // 인기 착시 TOP 3
+      label('인기 착시 TOP 3 — GenRank 순위가 내 지갑에서 밀린 카드', 72, 728, 26, 800, ink);
+      ctx.strokeStyle = rule; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(72, 746); ctx.lineTo(W - 72, 746); ctx.stroke();
+      var drops = il.byApi.filter(function (c) { return c.isTop && c.delta > 0; })
+        .sort(function (a, b) { return (b.delta - a.delta) || (a.apiRank - b.apiRank); }).slice(0, 3);
+      var ry = 800;
+      drops.forEach(function (c) {
+        fitLabel(c.name, 72, ry, 700, 30, 800, ink, 'left', 20);
+        label(illDeltaText(c.delta), W - 72, ry, 30, 800, stamp, 'right');
+        label('GenRank ' + c.apiRank + '위 → 내 지갑 ' + c.walletRank + '위 · 1년 ' + signed(c.net), 72, ry + 34, 22, 400, ink3);
+        ctx.strokeStyle = rule; ctx.lineWidth = 1; ctx.setLineDash([4, 6]);
+        ctx.beginPath(); ctx.moveTo(72, ry + 52); ctx.lineTo(W - 72, ry + 52); ctx.stroke();
+        ctx.setLineDash([]);
+        ry += 76;
+      });
+      // 최대 역전
+      if (rev) {
+        var revTxt = '최대 역전 — GenRank ' + rev.apiRank + '위 ' + rev.short + ' → 내 지갑 ' + rev.walletRank + '위 ' + (rev.gain > 0 ? '▲' + rev.gain + '계단' : '0계단') + ' · 1년 ' + signed(rev.net);
+        var ry2 = Math.max(ry + 26, 1030);
+        ctx.fillStyle = paper; ctx.fillRect(72, ry2 - 34, 8, 62);
+        wrap(revTxt, 98, ry2, W - 170, 32, 26, 800, ink);
+      }
+      // 꼬리말
+      ctx.strokeStyle = ink; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(72, 1150); ctx.lineTo(W - 72, 1150); ctx.stroke();
+      label('역전폭 = 내 지갑 순위 − GenRank API 종합 순위 · API: GenRank.com · 약관: 카드사 공식 8장', 72, 1196, 21, 700, ink2);
+      label('측정 주 ' + w.label + ' (' + w.start + ') · 생성 ' + todayIso() + ' · 출처: GenRank.com', 72, 1232, 20, 400, ink3);
+      label('발급 링크·수수료 없음 · 내 브라우저 안에서만 계산(서버 전송 없음) · 금융 조언·광고 아님', 72, 1266, 20, 400, ink3);
+      ctx.font = '400 20px ' + mono; ctx.fillStyle = ink3; ctx.textAlign = 'left';
+      ctx.fillText('jinrov41-spec.github.io/first-card-calc', 72, 1304);
+
+      canvas.toBlob(function (blob) {
+        if (!blob) return;
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = '첫카드-인기착시-판독기-' + (w.label || '') + '.png';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+        done();
+      }, 'image/png');
+    } catch (e) { done(); }
+  }
+
   // ─────────────────────────── 시작 ───────────────────────────
   function init() {
     var params = new URLSearchParams(window.location.search);
@@ -2743,6 +3045,7 @@
     buildInputs();
     renderStatic();
     bindCliff();
+    bindIllusion();
     setupStickyObserver();
     var saveBtn = $('save-png');
     if (saveBtn) saveBtn.addEventListener('click', saveReceiptPng);
