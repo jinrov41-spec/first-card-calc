@@ -1121,7 +1121,7 @@
 ## 12. 저장(localStorage)·공유 URL·복사
 [PASS] URL ?spend=… 로 내 소비 상태 복원 (280,000원) — 280,000원
 [PASS] 이 소비 링크 복사 버튼 동작
-[PASS] 주소창에 내 소비 상태 반영(?spend=…) — http://127.0.0.1:33993/?spend=10000%2C20000%2C30000%2C40000%2C50000%2C60000%2C0%2C10000%2C
+[PASS] 주소창에 내 소비 상태 반영(?spend=…) — https://jinrov41-spec.github.io/first-card-calc/?spend=10000%2C20000%2C30000%2C40000%2C500
 
 ## 13. SEO 하위 페이지 — 카드 8·질문 8·카테고리 1 = 17페이지 · sitemap · robots
 [PASS] 하위 페이지 17개 모두 HTTP 200 — 17/17
