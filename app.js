@@ -866,13 +866,18 @@
     return '전월 실적 절벽 시뮬레이터 — 이번 달 ' + fmt(total) + '이면 다음 달 혜택 ' + signed(ctx.at.monthlyBenefit) + ' · ' + fmt(ctx.cliffTotal) + ' 밑이면 1년 ' + signed(-Number(ctx.cardRes.annualFee || 0)) + ' (' + name + ')';
   }
 
-  // ─────────────────────────── D11: 절벽 결과에 GenRank API 실데이터 융합 ───────────────────────────
-  // ① 절벽 사각지대 위험도 = (숨은 절벽 갭 비율 + GenRank citations.source_mix 인용 비공식 비율) ÷ 2 (0~100)
-  //    숨은 절벽 갭 = 실제 절벽 − 약관 문턱(실적 제외 항목 때문에 생김) · 인용 비공식 = 100 − 공식 비율
-  // ② 8주 관심 변동 = history.series 의 그 카드 8주(첫 주 → 이번 주) 점수 변화 + 4주 변화 + 순위 이동
-  //    history 상위 25 밖 카드는 tracked_overall 의 전주 대비 순위 이동으로 대신한다.
+  // ─────────────────────────── D12: 실적 방심 위험 지수 — GenRank API 실측 입력이 만드는 Hero 대표 지표 ───────────────────────────
+  // 실적 방심 위험 지수 (0~100) = ① 절벽 노출 · ② 8주 관심 하락 · ③ 순위 이탈 · ④ 인용 비공식 의 평균(반올림)
+  //   ① 절벽 노출(슬라이더 vs 실제 절벽)   : 절벽 있음 → 절벽 이하 100 · 통과 시 round(100 × 실제 절벽 ÷ 이번 달 사용액) · 무실적 0
+  //   ② 8주 관심 하락 (history.series[].points[].score) : clamp(round(50 − 4 × (이번 주 − 8주 전)), 0, 100)
+  //   ③ 순위 이탈   (history.series[].points[].rank)    : clamp(round(50 − 5 × (8주 전 rank − 이번 주 rank)), 0, 100)
+  //   ④ 인용 비공식 (citations.source_mix)              : round1(100 − official ÷ total_domain_responses × 100) = 89.8
+  //   history.series 상위 25 밖(8주 시리즈 없음)은 ②·③을 빼고 (①+④)÷2 — 없는 추이를 지어내지 않는다.
   function fuseRound1(v) { return Math.round(Number(v || 0) * 10) / 10; }
   function fusePtsDelta(v) { return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(1) + '점'; }
+  function fuseSigned1(v) { v = fuseRound1(v); return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(1); }
+  function fuseIntSigned(v) { return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v); }
+  function fuseClamp100(v) { return Math.max(0, Math.min(100, v)); }
   function seriesForCard(cardName) {
     var series = (state.snapshot && state.snapshot.history && state.snapshot.history.series) || [];
     for (var i = 0; i < series.length; i += 1) {
@@ -887,18 +892,17 @@
     var official = Number(mix.official || 0);
     var officialPct = fuseRound1((official / total) * 100);
     var nonOfficialPct = fuseRound1(100 - officialPct);
-    return { total: total, official: official, officialPct: officialPct, nonOfficialPct: nonOfficialPct };
+    return { total: total, official: official, nonOfficial: total - official, officialPct: officialPct, nonOfficialPct: nonOfficialPct };
   }
   function cliffFuseInfo(ctx) {
     var sm = sourceMixStat();
-    var risk;
+    // ① 절벽 노출 — 슬라이더(이번 달 사용액) vs 실제 절벽
+    var exposure = 0;
     if (ctx.threshold > 0) {
-      var gap = Math.max(0, ctx.cliffTotal - ctx.threshold);
-      var gapPct = Math.min(100, fuseRound1((gap / ctx.threshold) * 100));
-      risk = { none: false, gap: gap, gapPct: gapPct, score: sm ? Math.round(0.5 * gapPct + 0.5 * sm.nonOfficialPct) : null };
-    } else {
-      risk = { none: true, gap: 0, gapPct: 0, score: 0 };
+      exposure = ctx.total <= ctx.cliffTotal ? 100 : Math.round((100 * ctx.cliffTotal) / ctx.total);
     }
+    exposure = fuseClamp100(exposure);
+    // ② 8주 관심 하락 · ③ 순위 이탈 — history.series[].points[]
     var sr = seriesForCard(ctx.card.name);
     var trend;
     if (sr && (sr.points || []).length >= 2) {
@@ -906,54 +910,82 @@
       var p0 = pts[0];
       var p4 = pts[Math.max(0, pts.length - 4)];
       var p1 = pts[pts.length - 1];
+      var d4 = fuseRound1(Number(p1.score) - Number(p4.score));
+      var d8 = fuseRound1(Number(p1.score) - Number(p0.score));
+      var rankDelta = Number(p0.rank) - Number(p1.rank); // +면 순위 상승
+      var scoreRaw = fuseRound1(50 - 4 * d8);
+      var rankRaw = fuseRound1(50 - 5 * rankDelta);
       trend = {
-        has: true, p0: p0, p4: p4, p1: p1,
-        d4: fuseRound1(Number(p1.score) - Number(p4.score)),
-        d8: fuseRound1(Number(p1.score) - Number(p0.score)),
+        has: true, p0: p0, p4: p4, p1: p1, d4: d4, d8: d8, rankDelta: rankDelta,
         rankMove: p0.rank === p1.rank ? (p1.rank + '위 유지') : (p0.rank + '위→' + p1.rank + '위'),
+        scoreRaw: scoreRaw, rankRaw: rankRaw,
+        scoreRisk: fuseClamp100(Math.round(scoreRaw)),
+        rankRisk: fuseClamp100(Math.round(rankRaw)),
         weeks: pts.length
       };
     } else {
       var ov = (state.snapshot && state.snapshot.tracked_overall && state.snapshot.tracked_overall[ctx.cardRes.id]) || null;
       trend = { has: false, overall: ov };
     }
-    return { risk: risk, trend: trend, sm: sm };
+    var nums = [exposure];
+    if (trend.has) { nums.push(trend.scoreRisk); nums.push(trend.rankRisk); }
+    if (sm) nums.push(sm.nonOfficialPct);
+    var sum = 0;
+    for (var i = 0; i < nums.length; i += 1) sum += nums[i];
+    return { exposure: exposure, trend: trend, sm: sm, index: Math.round(sum / nums.length), terms: nums.length };
   }
   function cliffFuseHtml(ctx, fuse) {
     var w = weekMeta();
     var sm = fuse.sm;
-    var risk = fuse.risk;
     var trend = fuse.trend;
-    var riskScore = risk.score === null ? '—' : String(risk.score);
-    var riskWhy, riskFormula;
-    var mixTxt = sm
-      ? 'GenRank 인용 비공식 ' + sm.nonOfficialPct + '%(공식 ' + sm.officialPct + '%, ' + comma(sm.total) + '건 중 ' + sm.official + '건)'
-      : 'GenRank 인용 데이터 없음';
-    if (risk.none) {
-      riskWhy = '전월 실적 절벽 없는 카드 — 숨은 절벽 갭 0원 · ' + mixTxt;
-      riskFormula = '산식: 절벽 없음(갭 0%) → 0';
+    var index = String(fuse.index);
+    var ov = (state.snapshot && state.snapshot.tracked_overall && state.snapshot.tracked_overall[ctx.cardRes.id]) || null;
+    var cardUrl = (ov && ov.slug) ? genrankEntityUrl(ov.slug) : genrankCategoryUrl();
+    var catUrl = genrankCategoryUrl();
+    // ① 절벽 노출 — 슬라이더 값 반영
+    var expDetail;
+    if (ctx.threshold <= 0) {
+      expDetail = '전월 실적 절벽 없음 → 0';
     } else {
-      riskWhy = '숨은 절벽 갭 +' + fmt(risk.gap) + '(약관 문턱 ' + fmt(ctx.threshold) + '의 ' + risk.gapPct + '%) · ' + mixTxt;
-      riskFormula = sm
-        ? '산식: (갭 ' + risk.gapPct + '% + 비공식 ' + sm.nonOfficialPct + '%) ÷ 2 = ' + riskScore
-        : '산식: 갭 ' + risk.gapPct + '% (인용 데이터 없음)';
+      var gap = Math.max(0, ctx.cliffTotal - ctx.threshold);
+      var gapPct = fuseRound1((gap / ctx.threshold) * 100);
+      var gapTxt = '숨은 갭 +' + fmt(gap) + ' = 약관 문턱 ' + fmt(ctx.threshold) + '의 ' + gapPct + '%';
+      if (ctx.total <= ctx.cliffTotal) {
+        expDetail = '이번 달 ' + fmt(ctx.total) + ' < 실제 절벽 ' + fmt(ctx.cliffTotal) + '(' + gapTxt + ') → 100';
+      } else {
+        expDetail = '이번 달 ' + fmt(ctx.total) + ' ≥ 실제 절벽 ' + fmt(ctx.cliffTotal) + '(' + gapTxt + ') → 100 × ' + fmt(ctx.cliffTotal) + ' ÷ ' + fmt(ctx.total) + ' = ' + fuse.exposure;
+      }
     }
-    var trendMain, trendWhy;
+    // ② 8주 관심 하락 · 03 순위 이탈 — history.series 실데이터
+    var trendVal, trendDetail, rankVal, rankDetail;
     if (trend.has) {
-      trendMain = Number(trend.p0.score).toFixed(1) + ' → ' + Number(trend.p1.score).toFixed(1) + '점';
-      trendWhy = 'GenRank history.series 8주(' + trend.p0.week_start + '~' + trend.p1.week_start + ') · 8주 ' +
-        fusePtsDelta(trend.d8) + ' · 4주 ' + fusePtsDelta(trend.d4) + ' · ' + trend.rankMove;
+      trendVal = String(trend.scoreRisk);
+      trendDetail = Number(trend.p0.score).toFixed(1) + ' → ' + Number(trend.p1.score).toFixed(1) + '점 · history.series 8주(' + trend.p0.week_start + '~' + trend.p1.week_start + ') · 8주 ' + fusePtsDelta(trend.d8) + ' · 4주 ' + fusePtsDelta(trend.d4) +
+        ' → 50 − 4×(' + fuseSigned1(trend.d8) + ') = ' + trend.scoreRaw + (trend.scoreRaw !== trend.scoreRisk ? ' → ' + trend.scoreRisk : '');
+      rankVal = String(trend.rankRisk);
+      var rankDeltaTxt = trend.rankDelta > 0 ? ('▲' + trend.rankDelta) : (trend.rankDelta < 0 ? ('▼' + Math.abs(trend.rankDelta)) : '');
+      rankDetail = 'history.series 순위 ' + trend.rankMove + (rankDeltaTxt ? ' ' + rankDeltaTxt : '') +
+        ' → 50 − 5×(' + fuseIntSigned(trend.rankDelta) + ') = ' + trend.rankRaw + (trend.rankRaw !== trend.rankRisk ? ' → ' + trend.rankRisk : '');
     } else if (trend.overall) {
-      var ov = trend.overall;
-      var dlt = Number(ov.delta || 0);
-      var move = dlt > 0 ? ('▲' + dlt) : dlt < 0 ? ('▼' + Math.abs(dlt)) : '변동 없음';
-      trendMain = '종합 ' + ov.rank + '위 · ' + Number(ov.score).toFixed(1) + '점';
-      trendWhy = 'GenRank tracked_overall ' + w.label + ' · 전주 ' + ov.previous_rank + '위→' + ov.rank + '위 ' + move +
-        ' · history.series 상위 25 밖(8주 추이 없음)';
+      trendVal = '—'; rankVal = '—';
+      trendDetail = 'history.series 상위 25 밖(8주 추이 없음) → ②·③ 제외';
+      rankDetail = 'tracked_overall ' + w.label + ' · 종합 ' + trend.overall.rank + '위·' + Number(trend.overall.score).toFixed(1) + '점';
     } else {
-      trendMain = '순위 밖';
-      trendWhy = 'GenRank tracked_overall에 없는 카드 — 8주 추이 없음';
+      trendVal = '—'; rankVal = '—';
+      trendDetail = 'history.series에 없는 카드 — ②·③ 제외';
+      rankDetail = '8주 추이 없음';
     }
+    // ④ 인용 비공식 — citations.source_mix
+    var mixVal = sm ? String(sm.nonOfficialPct) : '—';
+    var mixDetail = sm
+      ? 'citations.source_mix ' + comma(sm.total) + '건 중 공식 ' + sm.official + '건(' + sm.officialPct + '%) · 비공식 ' + comma(sm.nonOfficial) + '건(' + sm.nonOfficialPct + '%)'
+      : 'citations.source_mix 데이터 없음';
+    // 산식 · API 필드
+    var terms = ['절벽 노출 ' + fuse.exposure];
+    if (trend.has) { terms.push('8주 관심 하락 ' + trend.scoreRisk); terms.push('순위 이탈 ' + trend.rankRisk); }
+    if (sm) terms.push('인용 비공식 ' + sm.nonOfficialPct);
+    var formula = '산식: (' + terms.join(' + ') + ') ÷ ' + fuse.terms + ' = ' + index;
+    var fields = 'API 필드: history.series[].points[].score · points[].rank · citations.source_mix.official · total_domain_responses';
     var nowTxt;
     if (ctx.threshold <= 0) {
       nowTxt = '지금 위치 — 전월 실적 절벽 없음 · 이번 달 ' + fmt(ctx.total) + '이면 다음 달 혜택 ' + fmt(ctx.at.monthlyBenefit) + ' · 1년 ' + signed(ctx.at.net);
@@ -962,23 +994,23 @@
     } else {
       nowTxt = '지금 절벽 통과 — 절벽선 ' + fmt(ctx.cliffTotal) + ' 위 +' + fmt(Math.max(0, ctx.total - ctx.cliffTotal)) + ' (이번 달 ' + fmt(ctx.total) + ') · 다음 달 혜택 ' + fmt(ctx.at.monthlyBenefit);
     }
-    var barW = Math.max(0, Math.min(100, risk.score || 0));
+    var barW = Math.max(0, Math.min(100, fuse.index || 0));
     return '<div id="cliff-fuse" class="cliff-fuse">' +
       '<p class="caf-head"><span class="caf-tag">GenRank API 실데이터 × 절벽</span> <span id="cliff-fuse-week" class="num">' + esc(w.label + ' (' + w.start + ')') + '</span></p>' +
-      '<div class="caf-grid">' +
-        '<div class="caf-cell" id="cliff-risk-cell">' +
-          '<span class="caf-k">① 절벽 사각지대 위험도</span>' +
-          '<span class="caf-val"><b id="cliff-risk-score" class="caf-num num">' + esc(riskScore) + '</b><span class="caf-of num"> / 100</span></span>' +
-          '<span class="caf-bar" aria-hidden="true"><span id="cliff-risk-bar" class="caf-bar-fill" style="width:' + barW + '%"></span></span>' +
-          '<span id="cliff-risk-why" class="caf-why num">' + esc(riskWhy) + '</span>' +
-          '<span id="cliff-risk-formula" class="caf-formula num">' + esc(riskFormula) + '</span>' +
-        '</div>' +
-        '<div class="caf-cell" id="cliff-trend-cell">' +
-          '<span class="caf-k">② 8주 관심 변동</span>' +
-          '<span class="caf-val"><b id="cliff-trend-main" class="caf-num num">' + esc(trendMain) + '</b></span>' +
-          '<span id="cliff-trend-why" class="caf-why num">' + esc(trendWhy) + '</span>' +
-        '</div>' +
+      '<div id="cliff-risk-cell" class="caf-index">' +
+        '<span class="caf-k">실적 방심 위험 지수 <span class="caf-sub">실측 기반 다음 달 관심·혜택 리스크</span></span>' +
+        '<span class="caf-val"><b id="cliff-risk-score" class="caf-num num">' + esc(index) + '</b><span class="caf-of num"> / 100</span></span>' +
+        '<span class="caf-bar" aria-hidden="true"><span id="cliff-risk-bar" class="caf-bar-fill" style="width:' + barW + '%"></span></span>' +
       '</div>' +
+      '<ul id="cliff-risk-parts" class="caf-parts">' +
+        '<li id="cliff-part-exposure" class="caf-part"><span class="caf-pk">① 절벽 노출</span> <b id="cliff-part-exposure-v" class="caf-pv num">' + esc(String(fuse.exposure)) + '</b> <span id="cliff-part-exposure-d" class="caf-pd num">' + esc(expDetail) + '</span></li>' +
+        '<li id="cliff-part-trend" class="caf-part"><span class="caf-pk">② 8주 관심 하락</span> <b id="cliff-part-trend-v" class="caf-pv num">' + esc(trendVal) + '</b> <span id="cliff-part-trend-d" class="caf-pd num">' + esc(trendDetail) + '</span></li>' +
+        '<li id="cliff-part-rank" class="caf-part"><span class="caf-pk">③ 순위 이탈</span> <b id="cliff-part-rank-v" class="caf-pv num">' + esc(rankVal) + '</b> <span id="cliff-part-rank-d" class="caf-pd num">' + esc(rankDetail) + '</span></li>' +
+        '<li id="cliff-part-mix" class="caf-part"><span class="caf-pk">④ 인용 비공식</span> <b id="cliff-part-mix-v" class="caf-pv num">' + esc(mixVal) + '</b> <span id="cliff-part-mix-d" class="caf-pd num">' + esc(mixDetail) + '</span></li>' +
+      '</ul>' +
+      '<p id="cliff-risk-formula" class="caf-formula num">' + esc(formula) + '</p>' +
+      '<p id="cliff-risk-fields" class="caf-fields num">' + esc(fields) + '</p>' +
+      '<p class="caf-links"><a id="cliff-fuse-card-link" class="finding-src" href="' + esc(cardUrl) + '" target="_blank" rel="noopener" aria-label="' + esc(ctx.card.name + ' GenRank ' + w.label + ' 페이지 열기') + '">' + esc(ctx.card.name + ' GenRank ' + w.label + ' 페이지 ↗') + '</a> · <a id="cliff-fuse-mix-link" class="finding-src" href="' + esc(catUrl) + '" target="_blank" rel="noopener">GenRank 인용 통계 원문 ↗</a></p>' +
       '<p id="cliff-fuse-now" class="caf-now num">' + esc(nowTxt) + '</p>' +
     '</div>';
   }
@@ -1561,6 +1593,8 @@
     if (!main || !sub) return;
     var ctx = cliffContext(result);
     if (!ctx) return;
+    var fx = cliffFuseInfo(ctx);
+    var riskSuffix = ' · 실적 방심 위험 <span class="qv-risk num">' + fx.index + '/100</span>';
     var w = weekMeta();
     var h1 = $('hero-title');
     if (h1) h1.textContent = cliffHeadlineText(ctx);
@@ -1568,7 +1602,7 @@
     var src = '<a id="qv-src" class="finding-src src-anchor" href="' + esc(genrankCategoryUrl()) + '" target="_blank" rel="noopener">출처: 카드사 공식 약관 · GenRank.com ↗ · ' + esc(w.label) + '</a>';
     var exclTxt = exclText(ctx);
     if (ctx.threshold <= 0) {
-      main.innerHTML = '전월 실적 조건 없음 — 이번 달 ' + esc(fmt(ctx.total)) + '이면 1년 <span class="qv-amt num">' + esc(signed(ctx.at.net)) + '</span>' + (ctx.be !== null ? ' · 연회비 본전선 월 ' + esc(fmt(ctx.be)) : '');
+      main.innerHTML = '전월 실적 조건 없음 — 이번 달 ' + esc(fmt(ctx.total)) + '이면 1년 <span class="qv-amt num">' + esc(signed(ctx.at.net)) + '</span>' + (ctx.be !== null ? ' · 연회비 본전선 월 ' + esc(fmt(ctx.be)) : '') + riskSuffix;
       sub.innerHTML = esc(c.name + ' · 연회비 ' + fmt(ctx.at.annualFee) + ' · 전월 실적 문턱 없음') + ' · ' + src;
       return;
     }
@@ -1576,10 +1610,10 @@
       ? ('약관 문턱 ' + fmt(ctx.threshold) + ' → ' + exclTxt + ' 실적 제외 → 지금 소비 비율이면 실제 절벽 ' + fmt(ctx.cliffTotal))
       : ('약관 문턱 ' + fmt(ctx.threshold) + ' · 실적 제외 없음 → 절벽 ' + fmt(ctx.cliffTotal));
     if (!ctx.met) {
-      main.innerHTML = '이번 달 ' + esc(fmt(ctx.total)) + '이면 1년 <span class="qv-amt num">' + esc(signed(ctx.at.net)) + '</span> (연회비만) — 절벽선 ' + esc(fmt(ctx.cliffTotal)) + '까지 ' + esc(fmt(Math.max(0, ctx.cliffTotal - ctx.total))) + ' 부족';
+      main.innerHTML = '이번 달 ' + esc(fmt(ctx.total)) + '이면 1년 <span class="qv-amt num">' + esc(signed(ctx.at.net)) + '</span> (연회비만) — 절벽선 ' + esc(fmt(ctx.cliffTotal)) + '까지 ' + esc(fmt(Math.max(0, ctx.cliffTotal - ctx.total))) + ' 부족' + riskSuffix;
       sub.innerHTML = esc(c.name + ' · ' + cliffPctTxt) + ' · ' + src;
     } else {
-      main.innerHTML = '이번 달 ' + esc(fmt(ctx.total)) + '이면 1년 <span class="qv-amt num">' + esc(signed(ctx.at.net)) + '</span> — 절벽선 ' + esc(fmt(ctx.cliffTotal)) + ' 통과 (' + esc(fmt(Math.max(0, ctx.total - ctx.cliffTotal))) + ' 여유)';
+      main.innerHTML = '이번 달 ' + esc(fmt(ctx.total)) + '이면 1년 <span class="qv-amt num">' + esc(signed(ctx.at.net)) + '</span> — 절벽선 ' + esc(fmt(ctx.cliffTotal)) + ' 통과 (' + esc(fmt(Math.max(0, ctx.total - ctx.cliffTotal))) + ' 여유)' + riskSuffix;
       sub.innerHTML = esc(c.name + ' · ' + cliffPctTxt) + ' · ' + src;
     }
   }
@@ -1703,7 +1737,7 @@
 
     body.innerHTML =
       '<div id="src-mix" class="src-mix">' +
-        '<p class="src-big"><span id="src-official-pct" class="src-big-num num">' + esc(pOfficial + '%') + '</span> <span class="src-big-label">GenRank AI 인용 <b id="src-total" class="num">' + esc(comma(totalCit)) + '</b>건 중 <b>카드사 공식 도메인</b> <b id="src-official" class="num">' + esc(String(official)) + '</b>건</span></p>' +
+        '<p class="src-big"><span id="src-official-pct" class="src-big-num num">' + esc(pOfficial + '%') + '</span> <span class="src-big-label">GenRank AI 인용 <b id="src-total" class="num">' + esc(comma(totalCit)) + '</b>건 중 <b>카드사 공식 도메인</b> <b id="src-official" class="num">' + esc(String(official)) + '</b>건</span> <a id="src-mix-link" class="finding-src" href="' + esc(catUrl) + '" target="_blank" rel="noopener">GenRank.com 인용 통계 ↗</a></p>' +
         '<ul class="src-mix-list">' +
           '<li class="src-mix-row" data-group="official"><span class="src-mix-k">카드사 공식</span><span class="src-mix-track" aria-hidden="true"><span class="src-mix-bar src-bar-official" style="width:' + pOfficial + '%"></span></span><span class="src-mix-v num">' + esc(official + '건 · ' + pOfficial + '%') + '</span></li>' +
           '<li class="src-mix-row" data-group="comparison"><span class="src-mix-k">비교사이트·매체</span><span class="src-mix-track" aria-hidden="true"><span class="src-mix-bar src-bar-comparison" style="width:' + pComparison + '%"></span></span><span class="src-mix-v num">' + esc(comparison + '건 · ' + pComparison + '%') + '</span></li>' +
@@ -2244,20 +2278,51 @@
     });
   }
 
-  // ── D8 ①: 입력창 위 '다음 측정 12-27(일) — 그때 AI 1위가 바뀌면 이 계산도 바뀝니다' + .ics + 지난주와 달라진 점 ──
+  // ── D12: 입력창 위 1줄 재방문 훅 — 다음 측정(일요일) + 지난주 대비 순위 변동 + .ics + 지난주와 달라진 점 ──
+  function trackedWeekChanges() {
+    var w = weekMeta();
+    var series = (state.snapshot && state.snapshot.history && state.snapshot.history.series) || [];
+    var rulesCards = (state.rules && state.rules.cards) || [];
+    var out = [];
+    series.forEach(function (s) {
+      var mine = false;
+      for (var i = 0; i < rulesCards.length; i += 1) if (sameName(rulesCards[i].name, s.name)) mine = true;
+      if (!mine) return;
+      var pts = s.points || [];
+      var a = null, b = null;
+      for (var j = 0; j < pts.length; j += 1) {
+        if (pts[j].week_start === w.prev) a = pts[j];
+        if (pts[j].week_start === w.start) b = pts[j];
+      }
+      if (a && b && a.rank !== b.rank) out.push({ name: s.name, from: a.rank, to: b.rank, delta: a.rank - b.rank });
+    });
+    out.sort(function (x, y) { return Math.abs(y.delta) - Math.abs(x.delta); });
+    return out;
+  }
   function renderMeasureStrip() {
     var w = weekMeta();
     if (!w.start) return;
     var next = isoAddDays(w.start, 7);
-    var dateEl = $('measure-date');
-    if (dateEl && next) {
+    var nextTxt = '';
+    if (next) {
       var wd = ['일', '월', '화', '수', '목', '금', '토'][new Date(next + 'T00:00:00+09:00').getDay()];
-      dateEl.textContent = next.slice(5) + '(' + wd + ')';
+      nextTxt = next.slice(5) + '(' + wd + ')';
+    }
+    var ch = trackedWeekChanges();
+    var mt = $('measure-text');
+    if (mt) {
+      var chTxt = ch.length
+        ? '지난주(' + w.prev.slice(5) + ') 대비 추적 8장 중 ' + ch.length + '장 순위 변동 — ' + ch.slice(0, 2).map(function (x) { return x.name + ' ' + x.from + '→' + x.to + '위 ' + (x.delta > 0 ? '▲' + x.delta : '▼' + Math.abs(x.delta)); }).join(' · ')
+        : '지난주(' + w.prev.slice(5) + ') 대비 추적 8장 순위 변동 없음';
+      mt.innerHTML = '다음 측정 <b id="measure-date" class="num">' + esc(nextTxt) + '</b> — ' + esc(chTxt) + ' · 새 스냅샷이 오면 실적 방심 위험 지수도 다시 계산';
     }
     var ics = $('measure-ics');
     if (ics) { ics.setAttribute('href', 'revisit.ics'); ics.setAttribute('download', 'first-card-calc-weekly.ics'); }
     var chg = $('measure-change');
-    if (chg && w.prev) chg.setAttribute('href', '?seen=' + encodeURIComponent(w.prev));
+    if (chg && w.prev) {
+      chg.setAttribute('href', '?seen=' + encodeURIComponent(w.prev));
+      if (ch.length) chg.textContent = '지난주와 달라진 점 ' + ch.length + '장';
+    }
   }
 
   // ── D8 ①: 접힌 <details> 밖에 하위 페이지 링크 4개를 바로 보이게 (검색·크롤러에도 노출) ──
@@ -2305,8 +2370,14 @@
     var snap = state.snapshot;
     var w = weekMeta();
     var movers = snap.movers || [];
+    var slugByName = {};
+    (snap.rankings_top || []).forEach(function (r) { if (r && r.name && r.slug) slugByName[r.name] = r.slug; });
     $('movers').innerHTML = movers.map(function (m) {
-      return '<li class="mover-item"><span class="mover-name">' + esc(m.name) + '</span> <span class="rank num">' + m.previous_rank + '→' + m.rank + '</span> <span class="' + (m.delta > 0 ? 'up' : 'down') + ' num">' + (m.delta > 0 ? '▲' + m.delta : '▼' + Math.abs(m.delta)) + '</span></li>';
+      var sl = slugByName[m.name];
+      var nm = sl
+        ? '<a class="mover-link" href="' + esc(genrankEntityUrl(sl)) + '" target="_blank" rel="noopener">' + esc(m.name) + ' ↗</a>'
+        : '<span class="mover-name">' + esc(m.name) + '</span>';
+      return '<li class="mover-item">' + nm + ' <span class="rank num">' + m.previous_rank + '→' + m.rank + '</span> <span class="' + (m.delta > 0 ? 'up' : 'down') + ' num">' + (m.delta > 0 ? '▲' + m.delta : '▼' + Math.abs(m.delta)) + '</span></li>';
     }).join('') || '<li class="mover-item">이번 주 순위 변동이 없어요.</li>';
 
     var lastWeek = storeGet(LS_WEEK, null);

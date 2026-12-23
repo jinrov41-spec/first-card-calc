@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""첫 카드 손익계산서 — D11 Playwright UI·계산·디자인·모션·SEO 검증 리포트 (전월 실적 절벽 시뮬레이터 × GenRank API 융합).
+"""첫 카드 손익계산서 — D12 Playwright UI·계산·디자인·모션·SEO 검증 리포트 (전월 실적 절벽 시뮬레이터 × GenRank API 실적 방심 위험 지수).
 
 실제 Chromium(Playwright)으로 로컬 정적 서버(또는 --url 라이브 URL)의 페이지를 열어
 390×844(모바일) · 1280×800(데스크톱)에서 계산·디자인·접근성·모션·SEO·하위 페이지를 실측하고,
@@ -385,7 +385,7 @@ class Report:
     def text(self) -> str:
         total = self.passed + self.failed
         head = [
-            "첫 카드 손익계산서 — Playwright UI·계산·디자인·모션·SEO 검증 리포트 (D11 · 전월 실적 절벽 시뮬레이터 × GenRank API 융합 — 절벽 사각지대 위험도 · 8주 관심 변동)",
+            "첫 카드 손익계산서 — Playwright UI·계산·디자인·모션·SEO 검증 리포트 (D12 · 전월 실적 절벽 시뮬레이터 × GenRank API — 실적 방심 위험 지수 = 절벽 노출 · 8주 관심 하락 · 순위 이탈 · 인용 비공식)",
             "검증 스크립트: scripts/verify_ui.py (Python + Playwright Chromium)",
             "뷰포트: 390×844(모바일) · 1280×800(데스크톱)",
             f"결과: {self.passed}/{total} 통과, {self.failed} 실패",
@@ -694,54 +694,118 @@ def fuse_pts(v: float) -> str:
     return sign + f"{abs(v):.1f}점"
 
 
+def fuse_signed1(v: float) -> str:
+    v = js_round1(v)
+    sign = "+" if v > 0 else ("−" if v < 0 else "")
+    return sign + f"{abs(v):.1f}"
+
+
+def fuse_int_signed(v: int) -> str:
+    return ("+" if v > 0 else ("−" if v < 0 else "")) + str(abs(int(v)))
+
+
+def fuse_clamp100(v: float) -> int:
+    return int(max(0, min(100, v)))
+
+
 def fuse_texts(m, card, total, snap, rules):
-    """D11 절벽 결과 안 GenRank API 융합 문장 미러 — ① 절벽 사각지대 위험도 ② 8주 관심 변동 + 지금 위치."""
+    """D12 실적 방심 위험 지수 미러 — ① 절벽 노출 ② 8주 관심 하락 ③ 순위 이탈 ④ 인용 비공식 + 산식·필드·링크·지금 위치."""
     mix = snap["citations"]["source_mix"]
     total_cit = float(mix["total_domain_responses"])
     official = float(mix["official"])
     official_pct = js_round1(official / total_cit * 100)
     non = js_round1(100 - official_pct)
     th = m["th"]; ct = m["cliff_total"]; det = m["det"]
-    mix_txt = f"GenRank 인용 비공식 {js_num(non)}%(공식 {js_num(official_pct)}%, {int(total_cit):,}건 중 {int(official)}건)"
-    if th > 0:
-        gap = max(0.0, ct - th)
-        gap_pct = min(100.0, js_round1(gap / th * 100))
-        score = js_round_half(0.5 * gap_pct + 0.5 * non)
-        risk_why = f"숨은 절벽 갭 +{fmt_won2(gap)}(약관 문턱 {fmt_won2(th)}의 {js_num(gap_pct)}%) · {mix_txt}"
-        risk_formula = f"산식: (갭 {js_num(gap_pct)}% + 비공식 {js_num(non)}%) ÷ 2 = {score}"
+
+    # ① 절벽 노출 — 슬라이더(이번 달 사용액) vs 실제 절벽
+    if th <= 0:
+        exposure = 0
+        exposure_detail = "전월 실적 절벽 없음 → 0"
     else:
-        gap = 0.0; gap_pct = 0.0; score = 0
-        risk_why = f"전월 실적 절벽 없는 카드 — 숨은 절벽 갭 0원 · {mix_txt}"
-        risk_formula = "산식: 절벽 없음(갭 0%) → 0"
+        gap = max(0.0, ct - th)
+        gap_pct = js_round1(gap / th * 100)
+        gap_txt = f"숨은 갭 +{fmt_won2(gap)} = 약관 문턱 {fmt_won2(th)}의 {js_num(gap_pct)}%"
+        if total <= ct:
+            exposure = 100
+            exposure_detail = f"이번 달 {fmt_won2(total)} < 실제 절벽 {fmt_won2(ct)}({gap_txt}) → 100"
+        else:
+            exposure = fuse_clamp100(math.floor(100 * ct / total + 0.5))
+            exposure_detail = f"이번 달 {fmt_won2(total)} ≥ 실제 절벽 {fmt_won2(ct)}({gap_txt}) → 100 × {fmt_won2(ct)} ÷ {fmt_won2(total)} = {exposure}"
+
+    # ②③ history.series[].points[]
+    series = {s["name"]: s["points"] for s in snap.get("history", {}).get("series", [])}
+    pts = series.get(card["name"])
+    trend_has = bool(pts and len(pts) >= 2)
+    if trend_has:
+        p0 = pts[0]; p4 = pts[max(0, len(pts) - 4)]; p1 = pts[-1]
+        d4 = js_round1(p1["score"] - p4["score"]); d8 = js_round1(p1["score"] - p0["score"])
+        rank_delta = int(p0["rank"] - p1["rank"])
+        score_raw = js_round1(50 - 4 * d8)
+        rank_raw = js_round1(50 - 5 * rank_delta)
+        score_risk = fuse_clamp100(js_round_half(score_raw))
+        rank_risk = fuse_clamp100(js_round_half(rank_raw))
+        rank_move = f"{p1['rank']}위 유지" if p0["rank"] == p1["rank"] else f"{p0['rank']}위→{p1['rank']}위"
+        trend_val = str(score_risk)
+        trend_detail = (f"{p0['score']:.1f} → {p1['score']:.1f}점 · history.series 8주({p0['week_start']}~{p1['week_start']}) · 8주 {fuse_pts(d8)} · 4주 {fuse_pts(d4)}"
+                        f" → 50 − 4×({fuse_signed1(d8)}) = {js_num(score_raw)}" + (f" → {score_risk}" if score_raw != score_risk else ""))
+        rank_val = str(rank_risk)
+        rank_delta_txt = (f"▲{rank_delta}" if rank_delta > 0 else (f"▼{abs(rank_delta)}" if rank_delta < 0 else ""))
+        rank_detail = (f"history.series 순위 {rank_move}" + (f" {rank_delta_txt}" if rank_delta_txt else "") +
+                       f" → 50 − 5×({fuse_int_signed(rank_delta)}) = {js_num(rank_raw)}" + (f" → {rank_risk}" if rank_raw != rank_risk else ""))
+    else:
+        ov = snap.get("tracked_overall", {}).get(card["id"]) or {}
+        trend_val = "—"; rank_val = "—"
+        if ov:
+            trend_detail = "history.series 상위 25 밖(8주 추이 없음) → ②·③ 제외"
+            rank_detail = f"tracked_overall {snap['week']['week_label']} · 종합 {ov['rank']}위·{float(ov['score']):.1f}점"
+        else:
+            trend_detail = "history.series에 없는 카드 — ②·③ 제외"
+            rank_detail = "8주 추이 없음"
+
+    # ④ 인용 비공식 — citations.source_mix
+    mix_val = js_num(non)
+    mix_detail = f"citations.source_mix {int(total_cit):,}건 중 공식 {int(official)}건({js_num(official_pct)}%) · 비공식 {int(total_cit - official):,}건({js_num(non)}%)"
+
+    # 산식
+    terms = [f"절벽 노출 {exposure}"]
+    if trend_has:
+        terms.append(f"8주 관심 하락 {score_risk}")
+        terms.append(f"순위 이탈 {rank_risk}")
+    terms.append(f"인용 비공식 {js_num(non)}")
+    n_terms = len(terms)
+    total_sum = exposure + (score_risk if trend_has else 0) + (rank_risk if trend_has else 0) + non
+    index = js_round_half(total_sum / n_terms)
+    formula = f"산식: ({' + '.join(terms)}) ÷ {n_terms} = {index}"
+    fields = "API 필드: history.series[].points[].score · points[].rank · citations.source_mix.official · total_domain_responses"
+
     if th <= 0:
         now = f"지금 위치 — 전월 실적 절벽 없음 · 이번 달 {fmt_won2(total)}이면 다음 달 혜택 {fmt_won2(det['monthly'])} · 1년 {signed_won(det['net'])}"
     elif not m["met"]:
         now = f"지금 절벽 아래 — 절벽선 {fmt_won2(ct)}까지 {fmt_won2(ct - total)} 부족 (이번 달 {fmt_won2(total)}) · 다음 달 혜택 0원"
     else:
         now = f"지금 절벽 통과 — 절벽선 {fmt_won2(ct)} 위 +{fmt_won2(total - ct)} (이번 달 {fmt_won2(total)}) · 다음 달 혜택 {fmt_won2(det['monthly'])}"
-    series = {s["name"]: s["points"] for s in snap.get("history", {}).get("series", [])}
-    pts = series.get(card["name"])
-    if pts and len(pts) >= 2:
-        p0 = pts[0]; p4 = pts[max(0, len(pts) - 4)]; p1 = pts[-1]
-        d4 = js_round1(p1["score"] - p4["score"]); d8 = js_round1(p1["score"] - p0["score"])
-        rank_move = f"{p1['rank']}위 유지" if p0["rank"] == p1["rank"] else f"{p0['rank']}위→{p1['rank']}위"
-        trend_main = f"{p0['score']:.1f} → {p1['score']:.1f}점"
-        trend_why = f"GenRank history.series 8주({p0['week_start']}~{p1['week_start']}) · 8주 {fuse_pts(d8)} · 4주 {fuse_pts(d4)} · {rank_move}"
-    else:
-        ov = snap["tracked_overall"].get(card["id"]) or {}
-        dlt = int(ov.get("delta") or 0)
-        move = f"▲{dlt}" if dlt > 0 else (f"▼{abs(dlt)}" if dlt < 0 else "변동 없음")
-        trend_main = f"종합 {ov['rank']}위 · {ov['score']:.1f}점"
-        trend_why = f"GenRank tracked_overall {snap['week']['week_label']} · 전주 {ov['previous_rank']}위→{ov['rank']}위 {move} · history.series 상위 25 밖(8주 추이 없음)"
-    return {"score": score, "risk_why": risk_why, "risk_formula": risk_formula, "now": now,
-            "trend_main": trend_main, "trend_why": trend_why, "bar": f"{score}%"}
+
+    tr = snap["tracked_overall"].get(card["id"]) or {}
+    slug = tr.get("slug", "")
+    cat_url = f"{GENRANK}/c/{q(snap['category']['key'])}"
+    card_url = f"{GENRANK}/e/{q(slug)}" if slug else cat_url
+    return {
+        "index": index, "bar": f"{index}%",
+        "part_exposure": f"① 절벽 노출 {exposure} {exposure_detail}",
+        "part_trend": f"② 8주 관심 하락 {trend_val} {trend_detail}",
+        "part_rank": f"③ 순위 이탈 {rank_val} {rank_detail}",
+        "part_mix": f"④ 인용 비공식 {mix_val} {mix_detail}",
+        "formula": formula, "fields": fields, "now": now,
+        "card_link_text": f"{card['name']} GenRank {snap['week']['week_label']} 페이지 ↗",
+        "card_url": card_url, "mix_url": cat_url,
+    }
 
 
 rules_cards_map = {}
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description="첫 카드 손익계산서 D11 Playwright 검증")
+    ap = argparse.ArgumentParser(description="첫 카드 손익계산서 D12 Playwright 검증")
     ap.add_argument("--url", default="", help="검증할 URL (없으면 로컬 정적 서버 자동 기동)")
     ap.add_argument("--out", default=str(ROOT / "data" / "ui-verification.txt"), help="리포트 출력 경로")
     args = ap.parse_args(argv)
@@ -826,14 +890,22 @@ def main(argv=None) -> int:
         rep.add('id="cliff-opt-fill"' in raw_html and 'id="cliff-opt-switch"' in raw_html and "① 이번 달 부족액 채우기" in plain and "② 다른 카드 전환" in plain, "두 갈래 행동 ① 부족액 채우기 / ② 다른 카드 전환")
         rep.add("부족액 1,211원을 실적 인정 항목으로 채우면" in plain and "낙차 296,844원" in plain, "생 HTML ① 부족액 1,211원 → 1년 +286,844원 (낙차 296,844원)")
         rep.add("8장 중 1위 신한카드 Mr.Life 1년 +115,476원" in plain and "무실적 4장 중 1위 우리 카드의정석 2 SUPER +41,796원" in plain, "생 HTML ② 433,000원이면 8장 1위 Mr.Life +115,476원 · 무실적 4장 1위 카드의정석 2 SUPER +41,796원")
-        # D11: 절벽 결과 안에 융합한 GenRank API 실데이터(생 HTML bake)
-        rep.add('id="cliff-fuse"' in raw_html and 'id="cliff-risk-score"' in raw_html and 'id="cliff-trend-main"' in raw_html and 'id="cliff-fuse-now"' in raw_html,
-                "생 HTML 절벽 결과 안에 GenRank API 융합 블록(#cliff-fuse · 절벽 사각지대 위험도 · 8주 관심 변동 · 지금 위치)")
-        rep.add('id="cliff-risk-score" class="caf-num num">67</b>' in raw_html and "숨은 절벽 갭 +134,211원" in plain and "44.7%" in plain and "127건 중 13건" in plain,
-                "생 HTML 절벽 사각지대 위험도 67 — 숨은 절벽 갭 +134,211원(44.7%) · GenRank 인용 비공식 89.8%(공식 10.2%, 127건 중 13건)")
-        rep.add("산식: (갭 44.7% + 비공식 89.8%) ÷ 2 = 67" in plain, "생 HTML 위험도 1줄 산식 캐시션: (갭 + 비공식) ÷ 2 = 67")
-        rep.add("44.3 → 33.9점" in plain and "8주 −10.4점" in plain and "4주 +2.8점" in plain and "14위→24위" in plain and "8주 추이 없음" not in plain,
-                "생 HTML 8주 관심 변동(기본 NH FLEX): history.series 실데이터 44.3 → 33.9점 · 8주 −10.4점 · 4주 +2.8점 · 14위→24위")
+        # D12: 절벽 결과 안에 융합한 실적 방심 위험 지수(생 HTML bake)
+        rep.add('id="cliff-fuse"' in raw_html and 'id="cliff-risk-score"' in raw_html and 'id="cliff-part-exposure"' in raw_html
+                and 'id="cliff-part-trend"' in raw_html and 'id="cliff-part-rank"' in raw_html and 'id="cliff-part-mix"' in raw_html
+                and 'id="cliff-fuse-card-link"' in raw_html and 'id="cliff-fuse-mix-link"' in raw_html and 'id="cliff-fuse-now"' in raw_html,
+                "생 HTML 절벽 결과 안에 실적 방심 위험 지수 블록(#cliff-fuse · 4항 분해 · 산식·필드 · GenRank 링크 · 지금 위치)")
+        rep.add('id="cliff-risk-score" class="caf-num num">95</b>' in raw_html and "① 절벽 노출 100" in plain and "② 8주 관심 하락 92" in plain
+                and "③ 순위 이탈 100" in plain and "④ 인용 비공식 89.8" in plain,
+                "생 HTML 실적 방심 위험 지수 95 = (절벽 노출 100 · 8주 관심 하락 92 · 순위 이탈 100 · 인용 비공식 89.8) 평균")
+        rep.add("산식: (절벽 노출 100 + 8주 관심 하락 92 + 순위 이탈 100 + 인용 비공식 89.8) ÷ 4 = 95" in plain,
+                "생 HTML 위험 지수 산식: 4항 합 ÷ 4 = 95")
+        rep.add("API 필드: history.series[].points[].score · points[].rank · citations.source_mix.official · total_domain_responses" in plain,
+                "생 HTML API 필드명 줄(history.series[].points[].score · points[].rank · citations.source_mix)")
+        rep.add("숨은 갭 +134,211원" in plain and "44.7%" in plain and "127건 중 공식 13건(10.2%) · 비공식 114건(89.8%)" in plain,
+                "생 HTML ① 숨은 갭 +134,211원(44.7%) · ④ 인용 127건 중 공식 13건(10.2%) · 비공식 114건(89.8%)")
+        rep.add("44.3 → 33.9점" in plain and "8주 −10.4점" in plain and "4주 +2.8점" in plain and "14위→24위" in plain and "50 − 4×(−10.4) = 91.6 → 92" in plain and "8주 추이 없음" not in plain,
+                "생 HTML ②③ 기본 NH FLEX: 44.3 → 33.9점 · 8주 −10.4점 · 14위→24위 · 50 − 4×(−10.4) = 91.6 → 92")
         rep.add("지금 절벽 아래 — 절벽선 434,211원까지 1,211원 부족 (이번 달 433,000원) · 다음 달 혜택 0원" in plain,
                 "생 HTML 지금 절벽 위치(슬라이더 반영) = 지금 절벽 아래 — 1,211원 부족")
         rep.add('id="cliff-check-btn"' in raw_html and 'id="cliff-official"' in raw_html and 'id="cliff-ics"' in raw_html, "바로 할 일 3단계 버튼(부족액 체크 · 공식 약관 · .ics) 정적 존재")
@@ -851,6 +923,8 @@ def main(argv=None) -> int:
         gap_rows_static = re.findall(r'<tr class="src-gap-row"', raw_html)
         rep.add(len(gap_rows_static) == 8, "사각지대 표 8행(카드 8장)", f"{len(gap_rows_static)}행")
         rep.add(raw_html.count('class="src-card-link"') >= 8 + 8, "사각지대 8행 + 8주 순위 8행마다 GenRank 카드 페이지 링크", f"{raw_html.count('class=\"src-card-link\"')}개")
+        rep.add(raw_html.count('class="mover-link"') == 6 and raw_html.count('id="src-mix-link"') == 1,
+                "순위 변동 6행 각각 GenRank 카드 링크 + 출처 비율 큰 숫자 옆 #src-mix-link", f"mover {raw_html.count('class=\"mover-link\"')}개")
         rep.add("434,211원" in plain and "471,429원" in plain and "180,885원" in plain, "생 HTML NH 실제 절벽 434,211원 · SOL 471,429원 · 카드의정석2 본전선 180,885원")
         rep.add('id="src-history"' in raw_html and "4주 " in plain and "8주 " in plain, "8주 순위 변동(history.series) 표")
         rep.add('id="src-questions"' in raw_html and "전월 실적 조건 없는 신용카드 추천해 줘" in plain and "혜택이 가장 좋은 신용카드는?" in plain, "많이 묻는 질문 3개(질문별 4주 언급)")
@@ -1026,10 +1100,14 @@ def main(argv=None) -> int:
                     inputs: [...document.querySelectorAll('#cliff-check-panel .cc-input')].map(e => ({cat: e.getAttribute('data-cat'), checked: e.checked, disabled: e.disabled})),
                     noteHidden: document.querySelector('#cliff-actions-note') ? document.querySelector('#cliff-actions-note').hidden : null,
                     note: t('#cliff-actions-note'),
-                    riskScore: t('#cliff-risk-score'), riskWhy: t('#cliff-risk-why'), riskFormula: t('#cliff-risk-formula'),
+                    riskScore: t('#cliff-risk-score'), riskFormula: t('#cliff-risk-formula'), riskFields: t('#cliff-risk-fields'),
                     riskBar: document.querySelector('#cliff-risk-bar') ? document.querySelector('#cliff-risk-bar').style.width : null,
-                    trendMain: t('#cliff-trend-main'), trendWhy: t('#cliff-trend-why'), fuseNow: t('#cliff-fuse-now'),
-                    fuseWeek: t('#cliff-fuse-week'),
+                    partExposure: t('#cliff-part-exposure'), partTrend: t('#cliff-part-trend'), partRank: t('#cliff-part-rank'), partMix: t('#cliff-part-mix'),
+                    fuseNow: t('#cliff-fuse-now'), fuseWeek: t('#cliff-fuse-week'),
+                    fuseCardHref: (document.querySelector('#cliff-fuse-card-link') || {}).getAttribute ? document.querySelector('#cliff-fuse-card-link').getAttribute('href') : null,
+                    fuseCardText: t('#cliff-fuse-card-link'),
+                    fuseMixHref: (document.querySelector('#cliff-fuse-mix-link') || {}).getAttribute ? document.querySelector('#cliff-fuse-mix-link').getAttribute('href') : null,
+                    fuseMixText: t('#cliff-fuse-mix-link'),
                     cardsCount: document.querySelectorAll('#cliff-cards .cliff-card-btn').length
                   };
                 }""")
@@ -1053,7 +1131,8 @@ def main(argv=None) -> int:
                 rep.add(c["lines"] == tx["lines"], f"{tag} 기준 줄(실적 인정액·문턱·제외→실제 절벽)", (c["lines"] or "")[:100])
                 rep.add(c["fillText"] == tx["fill"], f"{tag} ① 부족액 채우기 문장", (c["fillText"] or "")[:100])
                 rep.add(c["h1"] == tx["h1"], f"{tag} h1 = {tx['h1'][:44]}…", (c["h1"] or "")[:70])
-                rep.add(c["qvMain"] == tx["qv"], f"{tag} 결론 1줄(qv-main)", (c["qvMain"] or "")[:90])
+                fx = fuse_texts(m, card, total, snap, rules)
+                rep.add(c["qvMain"] == tx["qv"] + f" · 실적 방심 위험 {fx['index']}/100", f"{tag} 결론 1줄(qv-main) = … · 실적 방심 위험 {fx['index']}/100", (c["qvMain"] or "")[:110])
                 rep.add(c["qvSub"] == tx["qsub"], f"{tag} 결론 보조줄(qv-sub): 실적 제외·실제 절벽", (c["qvSub"] or "")[:100])
                 rep.add(c["stamp"] == tx["stamp"], f"{tag} 도장 '{tx['stamp']}'", c["stamp"])
                 exp_sw = switch_text_m(starter_spend, total, card, rules, assumptions, tracked)
@@ -1061,15 +1140,19 @@ def main(argv=None) -> int:
                 rep.add(c["pressed"] == [card["id"]], f"{tag} 선택 카드 버튼 aria-pressed", str(c["pressed"]))
                 exp_official = (card.get("sources") or [{}])[0].get("url")
                 rep.add(c["official"] == exp_official, f"{tag} 공식 약관 링크 = {card['name']} 공식 페이지", str(c["official"])[:70])
-                fx = fuse_texts(m, card, total, snap, rules)
-                rep.add(c["riskScore"] == str(fx["score"]), f"{tag} ① 절벽 사각지대 위험도 {fx['score']}", c["riskScore"])
-                rep.add(c["riskWhy"] == fx["risk_why"], f"{tag} ① 위험도 근거(숨은 절벽 갭 + GenRank 인용 비공식)", (c["riskWhy"] or "")[:110])
-                rep.add(c["riskFormula"] == fx["risk_formula"], f"{tag} ① 위험도 산식 문장", (c["riskFormula"] or "")[:110])
+                rep.add(c["riskScore"] == str(fx["index"]), f"{tag} 실적 방심 위험 지수 {fx['index']}/100", c["riskScore"])
+                rep.add(c["partExposure"] == fx["part_exposure"], f"{tag} ① 절벽 노출(슬라이더 반영)", (c["partExposure"] or "")[:110])
+                rep.add(c["partTrend"] == fx["part_trend"], f"{tag} ② 8주 관심 하락(history.series)", (c["partTrend"] or "")[:110])
+                rep.add(c["partRank"] == fx["part_rank"], f"{tag} ③ 순위 이탈(history.series rank)", (c["partRank"] or "")[:110])
+                rep.add(c["partMix"] == fx["part_mix"], f"{tag} ④ 인용 비공식(citations.source_mix)", (c["partMix"] or "")[:110])
+                rep.add(c["riskFormula"] == fx["formula"], f"{tag} 실적 방심 위험 지수 산식 ({fx['formula'][:44]}…)", (c["riskFormula"] or "")[:110])
+                rep.add(c["riskFields"] == fx["fields"], f"{tag} API 필드 줄", (c["riskFields"] or "")[:110])
                 fl = page.eval_on_selector("#cliff-risk-formula", "e => { const s = getComputedStyle(e); return { h: e.getBoundingClientRect().height, lh: parseFloat(s.lineHeight), sw: e.scrollWidth, cw: e.clientWidth }; }")
-                rep.add(fl["h"] <= fl["lh"] * 1.25 and fl["sw"] <= fl["cw"] + 1, f"{tag} ① 위험도 산식 1줄 캐시션(390px)", f"h={fl['h']:.1f} lh={fl['lh']:.1f} sw={fl['sw']} cw={fl['cw']}")
-                rep.add(c["riskBar"] == fx["bar"], f"{tag} ① 위험도 막대 너비 {fx['bar']}", str(c["riskBar"]))
-                rep.add(c["trendMain"] == fx["trend_main"], f"{tag} ② 8주 관심 변동 {fx['trend_main']}", c["trendMain"])
-                rep.add(c["trendWhy"] == fx["trend_why"], f"{tag} ② 8주 관심 변동 근거(history.series/tracked_overall)", (c["trendWhy"] or "")[:110])
+                rep.add(fl["h"] <= fl["lh"] * 2.35 and fl["sw"] <= fl["cw"] + 1, f"{tag} 산식 2줄 이내(390px)·가로 넘침 0", f"h={fl['h']:.1f} lh={fl['lh']:.1f} sw={fl['sw']} cw={fl['cw']}")
+                rep.add(c["riskBar"] == fx["bar"], f"{tag} 실적 방심 위험 지수 막대 너비 {fx['bar']}", str(c["riskBar"]))
+                rep.add(c["fuseCardHref"] == fx["card_url"] and c["fuseCardText"] == fx["card_link_text"], f"{tag} 위험 지수 옆 GenRank 카드 링크 {fx['card_url'][:48]}…", str(c["fuseCardHref"])[:70])
+                rep.add(c["fuseMixHref"] == fx["mix_url"] and c["fuseMixText"] == "GenRank 인용 통계 원문 ↗", f"{tag} 위험 지수 옆 GenRank 인용 통계 링크", str(c["fuseMixHref"])[:70])
+                rep.add(c["fuseWeek"] == f"{week_label} ({week_start})", f"{tag} 융합 측정 주 {week_label} ({week_start})", c["fuseWeek"])
                 rep.add(c["fuseNow"] == fx["now"], f"{tag} 지금 절벽 위치(슬라이더·카드 반영)", (c["fuseNow"] or "")[:110])
                 if m["th"] > 0:
                     exp_fill_w = min(100.0, total / 10000.0)
@@ -1494,7 +1577,7 @@ def main(argv=None) -> int:
             i_api = readme.find("### 3. 호출하는 GenRank API")
             i_cron = readme.find("### 4. 주간 자동 갱신")
             i_seo = readme.find("### 5. 검색 노출")
-            i_after = readme.find("### 6. D11 핵심")
+            i_after = readme.find("### 6. D12 핵심")
             rep.add(0 <= i_run < i_state < i_api < i_cron < i_seo < i_after,
                     "README 최상단 순서: ① 실행 방법 → ② 상태 UI 4장 → ③ GenRank API 전체 URL 9종 → ④ 주간 자동 갱신 → ⑤ 하위 17페이지 검색 노출",
                     f"실행 {i_run} · 상태 {i_state} · API {i_api} · 갱신 {i_cron} · SEO {i_seo} · 본문 {i_after}")
@@ -1524,8 +1607,17 @@ def main(argv=None) -> int:
                     and "build_pages.py" in seo_sec and "og:image" in seo_sec and "og/cards/" in seo_sec,
                     "README 최상단 검색 노출 절: 하위 17페이지 per-URL <title>·meta description·og:image 표 + build_pages.py",
                     f"cards {seo_sec.count('| `/cards/')} · questions {seo_sec.count('| `/questions/')} · categories {seo_sec.count('| `/categories/')}")
-            rep.add("절벽 사각지대 위험도" in readme and "8주 관심 변동" in readme and "134,211원" in readme and "44.7%" in readme and "67" in readme,
-                    "README에 D11 융합 수치(절벽 사각지대 위험도 67 · 숨은 절벽 갭 134,211원 · 44.7% · 8주 관심 변동)")
+            rep.add("실적 방심 위험 지수" in readme and "절벽 노출 100" in readme and "8주 관심 하락 92" in readme and "순위 이탈 100" in readme
+                    and "인용 비공식 89.8" in readme and "134,211원" in readme and "44.7%" in readme and "÷ 4 = 95" in readme,
+                    "README에 D12 실적 방심 위험 지수(절벽 노출 100 · 8주 관심 하락 92 · 순위 이탈 100 · 인용 비공식 89.8 ÷ 4 = 95 · 숨은 갭 134,211원/44.7%)")
+            i_mobile = readme.find("docs/mobile-390-d12-top.png")
+            i_mobile2 = readme.find("docs/mobile-390-d12-index.png")
+            rep.add(0 <= i_mobile < i_run and 0 <= i_mobile2 < i_run and "휴대폰 실측 1줄 요약" in readme[:i_run]
+                    and all(t in readme[:i_run] for t in ["390×844", "360×740", "0px", "44px", "5.71:1", "13px", "17/17"]),
+                    "README 맨 위(실행 방법 위 = 접힘선 위)에 라이브 390×844 스크린샷 2장 + 휴대폰 실측 1줄 요약",
+                    f"top {i_mobile} · index {i_mobile2} · 실행 {i_run}")
+            rep.add("| `canonical` |" in seo_sec and seo_sec.count("https://jinrov41-spec.github.io/first-card-calc/") >= 17,
+                    "README 5절 하위 17페이지 표에 canonical 열 17행", f"count {seo_sec.count('https://jinrov41-spec.github.io/first-card-calc/')}")
             wf = (ROOT / ".github" / "workflows" / "refresh.yml").read_text(encoding="utf-8")
             fg_src = (ROOT / "scripts" / "fetch_genrank.py").read_text(encoding="utf-8")
             rep.add("15 15 * * 0" in wf and "workflow_dispatch" in wf and "git diff --cached --quiet" in wf and "fetch_genrank.py" in wf,
