@@ -1587,7 +1587,7 @@
       '</ol>';
   }
 
-  // ─────────────────────────── D13 MAIN: 인기 착시 판독기 — GenRank API 종합 순위 vs 내 지갑 순위 ───────────────────────────
+  // ─────────────────────────── D13/D14 SECONDARY: AI 순위 vs 내 소비 순위 — GenRank API 종합 순위 vs 내 지갑 순위 ───────────────────────────
   // GenRank API tracked_overall[].rank(종합 순위, rankings_top[].rank 원천) − 내 지갑 순위(내 소비 1년 순혜택 순위) = 역전폭.
   //   +면 착시 하락(남들은 높은데 내 지갑에선 낮음) · −면 역전 상승(숨은 카드).
   //   최대 착시 = GenRank 종합 8위 안 카드 중 역전폭 최대 · 최대 역전 = 8장 전체 중 역전 상승 최대.
@@ -1655,11 +1655,11 @@
   }
   function illusionHeadline(il) {
     var s = il && il.shock;
-    if (!s) return '인기 착시 판독기 — GenRank API 종합 순위 × 내 지갑 순위';
+    if (!s) return 'AI 순위 vs 내 소비 순위 — GenRank API 종합 순위 × 내 지갑 순위';
     var who = s.apiRank === 1 ? 'AI가 1위로 꼽은 ' + s.short : '인기 ' + s.apiRank + '위 ' + s.short;
     var drop = s.delta > 0 ? ' ▼' + s.delta + '계단' : (s.delta < 0 ? ' ▲' + (-s.delta) + '계단' : '');
     var line = who + ', 내 ' + fmt(il.total) + '엔 ' + s.walletRank + '위' + drop;
-    return s.delta > 0 ? line + ' — 인기 착시' : line;
+    return s.delta > 0 ? line + ' — 순위 하락' : line;
   }
   function illusionResultHtml(il) {
     var w = weekMeta();
@@ -1689,7 +1689,7 @@
       var sUrl = s.slug ? genrankEntityUrl(s.slug) : genrankCategoryUrl();
       shockHtml =
         '<div class="ill-shock-box" id="illusion-shock-box">' +
-          '<p class="ill-shock-head"><span class="ill-tag">최대 착시</span> <a id="illusion-shock-link" class="ill-card-link" href="' + esc(sUrl) + '" target="_blank" rel="noopener">' + esc(s.name) + ' ↗</a></p>' +
+          '<p class="ill-shock-head"><span class="ill-tag">최대 하락</span> <a id="illusion-shock-link" class="ill-card-link" href="' + esc(sUrl) + '" target="_blank" rel="noopener">' + esc(s.name) + ' ↗</a></p>' +
           '<p id="illusion-shock" class="ill-shock num">GenRank ' + s.apiRank + '위 → 내 지갑 ' + s.walletRank + '위 <span class="ill-bigdrop ' + illDeltaClass(s.delta) + ' num">' + esc(illDeltaText(s.delta)) + '</span></p>' +
           '<p id="illusion-shock-sub" class="ill-shock-sub num">남들은 ' + s.apiRank + '위, 내 월 ' + esc(fmt(il.total)) + ' 소비는 ' + s.walletRank + '위 · 1년 ' + esc(signed(s.net)) + ' · 역전폭 = 내 지갑 순위 ' + s.walletRank + ' − GenRank API ' + s.apiRank + ' = +' + s.delta + '계단</p>' +
         '</div>';
@@ -1740,33 +1740,42 @@
     var cil = illusionData(cTotal, result);
     var cs = cil && cil.shock;
     var label = cs
-      ? ('26만: 인기 ' + cs.apiRank + '위 ' + cs.short + ' → 내 지갑 ' + cs.walletRank + '위 ' + illDeltaText(cs.delta))
+      ? ('26만: AI ' + cs.apiRank + '위 ' + cs.short + ' → 내 지갑 ' + cs.walletRank + '위 ' + illDeltaText(cs.delta))
       : '26만 보기';
     chips.innerHTML = '<button id="ill-chip-26" class="ill-chip" type="button" data-illusion-total="' + cTotal + '" aria-pressed="' + (total === cTotal ? 'true' : 'false') + '">' + esc(label) + '</button>';
   }
-  // D13: Hero h1·결론 1줄 — 인기 착시 판독기(GenRank API 종합 순위 ↔ 내 지갑 순위 역전폭)
+  // ── D10: 첫 화면 맨 위 '결론 1줄' — 전월 실적 절벽(선택 카드 × 이번 달 사용액) · 슬라이더를 움직이면 즉시 갱신 ──
   function renderQuickVerdict(result) {
     var el = $('quick-verdict');
     if (!el || !result || !result.best) return;
     var main = $('qv-main');
     var sub = $('qv-sub');
     if (!main || !sub) return;
-    var il = window.__FCC_ILLUSION__;
-    if (!il) return;
+    var ctx = cliffContext(result);
+    if (!ctx) return;
+    var fx = cliffFuseInfo(ctx);
+    var riskSuffix = ' · 실적 방심 위험 <span class="qv-risk num">' + fx.index + '/100</span>';
     var w = weekMeta();
-    var s = il.shock;
-    var rev = il.reversal;
     var h1 = $('hero-title');
-    if (h1) h1.textContent = illusionHeadline(il);
-    var src = '<a id="qv-src" class="finding-src src-anchor" href="' + esc(genrankCategoryUrl()) + '" target="_blank" rel="noopener">출처: GenRank.com API ↗ · ' + esc(w.label) + '</a>';
-    var mainHtml;
-    if (rev && rev.gain > 0) {
-      mainHtml = '최대 역전 — ' + esc(rev.short) + ' ' + rev.apiRank + '위 → 내 지갑 ' + rev.walletRank + '위 ▲' + rev.gain + '계단';
-    } else {
-      mainHtml = '내 월 ' + esc(fmt(il.total)) + '원 — 인기 순위와 내 지갑 순위가 같아요';
+    if (h1) h1.textContent = cliffHeadlineText(ctx);
+    var c = ctx.card;
+    var src = '<a id="qv-src" class="finding-src src-anchor" href="' + esc(genrankCategoryUrl()) + '" target="_blank" rel="noopener">출처: 카드사 공식 약관 · GenRank.com ↗ · ' + esc(w.label) + '</a>';
+    var exclTxt = exclText(ctx);
+    if (ctx.threshold <= 0) {
+      main.innerHTML = '전월 실적 조건 없음 — 이번 달 ' + esc(fmt(ctx.total)) + '이면 1년 <span class="qv-amt num">' + esc(signed(ctx.at.net)) + '</span>' + (ctx.be !== null ? ' · 연회비 본전선 월 ' + esc(fmt(ctx.be)) : '') + riskSuffix;
+      sub.innerHTML = esc(c.name + ' · 연회비 ' + fmt(ctx.at.annualFee) + ' · 전월 실적 문턱 없음') + ' · ' + src;
+      return;
     }
-    main.innerHTML = mainHtml;
-    sub.innerHTML = '내 월 지출 <b id="qv-total" class="num">' + esc(fmt(il.total)) + '</b> · ' + src;
+    var cliffPctTxt = exclTxt
+      ? ('약관 문턱 ' + fmt(ctx.threshold) + ' → ' + exclTxt + ' 실적 제외 → 지금 소비 비율이면 실제 절벽 ' + fmt(ctx.cliffTotal))
+      : ('약관 문턱 ' + fmt(ctx.threshold) + ' · 실적 제외 없음 → 절벽 ' + fmt(ctx.cliffTotal));
+    if (!ctx.met) {
+      main.innerHTML = '이번 달 ' + esc(fmt(ctx.total)) + '이면 1년 <span class="qv-amt num">' + esc(signed(ctx.at.net)) + '</span> (연회비만) — 절벽선 ' + esc(fmt(ctx.cliffTotal)) + '까지 ' + esc(fmt(Math.max(0, ctx.cliffTotal - ctx.total))) + ' 부족' + riskSuffix;
+      sub.innerHTML = esc(c.name + ' · ' + cliffPctTxt) + ' · ' + src;
+    } else {
+      main.innerHTML = '이번 달 ' + esc(fmt(ctx.total)) + '이면 1년 <span class="qv-amt num">' + esc(signed(ctx.at.net)) + '</span> — 절벽선 ' + esc(fmt(ctx.cliffTotal)) + ' 통과 (' + esc(fmt(Math.max(0, ctx.total - ctx.cliffTotal))) + ' 여유)' + riskSuffix;
+      sub.innerHTML = esc(c.name + ' · ' + cliffPctTxt) + ' · ' + src;
+    }
   }
   function bindIllusion() {
     var slider = $('illusion-slider');
@@ -2899,7 +2908,7 @@
     } catch (e) { done(); }
   }
 
-  // ─────────────────────────── D13: 인기 착시 판독기 결과 카드 PNG 저장 (Canvas, 외부 라이브러리 0) ───────────────────────────
+  // ─────────────────────────── D13/D14: AI 순위 vs 내 소비 순위 교차표 카드 PNG 저장 (Canvas, 외부 라이브러리 0) ───────────────────────────
   function todayIso() {
     try {
       var d = new Date();
@@ -2977,13 +2986,13 @@
       ctx.strokeStyle = ink; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.moveTo(72, 118); ctx.lineTo(W - 72, 118); ctx.stroke();
       // 제목
-      label('인기 착시 판독기', 72, 178, 30, 800, ink3);
-      label('남들의 카드 vs 내 지갑 순위', 72, 258, 62, 800, ink);
+      label('AI 순위 vs 내 소비 순위', 72, 178, 30, 800, ink3);
+      label('GenRank AI 순위 vs 내 소비 순위', 72, 258, 58, 800, ink);
       label('GenRank API ' + w.label + ' (' + w.start + ') · 내 월 지출 ' + fmt(il.total) + ' · 최대 역전폭', 72, 304, 24, 600, ink3);
       // 최대 착시 블록
       ctx.fillStyle = paper; ctx.fillRect(72, 340, W - 144, 320);
       ctx.strokeStyle = ink; ctx.lineWidth = 4; ctx.strokeRect(72, 340, W - 144, 320);
-      label('최대 착시', 100, 392, 26, 800, stamp);
+      label('최대 하락', 100, 392, 26, 800, stamp);
       var dwTxt = illDeltaText(s.delta);
       label(dwTxt, 100, 500, 88, 800, s.delta > 0 ? stamp : ink);
       // D13 폴리시: 제목 줄이 인주 도장 '착시'와 겹치지 않게 도장을 8px 오른쪽으로 옮기고 제목 폭을 340px로 줄여 ≥20px 여백 확보
@@ -3001,10 +3010,10 @@
       ctx.beginPath(); ctx.arc(0, 0, 66, 0, Math.PI * 2); ctx.stroke();
       ctx.globalAlpha = .88;
       ctx.textBaseline = 'middle';
-      label('착시', 0, 4, 46, 800, stamp, 'center');
+      label('역전', 0, 4, 46, 800, stamp, 'center');
       ctx.restore();
-      // 인기 착시 TOP 3
-      label('인기 착시 TOP 3 — GenRank 순위가 내 지갑에서 밀린 카드', 72, 728, 26, 800, ink);
+      // 순위 하락 TOP 3
+      label('순위 하락 TOP 3 — GenRank 순위가 내 지갑에서 밀린 카드', 72, 728, 26, 800, ink);
       ctx.strokeStyle = rule; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(72, 746); ctx.lineTo(W - 72, 746); ctx.stroke();
       var drops = il.byApi.filter(function (c) { return c.isTop && c.delta > 0; })
@@ -3040,7 +3049,7 @@
         var url = URL.createObjectURL(blob);
         var a = document.createElement('a');
         a.href = url;
-        a.download = '첫카드-인기착시-판독기-' + (w.label || '') + '.png';
+        a.download = '첫카드-순위교차표-' + (w.label || '') + '.png';
         document.body.appendChild(a);
         a.click();
         a.remove();

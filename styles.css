@@ -876,7 +876,7 @@ h1.reversal-title { font-size: 22px; line-height: 1.22; font-weight: 800; letter
 
 @media (max-width: 760px) {
   .context-line { line-height: 1.25; margin-bottom: 0; }
-  h1.reversal-title { font-size: 22px; line-height: 1.22; letter-spacing: -.025em; }
+  h1.reversal-title { font-size: 19px; line-height: 1.22; letter-spacing: -.025em; }
   .measure-strip { margin: 0 0 1px; padding: 6px 6px; column-gap: 8px; row-gap: 2px; }
   .measure-link { margin: -15px 0; }
   .next-actions-title { font-size: 13px; line-height: 1.1; }
@@ -888,7 +888,7 @@ h1.reversal-title { font-size: 22px; line-height: 1.22; font-weight: 800; letter
 }
 
 @media (min-width: 761px) {
-  h1.reversal-title { font-size: 30px; line-height: 1.22; }
+  h1.reversal-title { font-size: 28px; line-height: 1.22; }
 }
 
 /* ── D10 MAIN: 전월 실적 절벽 시뮬레이터 ─────────────────────────────── */

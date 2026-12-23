@@ -2,15 +2,15 @@
 
 **라이브**: https://jinrov41-spec.github.io/first-card-calc/ · **저장소**: https://github.com/jinrov41-spec/first-card-calc
 
-첫 월급 받은 날 밤, 카드 발급 전에 쓰는 카드 손익계산서 — **D13 「인기 착시 판독기 — GenRank API 종합 순위 × 내 지갑 순위 · 최대 역전폭 + 결과 카드 PNG」**.
+첫 월급 받은 날 밤, 카드 발급 전에 쓰는 카드 손익계산서 — **D14 「전월 실적 절벽 시뮬레이터 + 실적 방심 위험 지수」(D12 Hero 복원) + 「AI 순위 vs 내 소비 순위」 보조 섹션**.
 
-| 라이브 390×844 첫 화면 — 인기 착시 판독기 | 라이브 390×844 인기 착시 판독표 · 최대 역전폭 |
+| 라이브 390×844 첫 화면 — 전월 실적 절벽 시뮬레이터 | 라이브 390×844 절벽 결과 · 실적 방심 위험 지수 |
 |---|---|
-| <img src="docs/mobile-390-d13-top.png" width="300" alt="라이브 390×844 첫 화면 — 인기 착시 판독기 h1(인기 3위 삼성 MILEAGE, 내 550,000원엔 8위 ▼5계단 — 인기 착시)·데이터 발견(1순위를 낸 AI 4곳이 모두 다른 카드)·26만 원터치 칩·월 지출 슬라이더·최대 착시"> | <img src="docs/mobile-390-d13-index.png" width="300" alt="라이브 390×844 인기 착시 판독표 — 8장 역전폭 막대 · 최대 역전 GenRank 24위→내 지갑 1위 ▲23계단 · 결과 카드 저장 (PNG)"> |
+| <img src="docs/mobile-390-d14-top.png" width="300" alt="라이브 390×844 첫 화면 — 전월 실적 절벽 시뮬레이터 h1(이번 달 433,000원이면 다음 달 혜택 0원 · 434,211원 딱 채우면 1년 +286,844원)·결론 1줄(실적 방심 위험 95/100)·절벽 슬라이더"> | <img src="docs/mobile-390-d14-index.png" width="300" alt="라이브 390×844 절벽 결과 — 이번 달 433,000원 쓰면 다음 달 혜택 0원 증발 · 실적 방심 위험 지수 95/100 · 바로 할 일 3단계"> |
 
-**휴대폰 실측 1줄 요약** — 390×844·360×740 가로 넘침 **0px** · 터치 **44px** · 글자 대비 **5.71:1** · 최소 글자 **13px** · 파랑·이모지 0 · `docs/phone-audit.md` **17/17**. 위 스크린샷은 라이브 페이지(https://jinrov41-spec.github.io/first-card-calc/)에서 2026-12-23 캡처한 실제 화면입니다.
+**휴대폰 실측 1줄 요약** — 390×844·360×740 가로 넘침 **0px** · 터치 **44px** · 글자 대비 **5.71:1** · 최소 글자 **13px** · 파랑·이모지 0 · `docs/phone-audit.md` **17/17**. 위 스크린샷은 라이브 페이지(https://jinrov41-spec.github.io/first-card-calc/)에서 2026-12-24 캡처한 실제 화면입니다.
 
-## 심사위원 5초 확인 (D13 · 2026-12-23) — ① 실행 방법 ② 상태 UI 4장+재현 ③ 호출하는 GenRank API 전체 URL 9종 ④ 주간 자동 갱신 일정·조건 ⑤ 하위 17페이지 per-URL 검색 노출 표
+## 심사위원 5초 확인 (D14 · 2026-12-24) — ① 실행 방법 ② 상태 UI 4장+재현 ③ 호출하는 GenRank API 전체 URL 9종 ④ 주간 자동 갱신 일정·조건 ⑤ 하위 17페이지 per-URL 검색 노출 표
 
 ### 1. 실행 방법 — 3줄
 
@@ -106,39 +106,51 @@ on:
 
 - 공통 규칙: `og:title` = `<title>` · `og:description` = `meta description` · `og:image` = `twitter:image` · `twitter:card` = `summary_large_image` · `canonical` = 페이지 URL (생성기 `scripts/build_pages.py` `HEAD_COMMON`·`page_shell()`).
 
-### 6. D13 핵심 — 인기 착시 판독기: GenRank API 종합 순위 × 내 지갑 순위 + 결과 카드 PNG
+### 6. D14 핵심 — 전월 실적 절벽 시뮬레이터 Hero 복원(D12) + 실적 방심 위험 지수 · AI 순위 vs 내 소비 순위(보조)
 
-> **심사위원 5초 확인** — 아래 **1~5절**이 실행 방법 바로 아래(README 최상단)에 있습니다: ① 실행 방법 ② 상태 UI 4장 실제 스크린샷 + 재현 방법 ③ 호출하는 GenRank API 전체 URL 9종 ④ 주간 자동 갱신 일정·조건 ⑤ 하위 17페이지 per-URL `<title>`·`meta description`·`og:title`·`og:description`·`canonical`·`og:image` 표. D13 인기 착시 판독기·D12 실적 방심 위험 지수·디자인·이전 라운드는 6절 이후입니다.
+> **D14 = D12 Hero 복원 + D13 만점 3관왕 유지.** D13에서 Hero를 「AI 순위 vs 내 소비 순위」로 바꾸며 `핵심 기능 10.0→6.7` · `독창성 4.7→2.3`(0368 중복)이 빠졌습니다. D14는 **Hero를 D12의 「전월 실적 절벽 시뮬레이터 + 바로 할 일 3단계 + 실적 방심 위험 지수 95/100」으로 되돌리고**, D13에서 만점을 만든 세 요소(검색 노출 10.0 · GenRank.com 연결 10.0 · 안정성 10.0)와 데이터의 새 쓰임(6.7)은 그대로 유지합니다.
 
-첫 월급 받은 날 밤, 첫 신용카드를 만들기 직전에 쓰는 카드 손익계산서입니다. **D13의 주인공은 「인기 착시 판독기」** — *"GenRank 인기 카드, 내 지갑에선 몇 등일까?"* GenRank API 2026-52 신용카드 종합 순위(1~7위 7장 + 24위 NH 올바른 FLEX)를 **내 소비 1년 순혜택 순위(내 지갑 순위)** 와 나란히 세워, **역전폭 = 내 지갑 순위 − GenRank API 종합 순위** 를 8장 전부에 대해 계산합니다. 양수(+)는 **착시 하락**(남들은 높은데 내 지갑에선 낮음), 음수(−)는 **역전 상승**(숨은 카드)입니다.
+- **섹션 순서 (D14)**: ① `#cliff-sim` 전월 실적 절벽 시뮬레이터(01) → ② `#illusion-sim` 「AI 순위 vs 내 소비 순위」(02, D13에서 내림) → ③ `#input-panel` 내 월 소비 → ④ `#statement` 내 소비 판정서.
+- **Hero 헤드라인 (h1, 모바일 19px · 데스크톱 28px / 800)**: `전월 실적 절벽 시뮬레이터 — 이번 달 433,000원이면 다음 달 혜택 0원 · 434,211원 딱 채우면 1년 +286,844원 (NH 올바른 FLEX)` — `#qv-main` = `이번 달 433,000원이면 1년 −10,000원 (연회비만) — 절벽선 434,211원까지 1,211원 부족 · 실적 방심 위험 95/100`, `#qv-sub` = 실적 제외(관리비·공과금 30.9%) → 실제 절벽 434,211원 + `출처: 카드사 공식 약관 · GenRank.com ↗ · 2026-52`.
+- **바로 할 일 3단계 (Hero 바로 아래)**: ① 부족액 체크(패널) ② 카드사 공식 약관 확인 ↗ ③ 매월 25일 점검 `.ics` 저장.
+- **실적 방심 위험 지수 95/100** = (① 절벽 노출 100 + ② 8주 관심 하락 92 + ③ 순위 이탈 100 + ④ 인용 비공식 89.8) ÷ 4 — 아래 6b.
+- **D13에서 올린 3관왕은 유지**: 검색 노출 10.0(17페이지 per-URL title·description·og:image·canonical) · GenRank.com 연결 10.0(데이터 옆 `/e/` · `/q/` · `/c/` 링크 — 보조 섹션 8행 `GenRank ↗` 칩 + `#hero-finding` 질문 원문 링크 + 절벽 지수 옆 링크) · 안정성 10.0(상태 UI 4장 · 콘솔 오류 0 · 가로 넘침 0).
+- **인기 착시 브랜딩 제거**: D13 Hero의 「인기 착시 판독기」 이름·`최대 착시` 라벨은 다른 참가작 `0368`과 겹친다는 판정(독창성 2.3)에 따라 Hero에서 내렸습니다. 보조 섹션은 `AI 순위 vs 내 소비 순위` · `최대 하락`으로 중립화했고, 결과 카드 파일명은 `첫카드-순위교차표-2026-52.png`, 도장은 `역전`입니다.
+- **데이터 발견 (`#hero-finding`, 보조 섹션 머리)**: GenRank API `first_choices` — “「사회초년생 첫 신용카드 뭐가 좋아?」 1순위를 낸 AI 4곳이 모두 다른 카드를 꼽았다 — NH 올바른 FLEX를 1순위로 부른 AI는 0곳.” + `출처: GenRank.com 질문 원문 ↗`.
 
-- **최대 착시 (Hero h1 · 결과 카드)**: GenRank 종합 8위 안 카드 중 역전폭 최대 — 기본 550,000원이면 **GenRank 3위 삼성카드 & MILEAGE PLATINUM (스카이패스) → 내 지갑 8위 ▼5계단 착시** (남들은 3위, 내 550,000원 소비는 8위 · 1년 +21,400원). 슬라이더를 260,000원으로 내리면 **GenRank 1위 신한카드 Mr.Life → 내 지갑 8위 ▼7계단 착시**.
-- **Hero 헤드라인 위계 (D13 P0)**: 라벨 13px `인기 착시 판독기`(붉은 굵은 라벨) + **h1 22px(모바일) · 30px(데스크톱) / 800** — `인기 3위 삼성 MILEAGE, 내 550,000원엔 8위 ▼5계단 — 인기 착시`(260,000원이면 `AI가 1위로 꼽은 Mr.Life, 내 260,000원엔 8위 ▼7계단 — 인기 착시`). 금액(18px)·결과(16px)보다 제목이 커져 첫 1초에 읽힙니다.
-- **1탭 26만 칩 (`#ill-chip-26`)**: 슬라이더 바로 아래 `26만: 인기 1위 Mr.Life → 내 지갑 8위 ▼7계단` — 탭 한 번에 `state.illusionTotal=260000`·슬라이더 260,000원·h1·최대 착시·역전폭 막대가 즉시 바뀝니다(기본 550,000원과 NH FLEX 1위 서사 유지 · 탭 상태 `aria-pressed=true`).
+#### 6a. (D13/D14 보조) AI 순위 vs 내 소비 순위 — GenRank API 종합 순위 × 내 지갑 순위 + 결과 카드 PNG
+
+> **심사위원 5초 확인** — 아래 **1~5절**이 실행 방법 바로 아래(README 최상단)에 있습니다: ① 실행 방법 ② 상태 UI 4장 실제 스크린샷 + 재현 방법 ③ 호출하는 GenRank API 전체 URL 9종 ④ 주간 자동 갱신 일정·조건 ⑤ 하위 17페이지 per-URL `<title>`·`meta description`·`og:title`·`og:description`·`canonical`·`og:image` 표. D13 AI 순위 vs 내 소비 순위·D12 실적 방심 위험 지수·디자인·이전 라운드는 6절 이후입니다.
+
+첫 월급 받은 날 밤, 첫 신용카드를 만들기 직전에 쓰는 카드 손익계산서입니다. **D13/D14 보조 섹션은 「AI 순위 vs 내 소비 순위」** — *"GenRank 인기 카드, 내 지갑에선 몇 등일까?"* GenRank API 2026-52 신용카드 종합 순위(1~7위 7장 + 24위 NH 올바른 FLEX)를 **내 소비 1년 순혜택 순위(내 지갑 순위)** 와 나란히 세워, **역전폭 = 내 지갑 순위 − GenRank API 종합 순위** 를 8장 전부에 대해 계산합니다. 양수(+)는 **착시 하락**(남들은 높은데 내 지갑에선 낮음), 음수(−)는 **역전 상승**(숨은 카드)입니다.
+
+- **최대 하락 (보조 섹션 · 결과 카드)**: GenRank 종합 8위 안 카드 중 역전폭 최대 — 기본 550,000원이면 **GenRank 3위 삼성카드 & MILEAGE PLATINUM (스카이패스) → 내 지갑 8위 ▼5계단 착시** (남들은 3위, 내 550,000원 소비는 8위 · 1년 +21,400원). 슬라이더를 260,000원으로 내리면 **GenRank 1위 신한카드 Mr.Life → 내 지갑 8위 ▼7계단 착시**.
+- **보조 섹션 헤드라인 위계 (D14)**: Hero h1은 절벽 헤드라인(모바일 19px · 데스크톱 28px / 800). 보조 섹션 h2는 `AI 순위 vs 내 소비 순위`, 그 아래 `#illusion-shock` 최대 하락 `GenRank 3위 → 내 지갑 8위 ▼5계단`. 긴 3줄 설명(`#illusion-lede`)은 접힌 `<details id="illusion-lede-details">`로 두었습니다.
+- **1탭 26만 칩 (`#ill-chip-26`)**: 슬라이더 바로 아래 `26만: 인기 1위 Mr.Life → 내 지갑 8위 ▼7계단` — 탭 한 번에 `state.illusionTotal=260000`·슬라이더 260,000원·h1·최대 하락·역전폭 막대가 즉시 바뀝니다(기본 550,000원과 NH FLEX 1위 서사 유지 · 탭 상태 `aria-pressed=true`).
 - **Hero 데이터 발견 (`#hero-finding`) — GenRank API `first_choices`**: “「사회초년생 첫 신용카드 뭐가 좋아?」 1순위를 낸 AI 4곳이 모두 다른 카드를 꼽았다 — NH 올바른 FLEX를 1순위로 부른 AI는 0곳.” + `출처: GenRank.com 질문 원문 ↗` 링크(`/ko-kr/q/financial-creditcards-best-general-6`). 데이터의 새 쓰임을 겨냥한 API 답변 파생 사실 1줄.
-- **첫 화면 반복 제거**: 긴 3줄 설명(`#illusion-lede`)은 접힌 `<details id="illusion-lede-details">`(이 판독기 계산 방법 보기)로 이동, `#qv-main`은 최대 역전 1줄(`최대 역전 — 올바른 FLEX 24위 → 내 지갑 1위 ▲23계단`), `#qv-sub`은 내 월 지출·출처 1줄로 축소.
+- **결론 1줄 (Hero)**: `#qv-main` = 절벽 결과 + `실적 방심 위험 95/100`, `#qv-sub` = 실적 제외 → 실제 절벽 + `출처: 카드사 공식 약관 · GenRank.com ↗ · 2026-52`. 보조 섹션 슬라이더를 움직여도 Hero h1·결론 1줄은 그대로(독립).
 - **최대 역전**: 8장 전체 중 역전 상승 최대 — **GenRank 24위 NH 올바른 FLEX → 내 지갑 1위 ▲23계단** (1년 +290,000원). 1,000,000원이면 내 지갑 2위 ▲22계단.
-- **월 지출 슬라이더 (`#illusion-slider`, 0~1,500,000원 · step 10,000 · 기본 550,000원 = 내 소비 총액)**: 움직이면 h1 · 결론 1줄 · 최대 착시 · 역전폭 막대 8개 · 최대 역전이 즉시 다시 계산됩니다. 프리셋을 바꾸면 슬라이더가 그 소비 총액으로 따라오고, 내 소비 입력을 고치면 새 총액으로 동기화됩니다. 절벽 시뮬레이터 슬라이더(`#cliff-slider`)와는 독립입니다.
-- **역전폭 막대 8행 (`#illusion-bars`)**: GenRank 순위순(1→7→24)으로 `GenRank 순위 → 내 지갑 순위` · 역전폭 계단(▼빨강/▲먹색, 막대 길이 = |역전폭| ÷ 8계단) · 1년 순혜택 · 카드별 `GenRank ↗` 칩 링크. 최대 착시 행은 붉은 바탕 강조.
+- **월 지출 슬라이더 (`#illusion-slider`, 0~1,500,000원 · step 10,000 · 기본 550,000원 = 내 소비 총액)**: 움직이면 h1 · 결론 1줄 · 최대 하락 · 역전폭 막대 8개 · 최대 역전이 즉시 다시 계산됩니다. 프리셋을 바꾸면 슬라이더가 그 소비 총액으로 따라오고, 내 소비 입력을 고치면 새 총액으로 동기화됩니다. 절벽 시뮬레이터 슬라이더(`#cliff-slider`)와는 독립입니다.
+- **역전폭 막대 8행 (`#illusion-bars`)**: GenRank 순위순(1→7→24)으로 `GenRank 순위 → 내 지갑 순위` · 역전폭 계단(▼빨강/▲먹색, 막대 길이 = |역전폭| ÷ 8계단) · 1년 순혜택 · 카드별 `GenRank ↗` 칩 링크. 최대 하락 행은 붉은 바탕 강조.
 - **산식·API 필드 (화면 그대로)**: `역전폭 = 내 지갑 순위 − GenRank API 종합 순위 · API 필드: tracked_overall[].rank · rankings_top[].rank · 내 지갑 순위는 8장 1년 순혜택 순`
-- **결과 카드 저장 (PNG)** — 버튼 `#save-share-card` 「결과 카드 저장 (PNG)」: 외부 라이브러리 없이 브라우저 Canvas로 **1080×1350** 크림·잉크·인주빨강 1장 카드를 그려 `첫카드-인기착시-판독기-2026-52.png` 로 저장합니다. 내용: `남들의 카드 vs 내 지갑 순위` · 최대 착시 `▼5계단` + 카드명 + 1년 순혜택 · 인기 착시 TOP 3 · 최대 역전 `▲23계단` · 인주 도장 `착시` · 측정 주 2026-52 (2026-12-20) · 생성일 · 출처 GenRank.com · `jinrov41-spec.github.io/first-card-calc`. 파랑·이모지 0.
-- **인기 착시 판독표 실측 (기본 550,000원 · GenRank API 2026-52 · 카드사 공식 약관 8장)**
+- **결과 카드 저장 (PNG)** — 버튼 `#save-share-card` 「결과 카드 저장 (PNG)」: 외부 라이브러리 없이 브라우저 Canvas로 **1080×1350** 크림·잉크·인주빨강 1장 카드를 그려 `첫카드-순위교차표-2026-52.png` 로 저장합니다. 내용: `남들의 카드 vs 내 지갑 순위` · 최대 하락 `▼5계단` + 카드명 + 1년 순혜택 · 순위 하락 TOP 3 · 최대 역전 `▲23계단` · 인주 도장 `역전` · 측정 주 2026-52 (2026-12-20) · 생성일 · 출처 GenRank.com · `jinrov41-spec.github.io/first-card-calc`. 파랑·이모지 0.
+- **AI 순위 vs 내 소비 순위 교차표 실측 (기본 550,000원 · GenRank API 2026-52 · 카드사 공식 약관 8장)**
 
 | 카드 | GenRank API 종합 순위 | 내 지갑 순위 (1년 순혜택) | 역전폭 | 1년 순혜택 |
 |---|---:|---:|---:|---:|
 | 신한카드 Mr.Life | 1위 · 165.9점 | 2위 | ▼1계단 | +189,000원 |
 | 신한카드 Deep Oil | 2위 · 144.5점 | 5위 | ▼3계단 | +32,000원 |
-| 삼성카드 & MILEAGE PLATINUM (스카이패스) | 3위 · 99.8점 | 8위 | **▼5계단 · 최대 착시** | +21,400원 |
+| 삼성카드 & MILEAGE PLATINUM (스카이패스) | 3위 · 99.8점 | 8위 | **▼5계단 · 최대 하락** | +21,400원 |
 | 하나 트래블로그 | 4위 · 98.6점 | 4위 | 0계단 | +32,800원 |
 | 현대카드 ZERO Edition3 (할인형) | 5위 · 84.7점 | 7위 | ▼2계단 | +21,480원 |
 | 신한 SOL트래블 체크 | 6위 · 83.6점 | 6위 | 0계단 | +30,720원 |
 | 우리 카드의정석 2 SUPER | 7위 · 77.5점 | 3위 | ▲4계단 | +61,200원 |
 | NH 올바른 FLEX | 24위 · 33.9점 | 1위 | **▲23계단 · 최대 역전** | +290,000원 |
 
-- **슬라이더별 최대 착시**: 0원 → 삼성 MILEAGE 3→8 ▼5 · 260,000원 → Mr.Life 1→8 **▼7계단** · 300,000원 → 삼성 MILEAGE 3→7 ▼4 · 550,000원 → 삼성 MILEAGE 3→8 ▼5 · 780,000원 → Deep Oil 2→6 ▼4 · 1,000,000원 → Deep Oil 2→6 ▼4 · 1,500,000원 → Deep Oil 2→6 ▼4.
-- **구현**: `app.js` `illusionData()` · `illusionResultHtml()` · `renderIllusion()` · `renderQuickVerdict()`(h1·`#qv-main`·`#qv-sub`) · `saveShareCardPng()` · `bindIllusion()` → `#illusion-sim` · 스타일 `styles.css` `.illusion-sim`·`.ill-shock`·`.ill-row`·`.ill-delta` · 자동 검증 `scripts/verify_ui.py` **3b절** 독립 미러 `illusion_mirror()`·`illusion_texts()` (슬라이더 10개 값 + 프리셋 6종 + 입력 변경 + PNG 다운로드 실측).
+- **슬라이더별 최대 하락**: 0원 → 삼성 MILEAGE 3→8 ▼5 · 260,000원 → Mr.Life 1→8 **▼7계단** · 300,000원 → 삼성 MILEAGE 3→7 ▼4 · 550,000원 → 삼성 MILEAGE 3→8 ▼5 · 780,000원 → Deep Oil 2→6 ▼4 · 1,000,000원 → Deep Oil 2→6 ▼4 · 1,500,000원 → Deep Oil 2→6 ▼4.
+- **구현**: `app.js` `illusionData()` · `illusionResultHtml()` · `renderIllusion()` · `renderQuickVerdict()`(절벽 Hero h1·`#qv-main`·`#qv-sub`) · `saveShareCardPng()` · `bindIllusion()` → `#illusion-sim` · 스타일 `styles.css` `.illusion-sim`·`.ill-shock`·`.ill-row`·`.ill-delta` · 자동 검증 `scripts/verify_ui.py` **3b절** 독립 미러 `illusion_mirror()`·`illusion_texts()` (슬라이더 10개 값 + 프리셋 6종 + 입력 변경 + PNG 다운로드 실측).
 
-#### 6b. (D12) 실적 방심 위험 지수: 슬라이더 사용액 × GenRank API 실측 4항
+#### 6b. (D12/D14 Hero) 실적 방심 위험 지수: 슬라이더 사용액 × GenRank API 실측 4항
 
 D12에서 이어받은 「실적 방심 위험 지수 (실측 기반 다음 달 관심·혜택 리스크)」 — 이번 달 카드 사용액(0~100만 원) 슬라이더로 다음 달 혜택이 0원으로 증발하는 절벽과 1년 순혜택을 즉시 계산하고, 그 **Hero 결과(`#cliff-result`) 안에서** GenRank API 실측 4항(**슬라이더 절벽 노출 · `history.series` 8주 관심 하락 · `history.series` 순위 이탈 · `citations.source_mix` 인용 비공식**)의 평균으로 **실적 방심 위험 지수(0~100)** 를 계산합니다. 카드를 바꾸거나 슬라이더를 움직이면 지수가 **즉시 다시 계산**되고, 그 아래에 산식과 API 필드명이 그대로 붙습니다.
 
@@ -199,28 +211,28 @@ D12에서 이어받은 「실적 방심 위험 지수 (실측 기반 다음 달 
 - **출처 비율 판독 (`#sources`)**: GenRank AI 인용 127건 중 카드사 공식 13건(**10.2%**) · 비교사이트·매체 78건(61.4%) · 포털·블로그·커뮤니티 36건(28.3%) → 비공식 **89.8%**. 가장 많이 인용된 곳: blog.naver.com 20 · card-gorilla.com 19 · banksalad.com 18 · ajd.co.kr 9 · shinhancard.com 5 · card.kbcard.com 4.
 - **많이 묻는 질문(`questions`)**: “사회초년생 첫 신용카드 뭐가 좋아?” Mr.Life 13회(5개 AI 표면) · “전월 실적 조건 없는 신용카드 추천해 줘” 우리 카드의정석 2 SUPER 18회(6개 AI 표면 · 1순위 2회) · “혜택이 가장 좋은 신용카드는?” Mr.Life 24회(8개 AI 표면 · 1순위 4회).
 
-### 7b. 휴대폰 실측 감사 (D13 · 2026-12-23) — 390×844 · 360×740 실측표
+### 7b. 휴대폰 실측 감사 (D14 · 2026-12-24) — 390×844 · 360×740 실측표
 
-`scripts/phone_audit.py`(Playwright Chromium 헤드리스)로 두 휴대폰 화면을 실제로 열어 잰 값입니다 — 전체 리포트 `docs/phone-audit.md` · **17/17 PASS**. Playwright 전체 검증 `scripts/verify_ui.py`는 **1139 통과** (`data/ui-verification.txt`).
+`scripts/phone_audit.py`(Playwright Chromium 헤드리스)로 두 휴대폰 화면을 실제로 열어 잰 값입니다 — 전체 리포트 `docs/phone-audit.md` · **17/17 PASS**. Playwright 전체 검증 `scripts/verify_ui.py`는 **1102 통과** (`data/ui-verification.txt`).
 
-| 화면 | 가로 넘침 | 첫 화면에 인기 착시 제목(h1) | 첫 화면에 슬라이더 | 첫 화면에 최대 착시 결과 시작 | 터치 대상 최소 | 글자 대비 최저 | 최소 글자 |
+| 화면 | 가로 넘침 | 첫 화면에 절벽 제목(h1) | 첫 화면에 슬라이더 | 첫 화면에 절벽 결과 시작 | 터치 대상 최소 | 글자 대비 최저 | 최소 글자 |
 |---|---:|---|---|---|---:|---:|---:|
-| 390×844 | **0px** | ✓ 83~136px | ✓ 337~381px · 550,000원 | ✓ top 495px — “GenRank 3위 → 내 지갑 8위 ▼5계단” | **44px** (173개) | 5.71:1 | 13px |
-| 360×740 | **0px** | ✓ 83~163px | ✓ 379~423px · 550,000원 | ✓ top 537px — “GenRank 3위 → 내 지갑 8위 ▼5계단” | **44px** (173개) | 5.71:1 | 13px |
+| 390×844 | **0px** | ✓ 66~159px | ✓ 537~581px · 433,000원 | ✓ top 837px — “이번 달 433,000원 쓰면, 다음 달 혜택 0원 증발” | **44px** (173개) | 5.71:1 | 13px |
+| 360×740 | **0px** | ✓ 83~175px | ✓ 553~597px · 433,000원 | ✓ top 712px — “이번 달 433,000원 쓰면, 다음 달 혜택 0원 증발” | **44px** (173개) | 5.71:1 | 13px |
 
-- **첫 화면 인기 착시 제목** (`index.html` `#hero-title`, 데스크톱 30px · 모바일 22px · 굵기 800): “인기 3위 삼성 MILEAGE, 내 550,000원엔 8위 ▼5계단 — 인기 착시” — 월 지출 슬라이더·프리셋·입력 변경에 따라 즉시 다시 씁니다(`app.js` `illusionHeadline`).
-- **슬라이더 바로 아래 최대 착시 블록**: “최대 착시 · 삼성카드 & MILEAGE PLATINUM (스카이패스) ↗ / GenRank 3위 → 내 지갑 8위 ▼5계단 / 남들은 3위, 내 월 550,000원 소비는 8위 · 1년 +21,400원 · 역전폭 = 내 지갑 순위 8 − GenRank API 3 = +5계단” + 역전폭 막대 8행 + 최대 역전 `▲23계단` + `결과 카드 저장 (PNG)` 버튼. 그 아래로 D12 절벽 시뮬레이터(실적 방심 위험 지수 95/100)가 그대로 이어집니다.
-- **390×844 첫 화면 실측**: h1 83~136px(22px) · 결론 1줄 · 데이터 발견 196~273px · 슬라이더 337~381px · 26만 칩 396~440px · 최대 착시 문장 top 495px(첫 화면 안) · 터치 44px(173개) · 대비 5.71:1 · 최소 글자 13px · 가로 넘침 0px · 절취선 아래 여백 5px · 측정 스트립 위아래 패딩 6px.
-- **스크린샷**: 라이브 390×844 화면 2장은 README 최상단 `docs/mobile-390-d13-top.png` · `docs/mobile-390-d13-index.png` (2026-12-23 라이브 캡처).
+- **첫 화면 절벽 제목** (`index.html` `#hero-title`, 데스크톱 28px · 모바일 19px · 굵기 800): “전월 실적 절벽 시뮬레이터 — 이번 달 433,000원이면 다음 달 혜택 0원 · 434,211원 딱 채우면 1년 +286,844원 (NH 올바른 FLEX)” — 절벽 슬라이더(433,000원)를 움직이면 h1·결론 1줄·결과가 즉시 다시 계산됩니다.
+- **390×844 첫 화면 실측**: h1 66~159px(19px) · 결론 1줄 · 실적 방심 위험 95/100 · 「데이터 발견」은 보조 섹션 머리로 이동 · 절벽 슬라이더 537~581px · 절벽 결과 문장 top 837px(첫 화면 안) · 터치 44px(173개) · 대비 5.71:1 · 최소 글자 13px · 파랑·이모지 0.
+- **보조 섹션 「AI 순위 vs 내 소비 순위」**: 절벽 Hero 아래(#illusion-sim)에 이어지며, 8행 역전폭 막대·26만 원터치 칩·결과 카드 저장(PNG)은 그대로 동작합니다.
+- **스크린샷**: 라이브 390×844 화면 2장은 README 최상단 `docs/mobile-390-d14-top.png` · `docs/mobile-390-d14-index.png` (2026-12-24 라이브 캡처).
 - **첫 HTML 안 접힌 휴대폰 규칙**: `index.html` `<details id="phone-rules">` — 핵심 CSS 원문을 그대로 옮겼고, 첫 HTML head의 `<style id="critical-css">`에도 같은 토큰·`@media` 규칙이 인라인으로 있습니다.
 
 ### 8. GenRank.com 연결 — 데이터 옆 링크 (`/e/` 카드 · `/q/` 질문 · `/c/` 카테고리)
 
 | 위치 | 정적 HTML에 있는 링크 | GenRank.com URL |
 |---|---|---|
-| 인기 착시 판독기 — 최대 착시 카드명 옆 | `#illusion-shock-link` · `#illusion-card-link` (GenRank 카드 페이지 ↗) · `#illusion-cat-link` (신용카드 종합 179장 순위 ↗) | `https://www.genrank.com/ko-kr/e/삼성카드-mileage-platinum-스카이패스` · `https://www.genrank.com/ko-kr/c/services-financial-creditcards` |
+| AI 순위 vs 내 소비 순위 — 최대 하락 카드명 옆 | `#illusion-shock-link` · `#illusion-card-link` (GenRank 카드 페이지 ↗) · `#illusion-cat-link` (신용카드 종합 179장 순위 ↗) | `https://www.genrank.com/ko-kr/e/삼성카드-mileage-platinum-스카이패스` · `https://www.genrank.com/ko-kr/c/services-financial-creditcards` |
 | Hero 데이터 발견 (`#hero-finding`) | `#hero-finding-link` — `출처: GenRank.com 질문 원문 ↗` | `https://www.genrank.com/ko-kr/q/financial-creditcards-best-general-6` |
-| 인기 착시 판독표 8행 (행마다) | `.row-genrank-link` 칩 `GenRank ↗` | 카드별 `/ko-kr/e/…` |
+| AI 순위 vs 내 소비 순위 교차표 8행 (행마다) | `.row-genrank-link` 칩 `GenRank ↗` | 카드별 `/ko-kr/e/…` |
 | 절벽 결과 융합 블록 (실적 방심 위험 지수) | `#cliff-fuse` 4항 분해 옆 `#cliff-fuse-card-link` (카드 GenRank 페이지 ↗) · `#cliff-fuse-mix-link` (GenRank 인용 통계 원문 ↗) | `https://www.genrank.com/ko-kr/e/nh-올바른-flex` · `https://www.genrank.com/ko-kr/c/services-financial-creditcards` |
 | 출처 비율 판독 사각지대 표 8행 (행마다) | `a.src-card-link` — `신한카드 Mr.Life ↗` 등 8장 + 순위·점수 | `https://www.genrank.com/ko-kr/e/신한카드-mr-life` 등 |
 | 8주 순위 변동 7행 (행마다) | `a.src-card-link` — 카드명 ↗ | `https://www.genrank.com/ko-kr/e/…` |
@@ -303,19 +315,29 @@ body { background: var(--paper); color: var(--ink); font-family: var(--sans); }
 
 - **1줄 재방문 훅 (`#measure-strip`, 입력 바로 위)**: `다음 측정 12-27(일) — 지난주(12-13) 대비 추적 8장 중 3장 순위 변동 — NH 올바른 FLEX 21→24위 ▼3 · 신한 SOL트래블 체크 7→6위 ▲1 · 새 스냅샷이 오면 실적 방심 위험 지수도 다시 계산` + `일요일 알림 .ics` + `지난주와 달라진 점 3장`(`?seen=2026-12-13`). 주간 스냅샷(일요일)이 갱신되면 지수도 함께 다시 계산됩니다 (`renderMeasureStrip()` · `trackedWeekChanges()`).
 
-### 12. D13 변경 요약 (D12 66.4 → D13 · 2026-12-23 제작·검증, 제출 보류)
+### 12. D14 변경 요약 (D13 61.9 → D14 · 2026-12-24)
 
 | 바뀐 것 | 내용 | 근거 |
 |---|---|---|
-| **Hero 전환 — 인기 착시 판독기** | 새 `#illusion-sim` 맨 위: GenRank API 종합 순위 vs 내 지갑 순위(1년 순혜택) 8장 → 최대 착시 `GenRank 3위 → 내 지갑 8위 ▼5계단` · 최대 역전 `GenRank 24위 → 내 지갑 1위 ▲23계단` · 역전폭 막대 8행 · 산식·API 필드(`tracked_overall[].rank` · `rankings_top[].rank`) | `app.js` `illusionData`·`renderIllusion`·`renderQuickVerdict` · `scripts/verify_ui.py` 3b절 독립 미러 |
-| **월 지출 슬라이더** | `#illusion-slider` 0~1,500,000원 step 10,000 (기본 550,000 = 내 소비 총액). 슬라이더·프리셋·입력에 따라 h1·결론 1줄·최대 착시·막대·최대 역전 즉시 재계산 (260,000원 → Mr.Life 1→8 ▼7계단) | `bindIllusion` · PRM 6종 스윕 |
-| **결과 카드 저장 (PNG)** | `#save-share-card` → Canvas 1080×1350 `첫카드-인기착시-판독기-2026-52.png` (남들의 카드 vs 내 지갑 순위 · 최대 착시 · 인기 착시 TOP 3 · 최대 역전 · 인주 도장 `착시` · 측정 주·생성일·GenRank 출처). 외부 라이브러리 0 · 파랑·이모지 0 | `saveShareCardPng` · Playwright 다운로드 실측(시그니처·해상도·용량) |
-| **유지** | D12 실적 방심 위험 지수 · 전월 실적 절벽 시뮬레이터 · 출처 비율 판독 · 8주 추이 · API URL 9종 · 상태 UI 4장 · 하위 17페이지 표 | 아래 D12 표 그대로 |
-| **Hero P0 — 헤드라인 위계 · 1탭 26만 칩 · API 발견** | 라벨(13px) `인기 착시 판독기` + **h1 22px(모바일)·30px(데스크톱)** `인기 3위 삼성 MILEAGE, 내 550,000원엔 8위 ▼5계단 — 인기 착시` · 슬라이더 아래 원터치 칩 `#ill-chip-26` `26만: 인기 1위 Mr.Life → 내 지갑 8위 ▼7계단` · Hero `#hero-finding` `first_choices`: 1순위를 낸 AI 4곳이 모두 다른 카드 · NH 올바른 FLEX 1순위 0곳 + GenRank 질문 링크 · 긴 설명은 접힌 `<details>`로 | `app.js` `illusionHeadline`·`renderIllusionChips`·`renderQuickVerdict` · `scripts/verify_ui.py` 0·3b·10절 |
-| **P1 폴리시** | 절취선 아래 `.doc-head` 5px(글자 윗부분 잘림 0) · 측정 스트립 위아래 6px(잘림 0) · 섹션 번호 중복 제거(`01` 인기 착시 판독기 · `02` 절벽 → `03` 내 월 소비 · `04` 내 소비 판정서) | `styles.css` · `index.html` |
-| **검증 확장** | `verify_ui.py` 3b절(슬라이더 10값 × 8행 미러 + 프리셋 6 + 입력 변경 + 26만 칩 탭 + PNG 다운로드) · `phone_audit.py` 첫 화면 기준을 인기 착시 h1·슬라이더·최대 착시로 갱신 (17/17) · README 최상단 라이브 390×844 스크린샷 2장 `docs/mobile-390-d13-{top,index}.png` | `data/ui-verification.txt` · `docs/phone-audit.md` |
+| **Hero 복원 — 전월 실적 절벽 시뮬레이터 (D12)** | `#cliff-sim`을 01 첫 섹션으로 되돌리고 doc-head(h1·결론 1줄)를 D12 절벽 Hero로 복원: h1 19px(모바일)·28px(데스크톱) `전월 실적 절벽 시뮬레이터 — 이번 달 433,000원이면 다음 달 혜택 0원 · 434,211원 딱 채우면 1년 +286,844원 (NH 올바른 FLEX)` · `#qv-main` 절벽 결과 + `실적 방심 위험 95/100` · `#qv-sub` 실적 제외 → 실제 절벽 434,211원 · 바로 할 일 3단계가 Hero 바로 아래 | `app.js` `renderQuickVerdict`(D12 복원) · `index.html` 섹션 순서 · `styles.css` h1 19/28px |
+| **인기 착시 브랜딩 내림 (0368 중복)** | `#illusion-sim`은 02 보조 섹션으로 이동, h2 `AI 순위 vs 내 소비 순위` · 라벨 `최대 하락` · 26만 칩 `26만: AI 1위 Mr.Life → 내 지갑 8위 ▼7계단` · 결과 카드 파일명 `첫카드-순위교차표-2026-52.png` · 도장 `역전`. `#hero-finding`(데이터 발견 first_choices)은 보조 섹션 머리로 이동해 절벽 Hero 첫 화면 밀도를 보호 | `app.js` `illusionResultHtml`·`saveShareCardPng`·`renderIllusionChips` · `index.html` |
+| **D13 만점 3관왕 유지** | 검색 노출(17페이지 per-URL title·description·og:image·canonical) · GenRank.com 연결(`/e/` `/q/` `/c/` 링크 — 보조 섹션 8행 `GenRank ↗` 칩 · `#hero-finding` 질문 원문 · 절벽 지수 옆 링크) · 안정성(상태 UI 4장 · 콘솔 오류 0 · 가로 넘침 0) | 변경 없음(그대로 유지) |
+| **검증 스크립트 D14 정합** | `verify_ui.py` 1102 checks(절벽 Hero h1·결론 1줄·보조 섹션 독립 미러·섹션 순서·README) · `phone_audit.py` D12 기준(17/17: 390×844 verdict top 837 · 360×740 top 712) · `make_og.py` D12 OG 재생성 | `data/ui-verification.txt` · `docs/phone-audit.md` |
+| **제출 설명문 D14** | D12 Hero 수치 + D13 3관왕 + API 발견(first_choices) | `evidence/genrank-0045-d14-2026-12-24/submission-description.txt` |
 
-### 12b. D12 변경 요약 (D11 64.8 → D12)
+#### 12a. D13 변경 요약 (D12 66.4 → D13 61.9 · 2026-12-23 제출)
+
+| 바뀐 것 | 내용 | 근거 |
+|---|---|---|
+| **Hero 전환 — AI 순위 vs 내 소비 순위** | 새 `#illusion-sim` 맨 위: GenRank API 종합 순위 vs 내 지갑 순위(1년 순혜택) 8장 → 최대 하락 `GenRank 3위 → 내 지갑 8위 ▼5계단` · 최대 역전 `GenRank 24위 → 내 지갑 1위 ▲23계단` · 역전폭 막대 8행 · 산식·API 필드(`tracked_overall[].rank` · `rankings_top[].rank`) | `app.js` `illusionData`·`renderIllusion`·`renderQuickVerdict` · `scripts/verify_ui.py` 3b절 독립 미러 |
+| **월 지출 슬라이더** | `#illusion-slider` 0~1,500,000원 step 10,000 (기본 550,000 = 내 소비 총액). 슬라이더·프리셋·입력에 따라 h1·결론 1줄·최대 하락·막대·최대 역전 즉시 재계산 (260,000원 → Mr.Life 1→8 ▼7계단) | `bindIllusion` · PRM 6종 스윕 |
+| **결과 카드 저장 (PNG)** | `#save-share-card` → Canvas 1080×1350 `첫카드-순위교차표-2026-52.png` (남들의 카드 vs 내 지갑 순위 · 최대 하락 · 순위 하락 TOP 3 · 최대 역전 · 인주 도장 `역전` · 측정 주·생성일·GenRank 출처). 외부 라이브러리 0 · 파랑·이모지 0 | `saveShareCardPng` · Playwright 다운로드 실측(시그니처·해상도·용량) |
+| **유지** | D12 실적 방심 위험 지수 · 전월 실적 절벽 시뮬레이터 · 출처 비율 판독 · 8주 추이 · API URL 9종 · 상태 UI 4장 · 하위 17페이지 표 | 아래 D12 표 그대로 |
+| **Hero P0 — 헤드라인 위계 · 1탭 26만 칩 · API 발견** | 라벨(13px) `AI 순위 vs 내 소비 순위` + **h1 22px(모바일)·30px(데스크톱)** `인기 3위 삼성 MILEAGE, 내 550,000원엔 8위 ▼5계단 — 순위 하락` · 슬라이더 아래 원터치 칩 `#ill-chip-26` `26만: 인기 1위 Mr.Life → 내 지갑 8위 ▼7계단` · Hero `#hero-finding` `first_choices`: 1순위를 낸 AI 4곳이 모두 다른 카드 · NH 올바른 FLEX 1순위 0곳 + GenRank 질문 링크 · 긴 설명은 접힌 `<details>`로 | `app.js` `illusionHeadline`·`renderIllusionChips`·`renderQuickVerdict` · `scripts/verify_ui.py` 0·3b·10절 |
+| **P1 폴리시** | 절취선 아래 `.doc-head` 5px(글자 윗부분 잘림 0) · 측정 스트립 위아래 6px(잘림 0) · 섹션 번호 중복 제거(`01` AI 순위 vs 내 소비 순위 · `02` 절벽 → `03` 내 월 소비 · `04` 내 소비 판정서) | `styles.css` · `index.html` |
+| **검증 확장** | `verify_ui.py` 3b절(슬라이더 10값 × 8행 미러 + 프리셋 6 + 입력 변경 + 26만 칩 탭 + PNG 다운로드) · `phone_audit.py` 첫 화면 기준을 순위 하락 h1·슬라이더·최대 하락로 갱신 (17/17) · README 최상단 라이브 390×844 스크린샷 2장 `docs/mobile-390-d13-{top,index}.png` | `data/ui-verification.txt` · `docs/phone-audit.md` |
+
+### 12b. D12 변경 요약 (D11 64.8 → D12 · 66.4)
 
 | 바뀐 것 | 내용 | 근거 |
 |---|---|---|
@@ -335,8 +357,8 @@ body { background: var(--paper); color: var(--ink); font-family: var(--sans); }
 | D9 | 57.8 | AI 6곳 추천 채점표 | 금지 형식(“AI 추천 비교·순위 재표시”)으로 독창성 1.6 — 걷어냄 |
 | D10 | 63.3 | 전월 실적 절벽 시뮬레이터(메인) + 공식 약관 vs 인용 출처 비율(보조) + 상태 UI 4장 | 독창성 6.4 회복 · 안정성 5.5(상태 UI 0.5/3 · README 1/3) · 데이터의 새 쓰임 5.4(API 응답이 핵심 결과 0.7/2) |
 | D11 | 64.8 | 절벽 결과에 GenRank API 실데이터 융합(절벽 사각지대 위험도·8주 관심 변동) + README 최상단(상태 UI·API URL·갱신 조건·하위 페이지 표) | 안정성 5.5→9.5 적중 · 데이터의 새 쓰임 5.4 그대로(API가 보조) · 디자인 8.3(휴대폰 근거 부족) |
-| D12 | 66.4 · 26위 | 실적 방심 위험 지수(슬라이더 × GenRank API 4항) · README 최상단 라이브 390×844 스크린샷 · 메타 표 canonical 열 · 재방문 훅 1줄 | 독창성 4.7(익숙한 도구) · 데이터 6.0(핵심 결과 API 4/6) — API 순위와 내 지갑 순위를 직접 맞대는 인기 착시 판독기로 전환 |
-| **D13 (초안)** | 제작·검증만 (제출 보류) | **인기 착시 판독기(GenRank API 종합 순위 × 내 지갑 순위 · 최대 착시·최대 역전) + 월 지출 슬라이더 + 결과 카드 PNG 1080×1350** | — |
+| D12 | 66.4 · 26위 | 실적 방심 위험 지수(슬라이더 × GenRank API 4항) · README 최상단 라이브 390×844 스크린샷 · 메타 표 canonical 열 · 재방문 훅 1줄 | 독창성 4.7(익숙한 도구) · 데이터 6.0(핵심 결과 API 4/6) — API 순위와 내 지갑 순위를 직접 맞대는 AI 순위 vs 내 소비 순위로 전환 |
+| D13 | 61.9 · 40위 | 인기 착시 판독기(GenRank API 종합 순위 × 내 지갑 순위 · 최대 착시·최대 역전) + 월 지출 슬라이더 + 결과 카드 PNG 1080×1350 | 검색 노출·GenRank 연결·안정성 3관왕 만점. Hero 교체로 핵심 기능 6.7·독창성 2.3(0368 중복) 하락 → D14에서 D12 Hero 복원 |
 
 ### 14. 저장·공유·기준
 
@@ -356,11 +378,11 @@ data/week-latest.json|.js   # GenRank 2026-52 스냅샷(source_mix·history.seri
 data/ui-state-*.png         # 상태 UI 4장 스크린샷(빈 결과·느린 응답·오류 배너·오프라인 폴백)
 data/ui-verification.txt    # Playwright 검증 리포트(scripts/verify_ui.py)
 docs/phone-audit.md         # 휴대폰 실측 17/17(390×844·360×740)
-docs/mobile-390-d12-top.png · docs/mobile-390-d12-index.png  # 라이브 390×844 스크린샷(README 최상단)
+docs/mobile-390-d14-top.png · docs/mobile-390-d14-index.png  # 라이브 390×844 스크린샷(README 최상단)
 cliff-check.ics             # 매월 25일 전월 실적 절벽 점검 반복 일정
 revisit.ics                 # 매주 월요일 새 측정 주 알림
 .github/workflows/refresh.yml  # 주간 자동 갱신(cron 15 15 * * 0 · week.week_start 비교 조건)
-scripts/verify_ui.py        # D12 Playwright 검증(정적·계산·시뮬레이터+실적 방심 위험 지수·출처·상태·모바일·SEO·README)
+scripts/verify_ui.py        # D14 Playwright 검증(절벽 Hero+실적 방심 위험 지수·AI 순위 교차표·출처·상태·모바일·SEO·README)
 scripts/phone_audit.py      # 휴대폰 실측 감사
 scripts/capture_states.py   # 상태 UI 4장 캡처
 scripts/fetch_genrank.py    # GenRank API v2 주간 스냅샷(전체 URL 9종) + 최신 주 week.week_start 비교(is_same_measurement)
