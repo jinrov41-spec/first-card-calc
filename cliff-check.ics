@@ -1,0 +1,20 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//first-card-calc//cliff-check-monthly//KO
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:first-card-calc-cliff-monthly@jinrov41-spec.github.io
+DTSTAMP:20261223T000000Z
+DTSTART;TZID=Asia/Seoul:20261225T090000
+DTEND;TZID=Asia/Seoul:20261225T091500
+RRULE:FREQ=MONTHLY;BYMONTHDAY=25
+SUMMARY:전월 실적 절벽 점검 — 이번 달 카드 사용액 확인
+DESCRIPTION:이번 달 카드 사용액이 전월 실적 절벽(30만~47만 원)을 넘었는지 확인하세요. 1원이라도 밑돌면 다음 달 혜택이 0원으로 증발합니다: https://jinrov41-spec.github.io/first-card-calc/
+URL:https://jinrov41-spec.github.io/first-card-calc/
+BEGIN:VALARM
+TRIGGER:-PT15M
+ACTION:DISPLAY
+DESCRIPTION:전월 실적 절벽 점검 — 이번 달 카드 사용액 확인
+END:VALARM
+END:VEVENT
+END:VCALENDAR
