@@ -127,7 +127,7 @@ h1 { font-size: 20px; line-height: 1.25; font-weight: 700; letter-spacing: -.01e
 
 /* ── 첫 화면 맨 위 '결론 1줄' — 결과를 설명·입력보다 먼저 ──────── */
 .quick-verdict {
-  margin-top: 2px; padding: 2px 6px 2px 8px; border-left: 3px solid var(--stamp); background: var(--stamp-wash);
+  margin-top: 2px; padding: 3px 6px 4px 8px; border-left: 3px solid var(--stamp); background: var(--stamp-wash);
   display: flex; flex-direction: column; gap: 0;
 }
 .qv-badge { display: none; }
@@ -836,7 +836,8 @@ h2 { font-size: 16px; font-weight: 700; letter-spacing: -.01em; line-height: 1.3
   .presets { gap: 2px; }
   .doc-body { gap: 1px; }
   .hero-role, .hero-sub, .hero-line, .hero-api-pair { line-height: 1.1; }
-  .quick-verdict { margin-top: 1px; padding-top: 0; padding-bottom: 0; }
+  /* D13 폴리시: 결론 1줄 상자를 아래 가로 접힘선·테두리에서 떼어내 글자가 테두리에 닿지 않게 (위 4px · 아래 6px) */
+  .quick-verdict { margin-top: 1px; padding-top: 4px; padding-bottom: 6px; }
   .quick-verdict .qv-main { line-height: 1.1; }
   .quick-verdict .qv-sub { line-height: 1.2; }
   .hero-name-link { margin: -8px 0; }

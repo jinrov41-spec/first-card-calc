@@ -2963,13 +2963,14 @@
       label('최대 착시', 100, 392, 26, 800, stamp);
       var dwTxt = illDeltaText(s.delta);
       label(dwTxt, 100, 500, 88, 800, s.delta > 0 ? stamp : ink);
-      label('GenRank ' + s.apiRank + '위 → 내 지갑 ' + s.walletRank + '위', 468, 420, 32, 800, ink);
-      wrap(s.name, 468, 458, 330, 32, 26, 800, ink);
+      // D13 폴리시: 제목 줄이 인주 도장 '착시'와 겹치지 않게 도장을 8px 오른쪽으로 옮기고 제목 폭을 340px로 줄여 ≥20px 여백 확보
+      fitLabel('GenRank ' + s.apiRank + '위 → 내 지갑 ' + s.walletRank + '위', 452, 420, 340, 32, 800, ink, 'left', 24);
+      wrap(s.name, 452, 458, 330, 32, 26, 800, ink);
       wrap('남들은 ' + s.apiRank + '위, 내 ' + fmt(il.total) + ' 소비는 ' + s.walletRank + '위 · 1년 ' + signed(s.net), 100, 574, 760, 32, 24, 600, ink2);
       label('역전폭 = 내 지갑 순위 ' + s.walletRank + ' − GenRank API ' + s.apiRank + ' = +' + s.delta + '계단', 100, 636, 22, 400, ink3, 'left', mono);
       // 인주 도장 '착시'
       ctx.save();
-      ctx.translate(W - 180, 462);
+      ctx.translate(W - 170, 462);
       ctx.rotate(-9 * Math.PI / 180);
       ctx.strokeStyle = stamp; ctx.lineWidth = 6; ctx.globalAlpha = .88;
       ctx.beginPath(); ctx.arc(0, 0, 78, 0, Math.PI * 2); ctx.stroke();
