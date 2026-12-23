@@ -19,6 +19,9 @@ GenRank.com 공개 API v2(한국어 인덱스)의 '신용카드(services-financi
 * 요청 간격 기본 2.2초(분당 30회 한도 아래)로 보내고, 429/503 은 Retry-After 만큼 기다렸다
   다시 보낸다. 핵심 호출이 실패하면 이전 스냅샷 파일을 건드리지 않고 비정상 종료한다.
 * API 응답의 출처·측정 주를 그대로 보존한다(가공·재가중 없음).
+* 주간 갱신 조건(latest week check): 새 스냅샷의 week.week_start 와 본문(fetched_at·quota·integrity
+  제외)이 커밋된 data/week-latest.json 과 같으면 파일을 쓰지 않고 "no change" 로 끝낸다 →
+  refresh.yml 의 `git diff --cached --quiet` 가 비어 커밋·푸시하지 않는다.
 
 사용
 ----
@@ -505,6 +508,19 @@ def write_outputs(snapshot: dict, out_dir: Path, raw_captures: dict) -> None:
             atomic_write(index, html2)
 
 
+VOLATILE_KEYS = ("fetched_at", "quota", "integrity")
+
+
+def core_snapshot(snapshot: dict) -> dict:
+    """측정 주 비교용 — 실행마다 바뀌는 시각·쿼터·해시만 뺀 스냅샷 본문."""
+    return {k: v for k, v in snapshot.items() if k not in VOLATILE_KEYS}
+
+
+def is_same_measurement(prev: dict, new: dict) -> bool:
+    """새 스냅샷의 week.week_start 와 본문이 커밋된 data/week-latest.json 과 같으면 True (갱신 조건)."""
+    return core_snapshot(prev) == core_snapshot(new)
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="GenRank 신용카드 카테고리 주간 스냅샷 수집")
     ap.add_argument("--out-dir", default="data", help="출력 디렉터리 (기본: data)")
@@ -521,7 +537,21 @@ def main(argv=None) -> int:
     except ApiError as err:
         print(f"error: GenRank 호출 실패 — 이전 스냅샷은 그대로 둡니다.\n  {err}", file=sys.stderr)
         return 1
-    write_outputs(snapshot, Path(args.out_dir), client.captures)
+    out_dir = Path(args.out_dir)
+    prev_path = out_dir / "week-latest.json"
+    if prev_path.exists():
+        try:
+            prev = json.loads(prev_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            prev = None
+        if prev and is_same_measurement(prev, snapshot):
+            print(
+                "no change: latest week",
+                f"{snapshot['week']['week_label']} ({snapshot['week']['week_start']})",
+                "== committed snapshot — 최신 측정 주가 그대로라 파일을 쓰지 않습니다(커밋 없음).",
+            )
+            return 0
+    write_outputs(snapshot, out_dir, client.captures)
     print(
         "snapshot written:",
         f"week {snapshot['week']['week_label']} ({snapshot['week']['week_start']}),",

@@ -1525,8 +1525,11 @@ def main(argv=None) -> int:
             rep.add("절벽 사각지대 위험도" in readme and "8주 관심 변동" in readme and "134,211원" in readme and "44.7%" in readme and "67" in readme,
                     "README에 D11 융합 수치(절벽 사각지대 위험도 67 · 숨은 절벽 갭 134,211원 · 44.7% · 8주 관심 변동)")
             wf = (ROOT / ".github" / "workflows" / "refresh.yml").read_text(encoding="utf-8")
-            rep.add("15 15 * * 0" in wf and "week.week_start" in wf and "changed" in wf and "workflow_dispatch" in wf,
-                    ".github/workflows/refresh.yml: 주간 cron(15 15 * * 0) + week.week_start 비교 조건 + workflow_dispatch")
+            fg_src = (ROOT / "scripts" / "fetch_genrank.py").read_text(encoding="utf-8")
+            rep.add("15 15 * * 0" in wf and "workflow_dispatch" in wf and "git diff --cached --quiet" in wf and "fetch_genrank.py" in wf,
+                    ".github/workflows/refresh.yml: 주간 cron(15 15 * * 0) + workflow_dispatch + git diff --cached --quiet 커밋 조건")
+            rep.add("week.week_start" in fg_src and "is_same_measurement" in fg_src and "no change: latest week" in fg_src,
+                    "scripts/fetch_genrank.py: 최신 week.week_start 비교(is_same_measurement) — 같은 주·같은 내용이면 파일을 쓰지 않아 커밋 0")
             pa = (ROOT / "docs" / "phone-audit.md").read_text(encoding="utf-8")
             rep.add("17/17" in pa and "390×844" in pa and "360×740" in pa and "절벽 슬라이더" in pa, "docs/phone-audit.md 17/17 · 390×844 · 360×740")
             st, live_rep = fetch(base_url + "data/ui-verification.txt")

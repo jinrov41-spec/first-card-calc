@@ -75,7 +75,7 @@ on:
 ```
 
 - **일정**: GitHub Actions cron `15 15 * * 0` = 매주 월요일 00:15 KST(일요일 15:15 UTC) + 수동 `workflow_dispatch`. 실행 기록: https://github.com/jinrov41-spec/first-card-calc/actions/workflows/refresh.yml
-- **커밋 조건 (`week.week_start` 비교)**: ① 커밋된 `data/week-latest.json` 의 `week.week_start` 를 먼저 기록 → ② `scripts/fetch_genrank.py --out-dir data` 로 새 스냅샷 수집 → ③ 파이썬으로 이전 스냅샷과 새 스냅샷의 core(`week.week_start` · `rankings_top` · `citations.source_mix` · `history` · `questions` … `fetched_at`·`quota`·`integrity`만 제외)를 비교해 `changed=true` 일 때만 이후 단계 실행 → ④ `scripts/sync_rules_js.py` → `scripts/build_pages.py` → `scripts/bake_static.py` → ⑤ `git diff --cached --quiet` 이 아니면 `chore(snapshot): GenRank 신용카드 주간 스냅샷 YYYY-MM-DD — week 2026-53 (2026-12-27)` 커밋·푸시. 같은 주 + 같은 내용이면 `no change`로 건너뜁니다.
+- **커밋 조건 (최신 측정 주 `week.week_start` 비교)**: ① `scripts/fetch_genrank.py --out-dir data` 가 새 스냅샷을 받아 커밋된 `data/week-latest.json` 과 비교합니다(`is_same_measurement()` — `week.week_start`·`rankings_top`·`citations.source_mix`·`history`·`questions` …, 실행마다 바뀌는 `fetched_at`·`quota`·`integrity` 만 제외). 같으면 파일을 쓰지 않고 `no change: latest week 2026-52 (2026-12-20) == committed snapshot` 을 출력하고 끝냅니다 → 이어지는 `git diff --cached --quiet` 가 비어 `no change`(커밋·푸시 없음). ② 새 주이거나 내용이 바뀌면 `data/week-{week_start}.json|js` · `week-latest.json|js` · `data/raw/{week_start}.json` 를 쓰고 → `scripts/sync_rules_js.py` → `scripts/build_pages.py` → `scripts/bake_static.py` → `git diff --cached --quiet` 이 아니면 `chore(snapshot): GenRank 신용카드 주간 스냅샷 (YYYY-MM-DD)` 커밋·푸시합니다.
 - 최신 스냅샷: 측정 주 **2026-52 (2026-12-20)** · 다음 측정 주 **2026-12-27(일)** — `data/week-latest.json` · `data/week-2026-12-20.json` · `data/raw/2026-12-20.json`.
 
 ### 5. 검색 노출 — 하위 17페이지 per-URL `<title>`·`meta description`·`og:image` 표 + `build_pages.py`
@@ -156,7 +156,7 @@ D10에서는 GenRank 데이터가 `#sources` 보조 상자에만 있었습니다
 
 ### 7b. 휴대폰 실측 감사 (D11 · 2026-12-23) — 390×844 · 360×740 실측표
 
-`scripts/phone_audit.py`(Playwright Chromium 헤드리스)로 두 휴대폰 화면을 실제로 열어 잰 값입니다 — 전체 리포트 `docs/phone-audit.md` · **17/17 PASS**. Playwright 전체 검증 `scripts/verify_ui.py`는 **714/714 통과** (`data/ui-verification.txt`).
+`scripts/phone_audit.py`(Playwright Chromium 헤드리스)로 두 휴대폰 화면을 실제로 열어 잰 값입니다 — 전체 리포트 `docs/phone-audit.md` · **17/17 PASS**. Playwright 전체 검증 `scripts/verify_ui.py`는 **715/715 통과** (`data/ui-verification.txt`).
 
 | 화면 | 가로 넘침 | 첫 화면에 절벽 제목(h1) | 첫 화면에 절벽 슬라이더 | 첫 화면에 절벽 결과 시작 | 터치 대상 최소 | 글자 대비 최저 | 최소 글자 |
 |---|---:|---|---|---|---:|---:|---:|
@@ -255,7 +255,7 @@ body { background: var(--paper); color: var(--ink); font-family: var(--sans); }
 |---|---|---|
 | **절벽 결과에 GenRank API 융합** | `#cliff-fuse` — ① 절벽 사각지대 위험도 `(숨은 절벽 갭 비율 + citations.source_mix 비공식 89.8%) ÷ 2` ② 8주 관심 변동 `history.series`(그 카드 8주·4주·순위 / 상위 10 밖은 `tracked_overall` 전주 대비) ③ 지금 절벽 위치(슬라이더 반영) | `app.js` `cliffFuseInfo`·`cliffFuseHtml` · `styles.css` `.cliff-fuse` · `verify_ui.py` 3절 |
 | **README 최상단 재배치** | 실행 방법 바로 아래 ① 실행 ② 상태 UI 4장+재현표 ③ GenRank API 전체 URL 9종 ④ 주간 갱신 일정·조건 ⑤ 하위 17페이지 per-URL title·description·og 표 | README 1~5절 |
-| **주간 갱신 조건 명시·구현** | `.github/workflows/refresh.yml` — cron `15 15 * * 0` + `week.week_start` 비교(core 스냅샷) → 바뀔 때만 빌드·커밋·푸시 | `.github/workflows/refresh.yml` 4절 |
+| **주간 갱신 조건 명시·구현** | `.github/workflows/refresh.yml` cron `15 15 * * 0` + `git diff --cached --quiet` 조건 → `scripts/fetch_genrank.py` 가 최신 `week.week_start`·본문을 커밋된 스냅샷과 비교(`is_same_measurement`)해 같으면 파일을 쓰지 않아 커밋 0 | `.github/workflows/refresh.yml` · `scripts/fetch_genrank.py` 4절 |
 | **meta·FAQ 갱신** | description에 `citations.source_mix·history.series` 결합 문장, FAQ Q1·Q4에 절벽 사각지대 위험도·8주 관심 변동 설명 추가 | `index.html` head |
 | **검증 확장** | 독립 미러 `fuse_texts`로 카드 8장·슬라이더 상태의 위험도·8주 변동·지금 위치 대조 + 하위 17페이지 per-URL 메타·og:image 200 + README 최상단 배치 순서 | `scripts/verify_ui.py` |
 
@@ -293,7 +293,7 @@ revisit.ics                 # 매주 월요일 새 측정 주 알림
 scripts/verify_ui.py        # D11 Playwright 검증(정적·계산·시뮬레이터+융합·출처·상태·모바일·SEO·README)
 scripts/phone_audit.py      # 휴대폰 실측 감사
 scripts/capture_states.py   # 상태 UI 4장 캡처
-scripts/fetch_genrank.py    # GenRank API v2 주간 스냅샷(전체 URL 9종)
+scripts/fetch_genrank.py    # GenRank API v2 주간 스냅샷(전체 URL 9종) + 최신 주 week.week_start 비교(is_same_measurement)
 scripts/build_pages.py      # 카드·질문·카테고리 17페이지 + sitemap/robots (개별 title·description·og)
 scripts/bake_static.py      # 스타터 상태 렌더를 index.html에 정적 bake
 cards/ questions/ categories/  # 정적 하위 17페이지

@@ -1,7 +1,7 @@
 첫 카드 손익계산서 — Playwright UI·계산·디자인·모션·SEO 검증 리포트 (D11 · 전월 실적 절벽 시뮬레이터 × GenRank API 융합 — 절벽 사각지대 위험도 · 8주 관심 변동)
 검증 스크립트: scripts/verify_ui.py (Python + Playwright Chromium)
 뷰포트: 390×844(모바일) · 1280×800(데스크톱)
-결과: 714/714 통과, 0 실패
+결과: 715/715 통과, 0 실패
 
 
 ## 0. 정적 HTML·메타·토큰 — 전월 실적 절벽 시뮬레이터 · 출처 판독 · 검색 노출 메타
@@ -727,7 +727,7 @@
 ## 12. 저장(localStorage)·공유 URL·복사
 [PASS] URL ?spend=… 로 내 소비 상태 복원 (280,000원) — 280,000원
 [PASS] 이 소비 링크 복사 버튼 동작
-[PASS] 주소창에 내 소비 상태 반영(?spend=…) — http://127.0.0.1:33423/?spend=10000%2C20000%2C30000%2C40000%2C50000%2C60000%2C0%2C10000%2C
+[PASS] 주소창에 내 소비 상태 반영(?spend=…) — http://127.0.0.1:44803/?spend=10000%2C20000%2C30000%2C40000%2C50000%2C60000%2C0%2C10000%2C
 
 ## 13. SEO 하위 페이지 — 카드 8·질문 8·카테고리 1 = 17페이지 · sitemap · robots
 [PASS] 하위 페이지 17개 모두 HTTP 200 — 17/17
@@ -744,15 +744,16 @@
 [PASS] README에 절벽·출처 비율 핵심 수치
 [PASS] README에 GenRank API 필드(citations.source_mix · history.series · questions)
 [PASS] README에 D9 금지 프레임 잔재 0
-[PASS] README 최상단 순서: ① 실행 방법 → ② 상태 UI 4장 → ③ GenRank API 전체 URL 9종 → ④ 주간 자동 갱신 → ⑤ 하위 17페이지 검색 노출 — 실행 1183 · 상태 1913 · API 3875 · 갱신 5719 · SEO 6875 · 본문 13100
+[PASS] README 최상단 순서: ① 실행 방법 → ② 상태 UI 4장 → ③ GenRank API 전체 URL 9종 → ④ 주간 자동 갱신 → ⑤ 하위 17페이지 검색 노출 — 실행 1183 · 상태 1913 · API 3875 · 갱신 5719 · SEO 7031 · 본문 13256
 [PASS] README 최상단(실행 방법 바로 아래)에 호출하는 GenRank API 전체 URL 9종 — 9/9
 [PASS] README 최상단 상태 UI 절: 스크린샷 4장 + ?mock=empty/slow/error + 오프라인 재현(week-latest.json 차단) + capture_states.py — img 4 · mock 3/3
 [PASS] README 최상단 주간 갱신 절: cron 15 15 * * 0 · 매주 월요일 00:15 KST · week.week_start 비교 조건
 [PASS] README 최상단 검색 노출 절: 하위 17페이지 per-URL <title>·meta description·og:image 표 + build_pages.py — cards 8 · questions 8 · categories 1
 [PASS] README에 D11 융합 수치(절벽 사각지대 위험도 67 · 숨은 절벽 갭 134,211원 · 44.7% · 8주 관심 변동)
-[PASS] .github/workflows/refresh.yml: 주간 cron(15 15 * * 0) + week.week_start 비교 조건 + workflow_dispatch
+[PASS] .github/workflows/refresh.yml: 주간 cron(15 15 * * 0) + workflow_dispatch + git diff --cached --quiet 커밋 조건
+[PASS] scripts/fetch_genrank.py: 최신 week.week_start 비교(is_same_measurement) — 같은 주·같은 내용이면 파일을 쓰지 않아 커밋 0
 [PASS] docs/phone-audit.md 17/17 · 390×844 · 360×740
 [PASS] data/ui-verification.txt 공개 접근 — HTTP 200
 
 ## 15. 요약
-[PASS] 실패 0 — 모든 검증 통과 — 직전까지 통과 713 · 실패 0
+[PASS] 실패 0 — 모든 검증 통과 — 직전까지 통과 714 · 실패 0
