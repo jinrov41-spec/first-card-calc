@@ -952,12 +952,31 @@ h1.reversal-title { font-size: 20px; line-height: 1.24; font-weight: 800; letter
 .cc-status { font-size: 14px; font-weight: 800; color: var(--ink); line-height: 1.4; word-break: keep-all; }
 .cc-note { font-size: 13px; color: var(--ink-3); line-height: 1.4; word-break: keep-all; }
 
+/* ── D11: 절벽 결과에 융합한 GenRank API 실데이터 (절벽 사각지대 위험도 · 8주 관심 변동) ── */
+.cliff-fuse { margin-top: 4px; padding-top: 4px; border-top: 1px dashed var(--rule-strong); display: flex; flex-direction: column; gap: 2px; }
+.caf-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px; margin: 0; font-size: 13px; line-height: 1.3; }
+.caf-tag { font-weight: 800; color: var(--ink); }
+#cliff-fuse-week { font-family: var(--mono); font-size: 13px; color: var(--ink-3); }
+.caf-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+.caf-cell { display: flex; flex-direction: column; gap: 1px; min-width: 0; padding: 1px 0 1px 6px; border-left: 3px solid var(--stamp); background: var(--paper); }
+.caf-k { font-size: 13px; font-weight: 800; color: var(--ink); line-height: 1.3; word-break: keep-all; }
+.caf-val { display: block; line-height: 1.2; }
+.caf-num { font-size: 20px; font-weight: 800; letter-spacing: -.02em; color: var(--ink); }
+.caf-of { font-size: 13px; font-weight: 700; color: var(--ink-3); }
+.caf-bar { display: block; height: 6px; width: 100%; margin: 1px 0; background: var(--input-bg); border: 1px solid var(--rule-strong); border-radius: 2px; overflow: hidden; }
+.caf-bar-fill { display: block; height: 100%; background: var(--stamp); }
+.caf-why { font-size: 13px; color: var(--ink-2); line-height: 1.4; word-break: keep-all; }
+.caf-formula { font-size: 13px; color: var(--ink-3); line-height: 1.4; word-break: keep-all; }
+.caf-now { font-size: 13px; font-weight: 700; color: var(--ink); line-height: 1.4; word-break: keep-all; }
+
 @media (max-width: 760px) {
   .cliff-sim { padding: 5px 6px 7px; }
   .cliff-title { font-size: 15px; }
   .cliff-choose { grid-template-columns: 1fr; gap: 3px; }
   .cliff-verdict { font-size: 14px; }
   .cf-v { font-size: 18px; }
+  .caf-num { font-size: 18px; }
+  .caf-grid { grid-template-columns: 1fr; gap: 4px; }
   .cliff-card-btn { padding: 2px 6px; }
 }
 

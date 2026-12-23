@@ -865,6 +865,123 @@
     }
     return '전월 실적 절벽 시뮬레이터 — 이번 달 ' + fmt(total) + '이면 다음 달 혜택 ' + signed(ctx.at.monthlyBenefit) + ' · ' + fmt(ctx.cliffTotal) + ' 밑이면 1년 ' + signed(-Number(ctx.cardRes.annualFee || 0)) + ' (' + name + ')';
   }
+
+  // ─────────────────────────── D11: 절벽 결과에 GenRank API 실데이터 융합 ───────────────────────────
+  // ① 절벽 사각지대 위험도 = (숨은 절벽 갭 비율 + GenRank citations.source_mix 인용 비공식 비율) ÷ 2 (0~100)
+  //    숨은 절벽 갭 = 실제 절벽 − 약관 문턱(실적 제외 항목 때문에 생김) · 인용 비공식 = 100 − 공식 비율
+  // ② 8주 관심 변동 = history.series 의 그 카드 8주(첫 주 → 이번 주) 점수 변화 + 4주 변화 + 순위 이동
+  //    history 상위 10 밖 카드(NH 올바른 FLEX)는 tracked_overall 의 전주 대비 순위 이동으로 대신한다.
+  function fuseRound1(v) { return Math.round(Number(v || 0) * 10) / 10; }
+  function fusePtsDelta(v) { return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(1) + '점'; }
+  function seriesForCard(cardName) {
+    var series = (state.snapshot && state.snapshot.history && state.snapshot.history.series) || [];
+    for (var i = 0; i < series.length; i += 1) {
+      if (sameName(series[i].name, cardName)) return series[i];
+    }
+    return null;
+  }
+  function sourceMixStat() {
+    var mix = (state.snapshot && state.snapshot.citations && state.snapshot.citations.source_mix) || null;
+    if (!mix || !(Number(mix.total_domain_responses) > 0)) return null;
+    var total = Number(mix.total_domain_responses);
+    var official = Number(mix.official || 0);
+    var officialPct = fuseRound1((official / total) * 100);
+    var nonOfficialPct = fuseRound1(100 - officialPct);
+    return { total: total, official: official, officialPct: officialPct, nonOfficialPct: nonOfficialPct };
+  }
+  function cliffFuseInfo(ctx) {
+    var sm = sourceMixStat();
+    var risk;
+    if (ctx.threshold > 0) {
+      var gap = Math.max(0, ctx.cliffTotal - ctx.threshold);
+      var gapPct = Math.min(100, fuseRound1((gap / ctx.threshold) * 100));
+      risk = { none: false, gap: gap, gapPct: gapPct, score: sm ? Math.round(0.5 * gapPct + 0.5 * sm.nonOfficialPct) : null };
+    } else {
+      risk = { none: true, gap: 0, gapPct: 0, score: 0 };
+    }
+    var sr = seriesForCard(ctx.card.name);
+    var trend;
+    if (sr && (sr.points || []).length >= 2) {
+      var pts = sr.points;
+      var p0 = pts[0];
+      var p4 = pts[Math.max(0, pts.length - 4)];
+      var p1 = pts[pts.length - 1];
+      trend = {
+        has: true, p0: p0, p4: p4, p1: p1,
+        d4: fuseRound1(Number(p1.score) - Number(p4.score)),
+        d8: fuseRound1(Number(p1.score) - Number(p0.score)),
+        rankMove: p0.rank === p1.rank ? (p1.rank + '위 유지') : (p0.rank + '위→' + p1.rank + '위'),
+        weeks: pts.length
+      };
+    } else {
+      var ov = (state.snapshot && state.snapshot.tracked_overall && state.snapshot.tracked_overall[ctx.cardRes.id]) || null;
+      trend = { has: false, overall: ov };
+    }
+    return { risk: risk, trend: trend, sm: sm };
+  }
+  function cliffFuseHtml(ctx, fuse) {
+    var w = weekMeta();
+    var sm = fuse.sm;
+    var risk = fuse.risk;
+    var trend = fuse.trend;
+    var riskScore = risk.score === null ? '—' : String(risk.score);
+    var riskWhy, riskFormula;
+    var mixTxt = sm
+      ? 'GenRank 인용 비공식 ' + sm.nonOfficialPct + '%(공식 ' + sm.officialPct + '%, ' + comma(sm.total) + '건 중 ' + sm.official + '건)'
+      : 'GenRank 인용 데이터 없음';
+    if (risk.none) {
+      riskWhy = '전월 실적 절벽 없는 카드 — 숨은 절벽 갭 0원 · ' + mixTxt;
+      riskFormula = '절벽이 없어 사각지대 위험도 0 · 인용 비공식 비율은 아래 #sources 참고';
+    } else {
+      riskWhy = '숨은 절벽 갭 +' + fmt(risk.gap) + '(약관 문턱 ' + fmt(ctx.threshold) + '의 ' + risk.gapPct + '%) · ' + mixTxt;
+      riskFormula = sm
+        ? '위험도 = (숨은 절벽 갭 비율 ' + risk.gapPct + ' + GenRank 인용 비공식 ' + sm.nonOfficialPct + ') ÷ 2 반올림 = ' + riskScore
+        : '위험도 = 숨은 절벽 갭 비율 ' + risk.gapPct + ' (인용 데이터 없음)';
+    }
+    var trendMain, trendWhy;
+    if (trend.has) {
+      trendMain = Number(trend.p0.score).toFixed(1) + ' → ' + Number(trend.p1.score).toFixed(1) + '점';
+      trendWhy = 'GenRank history.series 8주(' + trend.p0.week_start + '~' + trend.p1.week_start + ') · 8주 ' +
+        fusePtsDelta(trend.d8) + ' · 4주 ' + fusePtsDelta(trend.d4) + ' · ' + trend.rankMove;
+    } else if (trend.overall) {
+      var ov = trend.overall;
+      var dlt = Number(ov.delta || 0);
+      var move = dlt > 0 ? ('▲' + dlt) : dlt < 0 ? ('▼' + Math.abs(dlt)) : '변동 없음';
+      trendMain = '종합 ' + ov.rank + '위 · ' + Number(ov.score).toFixed(1) + '점';
+      trendWhy = 'GenRank tracked_overall ' + w.label + ' · 전주 ' + ov.previous_rank + '위→' + ov.rank + '위 ' + move +
+        ' · history.series 상위 10 밖(8주 추이 없음)';
+    } else {
+      trendMain = '순위 밖';
+      trendWhy = 'GenRank tracked_overall에 없는 카드 — 8주 추이 없음';
+    }
+    var nowTxt;
+    if (ctx.threshold <= 0) {
+      nowTxt = '지금 위치 — 전월 실적 절벽 없음 · 이번 달 ' + fmt(ctx.total) + '이면 다음 달 혜택 ' + fmt(ctx.at.monthlyBenefit) + ' · 1년 ' + signed(ctx.at.net);
+    } else if (!ctx.met) {
+      nowTxt = '지금 절벽 아래 — 절벽선 ' + fmt(ctx.cliffTotal) + '까지 ' + fmt(Math.max(0, ctx.cliffTotal - ctx.total)) + ' 부족 (이번 달 ' + fmt(ctx.total) + ') · 다음 달 혜택 0원';
+    } else {
+      nowTxt = '지금 절벽 통과 — 절벽선 ' + fmt(ctx.cliffTotal) + ' 위 +' + fmt(Math.max(0, ctx.total - ctx.cliffTotal)) + ' (이번 달 ' + fmt(ctx.total) + ') · 다음 달 혜택 ' + fmt(ctx.at.monthlyBenefit);
+    }
+    var barW = Math.max(0, Math.min(100, risk.score || 0));
+    return '<div id="cliff-fuse" class="cliff-fuse">' +
+      '<p class="caf-head"><span class="caf-tag">GenRank API 실데이터 × 절벽</span> <span id="cliff-fuse-week" class="num">' + esc(w.label + ' (' + w.start + ')') + '</span></p>' +
+      '<div class="caf-grid">' +
+        '<div class="caf-cell" id="cliff-risk-cell">' +
+          '<span class="caf-k">① 절벽 사각지대 위험도</span>' +
+          '<span class="caf-val"><b id="cliff-risk-score" class="caf-num num">' + esc(riskScore) + '</b><span class="caf-of num"> / 100</span></span>' +
+          '<span class="caf-bar" aria-hidden="true"><span id="cliff-risk-bar" class="caf-bar-fill" style="width:' + barW + '%"></span></span>' +
+          '<span id="cliff-risk-why" class="caf-why num">' + esc(riskWhy) + '</span>' +
+          '<span id="cliff-risk-formula" class="caf-formula num">' + esc(riskFormula) + '</span>' +
+        '</div>' +
+        '<div class="caf-cell" id="cliff-trend-cell">' +
+          '<span class="caf-k">② 8주 관심 변동</span>' +
+          '<span class="caf-val"><b id="cliff-trend-main" class="caf-num num">' + esc(trendMain) + '</b></span>' +
+          '<span id="cliff-trend-why" class="caf-why num">' + esc(trendWhy) + '</span>' +
+        '</div>' +
+      '</div>' +
+      '<p id="cliff-fuse-now" class="caf-now num">' + esc(nowTxt) + '</p>' +
+    '</div>';
+  }
   function renderCliffCards(result) {
     var wrap = $('cliff-cards');
     if (!wrap || !result) return;
@@ -945,6 +1062,7 @@
             '<span class="cliff-figure"><span class="cf-k">1년 순혜택</span> <b id="cliff-annual" class="cf-v num' + annualCls + '">' + esc(annualTxt) + '</b></span>' +
           '</p>' +
           '<p id="cliff-lines" class="cliff-lines num">' + esc(linesTxt) + '</p>' +
+          cliffFuseHtml(ctx, cliffFuseInfo(ctx)) +
         '</div>' +
         '<div class="stamp-wrap"><span id="cliff-stamp" class="' + stampCls + '" aria-label="' + (stampTxt === '절벽' ? '절벽 아래' : '절벽 통과') + '">' + esc(stampTxt) + '</span></div>';
     }
