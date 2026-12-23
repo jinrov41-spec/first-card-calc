@@ -1656,8 +1656,10 @@
   function illusionHeadline(il) {
     var s = il && il.shock;
     if (!s) return '인기 착시 판독기 — GenRank API 종합 순위 × 내 지갑 순위';
-    return '인기 착시 판독기 — GenRank ' + s.apiRank + '위 ' + s.name + ', 내 지갑에선 ' + s.walletRank + '위' +
-      (s.delta > 0 ? ' · ▼' + s.delta + '계단 착시' : '');
+    var who = s.apiRank === 1 ? 'AI가 1위로 꼽은 ' + s.short : '인기 ' + s.apiRank + '위 ' + s.short;
+    var drop = s.delta > 0 ? ' ▼' + s.delta + '계단' : (s.delta < 0 ? ' ▲' + (-s.delta) + '계단' : '');
+    var line = who + ', 내 ' + fmt(il.total) + '엔 ' + s.walletRank + '위' + drop;
+    return s.delta > 0 ? line + ' — 인기 착시' : line;
   }
   function illusionResultHtml(il) {
     var w = weekMeta();
@@ -1728,6 +1730,19 @@
     window.__FCC_ILLUSION__ = il;
     var resEl = $('illusion-result');
     if (resEl) resEl.innerHTML = illusionResultHtml(il);
+    renderIllusionChips(total, result);
+  }
+  // D13 P0-1: 원터치 26만 칩 — 한 맵에 인기 1위 Mr.Life가 내 지갑 8위로 추락하는 장면을 보여 준다(기본 550,000원 유지).
+  function renderIllusionChips(total, result) {
+    var chips = $('ill-chips');
+    if (!chips) return;
+    var cTotal = 260000;
+    var cil = illusionData(cTotal, result);
+    var cs = cil && cil.shock;
+    var label = cs
+      ? ('26만: 인기 ' + cs.apiRank + '위 ' + cs.short + ' → 내 지갑 ' + cs.walletRank + '위 ' + illDeltaText(cs.delta))
+      : '26만 보기';
+    chips.innerHTML = '<button id="ill-chip-26" class="ill-chip" type="button" data-illusion-total="' + cTotal + '" aria-pressed="' + (total === cTotal ? 'true' : 'false') + '">' + esc(label) + '</button>';
   }
   // D13: Hero h1·결론 1줄 — 인기 착시 판독기(GenRank API 종합 순위 ↔ 내 지갑 순위 역전폭)
   function renderQuickVerdict(result) {
@@ -1745,16 +1760,13 @@
     if (h1) h1.textContent = illusionHeadline(il);
     var src = '<a id="qv-src" class="finding-src src-anchor" href="' + esc(genrankCategoryUrl()) + '" target="_blank" rel="noopener">출처: GenRank.com API ↗ · ' + esc(w.label) + '</a>';
     var mainHtml;
-    if (s) {
-      mainHtml = 'GenRank ' + s.apiRank + '위 ' + esc(s.short) + ' → 내 지갑 ' + s.walletRank + '위 <span class="qv-amt num">' + esc(illDeltaText(s.delta)) + (s.delta > 0 ? ' 착시' : '') + '</span>';
-      if (rev && rev.gain > 0) {
-        mainHtml += ' · 최대 역전 ' + esc(rev.short) + ' ' + rev.apiRank + '위→' + rev.walletRank + '위 ▲' + rev.gain + '계단';
-      }
+    if (rev && rev.gain > 0) {
+      mainHtml = '최대 역전 — ' + esc(rev.short) + ' ' + rev.apiRank + '위 → 내 지갑 ' + rev.walletRank + '위 ▲' + rev.gain + '계단';
     } else {
-      mainHtml = 'GenRank API 순위가 있는 카드가 없어 인기 착시를 계산할 수 없어요';
+      mainHtml = '내 월 ' + esc(fmt(il.total)) + '원 — 인기 순위와 내 지갑 순위가 같아요';
     }
     main.innerHTML = mainHtml;
-    sub.innerHTML = '내 월 지출 <b id="qv-total" class="num">' + esc(fmt(il.total)) + '</b> · GenRank API ' + esc(w.label) + ' 종합 순위 − 내 지갑 순위(약관 1년 순혜택 8장) · ' + src;
+    sub.innerHTML = '내 월 지출 <b id="qv-total" class="num">' + esc(fmt(il.total)) + '</b> · ' + src;
   }
   function bindIllusion() {
     var slider = $('illusion-slider');
@@ -1765,6 +1777,17 @@
       };
       slider.addEventListener('input', onSlide);
       slider.addEventListener('change', onSlide);
+    }
+    var chips = $('ill-chips');
+    if (chips) {
+      chips.addEventListener('click', function (ev) {
+        var btn = ev.target && ev.target.closest ? ev.target.closest('.ill-chip') : null;
+        if (!btn) return;
+        var v = Number(btn.getAttribute('data-illusion-total') || 0);
+        state.illusionTotal = Math.max(0, Math.min(1500000, v));
+        if (slider) slider.value = String(state.illusionTotal);
+        scheduleRender();
+      });
     }
     var saveBtn = $('save-share-card');
     if (saveBtn) saveBtn.addEventListener('click', saveShareCardPng);

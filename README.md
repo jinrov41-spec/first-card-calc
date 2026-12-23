@@ -6,7 +6,7 @@
 
 | 라이브 390×844 첫 화면 — 인기 착시 판독기 | 라이브 390×844 인기 착시 판독표 · 최대 역전폭 |
 |---|---|
-| <img src="docs/mobile-390-d13-top.png" width="300" alt="라이브 390×844 첫 화면 — 인기 착시 판독기 h1(GenRank 3위 → 내 지갑 8위 ▼5계단)·월 지출 슬라이더·최대 착시"> | <img src="docs/mobile-390-d13-index.png" width="300" alt="라이브 390×844 인기 착시 판독표 — 8장 역전폭 막대 · 최대 역전 GenRank 24위→내 지갑 1위 ▲23계단 · 결과 카드 저장 (PNG)"> |
+| <img src="docs/mobile-390-d13-top.png" width="300" alt="라이브 390×844 첫 화면 — 인기 착시 판독기 h1(인기 3위 삼성 MILEAGE, 내 550,000원엔 8위 ▼5계단 — 인기 착시)·데이터 발견(1순위를 낸 AI 4곳이 모두 다른 카드)·26만 원터치 칩·월 지출 슬라이더·최대 착시"> | <img src="docs/mobile-390-d13-index.png" width="300" alt="라이브 390×844 인기 착시 판독표 — 8장 역전폭 막대 · 최대 역전 GenRank 24위→내 지갑 1위 ▲23계단 · 결과 카드 저장 (PNG)"> |
 
 **휴대폰 실측 1줄 요약** — 390×844·360×740 가로 넘침 **0px** · 터치 **44px** · 글자 대비 **5.71:1** · 최소 글자 **13px** · 파랑·이모지 0 · `docs/phone-audit.md` **17/17**. 위 스크린샷은 라이브 페이지(https://jinrov41-spec.github.io/first-card-calc/)에서 2026-12-23 캡처한 실제 화면입니다.
 
@@ -113,6 +113,10 @@ on:
 첫 월급 받은 날 밤, 첫 신용카드를 만들기 직전에 쓰는 카드 손익계산서입니다. **D13의 주인공은 「인기 착시 판독기」** — *"GenRank 인기 카드, 내 지갑에선 몇 등일까?"* GenRank API 2026-52 신용카드 종합 순위(1~7위 7장 + 24위 NH 올바른 FLEX)를 **내 소비 1년 순혜택 순위(내 지갑 순위)** 와 나란히 세워, **역전폭 = 내 지갑 순위 − GenRank API 종합 순위** 를 8장 전부에 대해 계산합니다. 양수(+)는 **착시 하락**(남들은 높은데 내 지갑에선 낮음), 음수(−)는 **역전 상승**(숨은 카드)입니다.
 
 - **최대 착시 (Hero h1 · 결과 카드)**: GenRank 종합 8위 안 카드 중 역전폭 최대 — 기본 550,000원이면 **GenRank 3위 삼성카드 & MILEAGE PLATINUM (스카이패스) → 내 지갑 8위 ▼5계단 착시** (남들은 3위, 내 550,000원 소비는 8위 · 1년 +21,400원). 슬라이더를 260,000원으로 내리면 **GenRank 1위 신한카드 Mr.Life → 내 지갑 8위 ▼7계단 착시**.
+- **Hero 헤드라인 위계 (D13 P0)**: 라벨 13px `인기 착시 판독기`(붉은 굵은 라벨) + **h1 22px(모바일) · 30px(데스크톱) / 800** — `인기 3위 삼성 MILEAGE, 내 550,000원엔 8위 ▼5계단 — 인기 착시`(260,000원이면 `AI가 1위로 꼽은 Mr.Life, 내 260,000원엔 8위 ▼7계단 — 인기 착시`). 금액(18px)·결과(16px)보다 제목이 커져 첫 1초에 읽힙니다.
+- **1탭 26만 칩 (`#ill-chip-26`)**: 슬라이더 바로 아래 `26만: 인기 1위 Mr.Life → 내 지갑 8위 ▼7계단` — 탭 한 번에 `state.illusionTotal=260000`·슬라이더 260,000원·h1·최대 착시·역전폭 막대가 즉시 바뀝니다(기본 550,000원과 NH FLEX 1위 서사 유지 · 탭 상태 `aria-pressed=true`).
+- **Hero 데이터 발견 (`#hero-finding`) — GenRank API `first_choices`**: “「사회초년생 첫 신용카드 뭐가 좋아?」 1순위를 낸 AI 4곳이 모두 다른 카드를 꼽았다 — NH 올바른 FLEX를 1순위로 부른 AI는 0곳.” + `출처: GenRank.com 질문 원문 ↗` 링크(`/ko-kr/q/financial-creditcards-best-general-6`). 데이터의 새 쓰임을 겨냥한 API 답변 파생 사실 1줄.
+- **첫 화면 반복 제거**: 긴 3줄 설명(`#illusion-lede`)은 접힌 `<details id="illusion-lede-details">`(이 판독기 계산 방법 보기)로 이동, `#qv-main`은 최대 역전 1줄(`최대 역전 — 올바른 FLEX 24위 → 내 지갑 1위 ▲23계단`), `#qv-sub`은 내 월 지출·출처 1줄로 축소.
 - **최대 역전**: 8장 전체 중 역전 상승 최대 — **GenRank 24위 NH 올바른 FLEX → 내 지갑 1위 ▲23계단** (1년 +290,000원). 1,000,000원이면 내 지갑 2위 ▲22계단.
 - **월 지출 슬라이더 (`#illusion-slider`, 0~1,500,000원 · step 10,000 · 기본 550,000원 = 내 소비 총액)**: 움직이면 h1 · 결론 1줄 · 최대 착시 · 역전폭 막대 8개 · 최대 역전이 즉시 다시 계산됩니다. 프리셋을 바꾸면 슬라이더가 그 소비 총액으로 따라오고, 내 소비 입력을 고치면 새 총액으로 동기화됩니다. 절벽 시뮬레이터 슬라이더(`#cliff-slider`)와는 독립입니다.
 - **역전폭 막대 8행 (`#illusion-bars`)**: GenRank 순위순(1→7→24)으로 `GenRank 순위 → 내 지갑 순위` · 역전폭 계단(▼빨강/▲먹색, 막대 길이 = |역전폭| ÷ 8계단) · 1년 순혜택 · 카드별 `GenRank ↗` 칩 링크. 최대 착시 행은 붉은 바탕 강조.
@@ -197,16 +201,16 @@ D12에서 이어받은 「실적 방심 위험 지수 (실측 기반 다음 달 
 
 ### 7b. 휴대폰 실측 감사 (D13 · 2026-12-23) — 390×844 · 360×740 실측표
 
-`scripts/phone_audit.py`(Playwright Chromium 헤드리스)로 두 휴대폰 화면을 실제로 열어 잰 값입니다 — 전체 리포트 `docs/phone-audit.md` · **17/17 PASS**. Playwright 전체 검증 `scripts/verify_ui.py`는 **1110 통과** (`data/ui-verification.txt`).
+`scripts/phone_audit.py`(Playwright Chromium 헤드리스)로 두 휴대폰 화면을 실제로 열어 잰 값입니다 — 전체 리포트 `docs/phone-audit.md` · **17/17 PASS**. Playwright 전체 검증 `scripts/verify_ui.py`는 **1139 통과** (`data/ui-verification.txt`).
 
 | 화면 | 가로 넘침 | 첫 화면에 인기 착시 제목(h1) | 첫 화면에 슬라이더 | 첫 화면에 최대 착시 결과 시작 | 터치 대상 최소 | 글자 대비 최저 | 최소 글자 |
 |---|---:|---|---|---|---:|---:|---:|
-| 390×844 | **0px** | ✓ 74~128px | ✓ 364~408px · 550,000원 | ✓ top 475px — “GenRank 3위 → 내 지갑 8위 ▼5계단” | **44px** (170개) | 5.71:1 | 13px |
-| 360×740 | **0px** | ✓ 74~128px | ✓ 364~408px · 550,000원 | ✓ top 475px — “GenRank 3위 → 내 지갑 8위 ▼5계단” | **44px** (170개) | 5.71:1 | 13px |
+| 390×844 | **0px** | ✓ 83~136px | ✓ 337~381px · 550,000원 | ✓ top 495px — “GenRank 3위 → 내 지갑 8위 ▼5계단” | **44px** (173개) | 5.71:1 | 13px |
+| 360×740 | **0px** | ✓ 83~163px | ✓ 379~423px · 550,000원 | ✓ top 537px — “GenRank 3위 → 내 지갑 8위 ▼5계단” | **44px** (173개) | 5.71:1 | 13px |
 
-- **첫 화면 인기 착시 제목** (`index.html` `#hero-title`, 데스크톱 24px · 모바일 15px · 굵기 800): “인기 착시 판독기 — GenRank 3위 삼성카드 & MILEAGE PLATINUM (스카이패스), 내 지갑에선 8위 · ▼5계단 착시” — 월 지출 슬라이더·프리셋·입력 변경에 따라 즉시 다시 씁니다(`app.js` `illusionHeadline`).
+- **첫 화면 인기 착시 제목** (`index.html` `#hero-title`, 데스크톱 30px · 모바일 22px · 굵기 800): “인기 3위 삼성 MILEAGE, 내 550,000원엔 8위 ▼5계단 — 인기 착시” — 월 지출 슬라이더·프리셋·입력 변경에 따라 즉시 다시 씁니다(`app.js` `illusionHeadline`).
 - **슬라이더 바로 아래 최대 착시 블록**: “최대 착시 · 삼성카드 & MILEAGE PLATINUM (스카이패스) ↗ / GenRank 3위 → 내 지갑 8위 ▼5계단 / 남들은 3위, 내 월 550,000원 소비는 8위 · 1년 +21,400원 · 역전폭 = 내 지갑 순위 8 − GenRank API 3 = +5계단” + 역전폭 막대 8행 + 최대 역전 `▲23계단` + `결과 카드 저장 (PNG)` 버튼. 그 아래로 D12 절벽 시뮬레이터(실적 방심 위험 지수 95/100)가 그대로 이어집니다.
-- **390×844 첫 화면 실측**: h1 74~128px · 결론 1줄 · 슬라이더 364~408px · 최대 착시 문장 top 475px(첫 화면 안) · 터치 44px(170개) · 대비 5.71:1 · 최소 글자 13px · 가로 넘침 0px.
+- **390×844 첫 화면 실측**: h1 83~136px(22px) · 결론 1줄 · 데이터 발견 196~273px · 슬라이더 337~381px · 26만 칩 396~440px · 최대 착시 문장 top 495px(첫 화면 안) · 터치 44px(173개) · 대비 5.71:1 · 최소 글자 13px · 가로 넘침 0px · 절취선 아래 여백 5px · 측정 스트립 위아래 패딩 6px.
 - **스크린샷**: 라이브 390×844 화면 2장은 README 최상단 `docs/mobile-390-d13-top.png` · `docs/mobile-390-d13-index.png` (2026-12-23 라이브 캡처).
 - **첫 HTML 안 접힌 휴대폰 규칙**: `index.html` `<details id="phone-rules">` — 핵심 CSS 원문을 그대로 옮겼고, 첫 HTML head의 `<style id="critical-css">`에도 같은 토큰·`@media` 규칙이 인라인으로 있습니다.
 
@@ -215,6 +219,7 @@ D12에서 이어받은 「실적 방심 위험 지수 (실측 기반 다음 달 
 | 위치 | 정적 HTML에 있는 링크 | GenRank.com URL |
 |---|---|---|
 | 인기 착시 판독기 — 최대 착시 카드명 옆 | `#illusion-shock-link` · `#illusion-card-link` (GenRank 카드 페이지 ↗) · `#illusion-cat-link` (신용카드 종합 179장 순위 ↗) | `https://www.genrank.com/ko-kr/e/삼성카드-mileage-platinum-스카이패스` · `https://www.genrank.com/ko-kr/c/services-financial-creditcards` |
+| Hero 데이터 발견 (`#hero-finding`) | `#hero-finding-link` — `출처: GenRank.com 질문 원문 ↗` | `https://www.genrank.com/ko-kr/q/financial-creditcards-best-general-6` |
 | 인기 착시 판독표 8행 (행마다) | `.row-genrank-link` 칩 `GenRank ↗` | 카드별 `/ko-kr/e/…` |
 | 절벽 결과 융합 블록 (실적 방심 위험 지수) | `#cliff-fuse` 4항 분해 옆 `#cliff-fuse-card-link` (카드 GenRank 페이지 ↗) · `#cliff-fuse-mix-link` (GenRank 인용 통계 원문 ↗) | `https://www.genrank.com/ko-kr/e/nh-올바른-flex` · `https://www.genrank.com/ko-kr/c/services-financial-creditcards` |
 | 출처 비율 판독 사각지대 표 8행 (행마다) | `a.src-card-link` — `신한카드 Mr.Life ↗` 등 8장 + 순위·점수 | `https://www.genrank.com/ko-kr/e/신한카드-mr-life` 등 |
@@ -248,7 +253,9 @@ body { background: var(--paper); color: var(--ink); font-family: var(--sans); }
   .sticky-result { display: none !important; }
 }
 @media (max-width: 760px) {
-  h1 { font-size: 16px; line-height: 1.2; }
+  h1.reversal-title { font-size: 22px; line-height: 1.22; letter-spacing: -.025em; }
+  .doc-head { padding-top: 5px; }
+  .measure-strip { padding: 6px 6px; }
   .receipt-no { display: none; }
   .cliff-choose { grid-template-columns: 1fr; }
   .caf-grid { grid-template-columns: 1fr; gap: 4px; }
@@ -304,7 +311,9 @@ body { background: var(--paper); color: var(--ink); font-family: var(--sans); }
 | **월 지출 슬라이더** | `#illusion-slider` 0~1,500,000원 step 10,000 (기본 550,000 = 내 소비 총액). 슬라이더·프리셋·입력에 따라 h1·결론 1줄·최대 착시·막대·최대 역전 즉시 재계산 (260,000원 → Mr.Life 1→8 ▼7계단) | `bindIllusion` · PRM 6종 스윕 |
 | **결과 카드 저장 (PNG)** | `#save-share-card` → Canvas 1080×1350 `첫카드-인기착시-판독기-2026-52.png` (남들의 카드 vs 내 지갑 순위 · 최대 착시 · 인기 착시 TOP 3 · 최대 역전 · 인주 도장 `착시` · 측정 주·생성일·GenRank 출처). 외부 라이브러리 0 · 파랑·이모지 0 | `saveShareCardPng` · Playwright 다운로드 실측(시그니처·해상도·용량) |
 | **유지** | D12 실적 방심 위험 지수 · 전월 실적 절벽 시뮬레이터 · 출처 비율 판독 · 8주 추이 · API URL 9종 · 상태 UI 4장 · 하위 17페이지 표 | 아래 D12 표 그대로 |
-| **검증 확장** | `verify_ui.py` 3b절(슬라이더 10값 × 8행 미러 + 프리셋 6 + 입력 변경 + PNG 다운로드) · `phone_audit.py` 첫 화면 기준을 인기 착시 h1·슬라이더·최대 착시로 갱신 (17/17) · README 최상단 라이브 390×844 스크린샷 2장 `docs/mobile-390-d13-{top,index}.png` | `data/ui-verification.txt` · `docs/phone-audit.md` |
+| **Hero P0 — 헤드라인 위계 · 1탭 26만 칩 · API 발견** | 라벨(13px) `인기 착시 판독기` + **h1 22px(모바일)·30px(데스크톱)** `인기 3위 삼성 MILEAGE, 내 550,000원엔 8위 ▼5계단 — 인기 착시` · 슬라이더 아래 원터치 칩 `#ill-chip-26` `26만: 인기 1위 Mr.Life → 내 지갑 8위 ▼7계단` · Hero `#hero-finding` `first_choices`: 1순위를 낸 AI 4곳이 모두 다른 카드 · NH 올바른 FLEX 1순위 0곳 + GenRank 질문 링크 · 긴 설명은 접힌 `<details>`로 | `app.js` `illusionHeadline`·`renderIllusionChips`·`renderQuickVerdict` · `scripts/verify_ui.py` 0·3b·10절 |
+| **P1 폴리시** | 절취선 아래 `.doc-head` 5px(글자 윗부분 잘림 0) · 측정 스트립 위아래 6px(잘림 0) · 섹션 번호 중복 제거(`01` 인기 착시 판독기 · `02` 절벽 → `03` 내 월 소비 · `04` 내 소비 판정서) | `styles.css` · `index.html` |
+| **검증 확장** | `verify_ui.py` 3b절(슬라이더 10값 × 8행 미러 + 프리셋 6 + 입력 변경 + 26만 칩 탭 + PNG 다운로드) · `phone_audit.py` 첫 화면 기준을 인기 착시 h1·슬라이더·최대 착시로 갱신 (17/17) · README 최상단 라이브 390×844 스크린샷 2장 `docs/mobile-390-d13-{top,index}.png` | `data/ui-verification.txt` · `docs/phone-audit.md` |
 
 ### 12b. D12 변경 요약 (D11 64.8 → D12)
 

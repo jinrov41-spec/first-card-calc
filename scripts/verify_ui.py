@@ -732,14 +732,16 @@ def ill_delta_text(delta: int) -> str:
 
 def illusion_texts(il, week_label):
     s = il["shock"]; rev = il["reversal"]
-    h1 = f"인기 착시 판독기 — GenRank {s['api_rank']}위 {s['name']}, 내 지갑에선 {s['wallet_rank']}위" + (
-        f" · ▼{s['delta']}계단 착시" if s["delta"] > 0 else "")
-    qv = f"GenRank {s['api_rank']}위 {s['short']} → 내 지갑 {s['wallet_rank']}위 {ill_delta_text(s['delta'])}" + (
-        " 착시" if s["delta"] > 0 else "")
+    who = (f"AI가 1위로 꼽은 {s['short']}" if s["api_rank"] == 1 else f"인기 {s['api_rank']}위 {s['short']}")
+    dd = (f" ▼{s['delta']}계단" if s["delta"] > 0 else (f" ▲{abs(s['delta'])}계단" if s["delta"] < 0 else ""))
+    h1 = f"{who}, 내 {fmt_won2(il['total'])}엔 {s['wallet_rank']}위{dd}"
+    if s["delta"] > 0:
+        h1 += " — 인기 착시"
     if rev and rev["gain"] > 0:
-        qv += f" · 최대 역전 {rev['short']} {rev['api_rank']}위→{rev['wallet_rank']}위 ▲{rev['gain']}계단"
-    qsub = (f"내 월 지출 {fmt_won2(il['total'])} · GenRank API {week_label} 종합 순위 − 내 지갑 순위(약관 1년 순혜택 8장) · "
-            f"출처: GenRank.com API ↗ · {week_label}")
+        qv = f"최대 역전 — {rev['short']} {rev['api_rank']}위 → 내 지갑 {rev['wallet_rank']}위 ▲{rev['gain']}계단"
+    else:
+        qv = f"내 월 {fmt_won2(il['total'])} — 인기 순위와 내 지갑 순위가 같아요"
+    qsub = f"내 월 지출 {fmt_won2(il['total'])} · 출처: GenRank.com API ↗ · {week_label}"
     shock = f"GenRank {s['api_rank']}위 → 내 지갑 {s['wallet_rank']}위 {ill_delta_text(s['delta'])}"
     shock_sub = (f"남들은 {s['api_rank']}위, 내 월 {fmt_won2(il['total'])} 소비는 {s['wallet_rank']}위 · 1년 {signed_won(s['net'])} · "
                  f"역전폭 = 내 지갑 순위 {s['wallet_rank']} − GenRank API {s['api_rank']} = +{s['delta']}계단")
@@ -946,8 +948,16 @@ def main(argv=None) -> int:
         found_frames = [b for b in banned_frames if b in raw_html]
         rep.add(not found_frames, "index.html에 D9 'AI 채점표·손해액 영수증' 프레임 잔재 0", ", ".join(found_frames))
         rep.add("AI 6곳" not in title and "AI 6곳" not in h1_raw and "AI 6곳 카드 추천" not in plain, "title·h1·본문에 'AI 6곳 카드 추천' 채점 프레임 0")
-        rep.add(h1_raw.startswith("인기 착시 판독기 —"), "생 HTML h1(정적 크롤러 뷰) = 인기 착시 판독기 문장", h1_raw[:80])
-        rep.add("GenRank 3위" in h1_raw and "내 지갑에선 8위" in h1_raw and "▼5계단 착시" in h1_raw, "생 HTML h1에 스타터 최대 착시(GenRank 3위 → 내 지갑 8위 · ▼5계단) 포함")
+        rep.add(h1_raw == "인기 3위 삼성 MILEAGE, 내 550,000원엔 8위 ▼5계단 — 인기 착시", "생 HTML h1(정적 크롤러 뷰) = 첫 화면 헤드라인(인기 3위 삼성 MILEAGE, 내 550,000원엔 8위 ▼5계단 — 인기 착시)", h1_raw[:80])
+        rep.add("인기 3위" in h1_raw and "삼성 MILEAGE" in h1_raw and "550,000원엔 8위" in h1_raw and "▼5계단" in h1_raw and "인기 착시" in h1_raw, "생 HTML h1에 스타터 최대 착시(인기 3위 삼성 MILEAGE → 내 550,000원엔 8위 ▼5계단 · 인기 착시) 포함")
+        rep.add('class="context-name">인기 착시 판독기</b>' in raw_html, "Hero 라벨(13px) = '인기 착시 판독기' — h1은 결과 헤드라인으로 승격")
+        rep.add('id="hero-finding"' in raw_html and "1순위를 낸 AI 4곳이 모두 다른 카드를 꼽았다" in plain and "NH 올바른 FLEX를 1순위로 부른 AI는 0곳" in plain
+                and 'id="hero-finding-link"' in raw_html and 'href="https://www.genrank.com/ko-kr/q/financial-creditcards-best-general-6"' in raw_html,
+                "생 HTML Hero 데이터 발견(first_choices): AI 4곳 1순위 4갈래 · NH 올바른 FLEX 1순위 0곳 + GenRank 질문 원문 링크")
+        rep.add('id="ill-chips"' in raw_html and 'data-illusion-total="260000"' in raw_html and "26만: 인기 1위 Mr.Life → 내 지갑 8위 ▼7계단" in plain,
+                "생 HTML 원터치 26만 칩: 26만: 인기 1위 Mr.Life → 내 지갑 8위 ▼7계단")
+        rep.add('id="illusion-lede-details"' in raw_html and '<details id="illusion-lede-details"' in raw_html and "이 판독기 계산 방법 보기" in plain,
+                "긴 설명(#illusion-lede)은 접힌 <details>로 이동(첫 화면 밀도 절감)")
         # D13: 인기 착시 판독기 정적 마크업(bake)
         rep.add('id="illusion-sim"' in raw_html and 'id="illusion-title"' in raw_html and "인기 착시 판독기</h2>" in raw_html, "MAIN 섹션 #illusion-sim · h2 '인기 착시 판독기'")
         rep.add(re.search(r'<input type="range" id="illusion-slider"[^>]*min="0"[^>]*max="1500000"[^>]*step="10000"[^>]*value="550000"', raw_html) is not None,
@@ -1126,7 +1136,7 @@ def main(argv=None) -> int:
             page0.goto(base_url, wait_until="domcontentloaded")
             page0.wait_for_selector("#result-main:not([hidden])", timeout=10000)
             page0.wait_for_timeout(500)
-            rep.add(page0.inner_text("#hero-title").startswith("인기 착시 판독기 — GenRank 3위"), "첫 렌더 h1 = 인기 착시 판독기 문장(GenRank 3위 → 내 지갑 8위)", page0.inner_text("#hero-title")[:70])
+            rep.add(page0.inner_text("#hero-title") == "인기 3위 삼성 MILEAGE, 내 550,000원엔 8위 ▼5계단 — 인기 착시", "첫 렌더 h1 = 인기 3위 삼성 MILEAGE, 내 550,000원엔 8위 ▼5계단 — 인기 착시", page0.inner_text("#hero-title")[:70])
             rep.add(page0.inner_text("#illusion-amount") == "550,000원" and "▼5계단" in page0.inner_text("#illusion-shock"), "첫 렌더 최대 착시: 550,000원 · GenRank 3위 → 내 지갑 8위 ▼5계단")
             rep.add(page0.inner_text("#cliff-amount") == "433,000원" and "0원 증발" in page0.inner_text("#cliff-verdict"), "첫 렌더 절벽 결과: 이번 달 433,000원 → 다음 달 혜택 0원")
             rep.add(page0.is_visible("#illusion-sim") and page0.is_visible("#cliff-sim") and page0.is_visible("#sources") and page0.is_visible("#statement"), "첫 렌더에 판독기·절벽 시뮬레이터·판정서·출처 섹션 모두 표시")
@@ -1215,10 +1225,10 @@ def main(argv=None) -> int:
                 rep.add(c["monthly"] == tx["monthly"] and c["annual"] == tx["annual"], f"{tag} 다음 달 혜택 {tx['monthly']} · 1년 {tx['annual']}", f"{c['monthly']} / {c['annual']}")
                 rep.add(c["lines"] == tx["lines"], f"{tag} 기준 줄(실적 인정액·문턱·제외→실제 절벽)", (c["lines"] or "")[:100])
                 rep.add(c["fillText"] == tx["fill"], f"{tag} ① 부족액 채우기 문장", (c["fillText"] or "")[:100])
-                rep.add(c["h1"] == it0["h1"], f"{tag} h1 = 인기 착시 판독기(내 지갑 순위 — 절벽 슬라이더와 독립)", (c["h1"] or "")[:70])
+                rep.add(c["h1"] == it0["h1"], f"{tag} h1 = 인기 착시 헤드라인(내 지갑 순위 — 절벽 슬라이더와 독립)", (c["h1"] or "")[:70])
                 fx = fuse_texts(m, card, total, snap, rules)
-                rep.add(c["qvMain"] == it0["qv"], f"{tag} 결론 1줄(qv-main) = 최대 착시·최대 역전(내 지갑 순위 — 절벽 슬라이더와 독립)", (c["qvMain"] or "")[:110])
-                rep.add(c["qvSub"] == it0["qsub"], f"{tag} 결론 보조줄(qv-sub): 내 월 지출·GenRank API·약관", (c["qvSub"] or "")[:100])
+                rep.add(c["qvMain"] == it0["qv"], f"{tag} 결론 1줄(qv-main) = 최대 역전(내 지갑 순위 — 절벽 슬라이더와 독립)", (c["qvMain"] or "")[:110])
+                rep.add(c["qvSub"] == it0["qsub"], f"{tag} 결론 보조줄(qv-sub): 내 월 지출 · 출처: GenRank.com API", (c["qvSub"] or "")[:100])
                 rep.add(c["stamp"] == tx["stamp"], f"{tag} 도장 '{tx['stamp']}'", c["stamp"])
                 exp_sw = switch_text_m(starter_spend, total, card, rules, assumptions, tracked)
                 rep.add(c["switchText"] == exp_sw, f"{tag} ② 다른 카드 전환 문장", (c["switchText"] or "")[:110])
@@ -1330,7 +1340,7 @@ def main(argv=None) -> int:
                 c = read_illusion(page)
                 rep.add(c["sliderValue"] == total and c["amount"] == fmt_won2(total), f"{tag} 슬라이더 {fmt_won2(total)} · 금액 표시", f"{c['sliderValue']} / {c['amount']}")
                 rep.add(c["h1"] == tx["h1"], f"{tag} h1 = {tx['h1'][:52]}…", (c["h1"] or "")[:80])
-                rep.add(c["qvMain"] == tx["qv"], f"{tag} 결론 1줄(qv-main) = 최대 착시·최대 역전", (c["qvMain"] or "")[:110])
+                rep.add(c["qvMain"] == tx["qv"], f"{tag} 결론 1줄(qv-main) = 최대 역전", (c["qvMain"] or "")[:110])
                 rep.add(c["qvSub"] == tx["qsub"], f"{tag} 결론 보조줄(qv-sub)", (c["qvSub"] or "")[:110])
                 rep.add(c["shock"] == tx["shock"], f"{tag} 최대 착시 문장 {tx['shock']}", c["shock"])
                 rep.add(c["shockSub"] == tx["shock_sub"], f"{tag} 최대 착시 근거 줄(1년 순혜택·역전폭 계산)", (c["shockSub"] or "")[:120])
@@ -1363,8 +1373,24 @@ def main(argv=None) -> int:
                 set_ill_slider(page3b, total)
                 check_illusion(page3b, total, f"슬라이더 {fmt_won2(total)}")
             set_ill_slider(page3b, 260000)
-            rep.add(page3b.inner_text("#hero-title").startswith("인기 착시 판독기 — GenRank 1위 신한카드 Mr.Life, 내 지갑에선 8위 · ▼7계단 착시"),
-                    "260,000원이면 최대 착시 = GenRank 1위 Mr.Life → 내 지갑 8위 ▼7계단", page3b.inner_text("#hero-title")[:80])
+            rep.add(page3b.inner_text("#hero-title") == "AI가 1위로 꼽은 Mr.Life, 내 260,000원엔 8위 ▼7계단 — 인기 착시",
+                    "260,000원이면 최대 착시 = AI가 1위로 꼽은 Mr.Life → 내 지갑 8위 ▼7계단", page3b.inner_text("#hero-title")[:80])
+            # D13 P0-1: 원터치 26만 칩 — 탭 한 번에 슬라이더 260,000원·h1·최대 착시 즉시 갱신
+            set_ill_slider(page3b, 550000)
+            rep.add(page3b.inner_text("#ill-chip-26") == "26만: 인기 1위 Mr.Life → 내 지갑 8위 ▼7계단" and page3b.eval_on_selector("#ill-chip-26", "e => e.getAttribute('aria-pressed')") == "false",
+                    "원터치 26만 칩 문구 · 550,000원 상태 aria-pressed=false", page3b.inner_text("#ill-chip-26"))
+            page3b.click("#ill-chip-26")
+            page3b.wait_for_timeout(280)
+            rep.add(page3b.eval_on_selector("#illusion-slider", "e => Number(e.value)") == 260000 and page3b.inner_text("#illusion-amount") == "260,000원",
+                    "원터치 칩 탭 → 슬라이더 260,000원 · 금액 표시", f"{page3b.eval_on_selector('#illusion-slider', 'e => e.value')} / {page3b.inner_text('#illusion-amount')}")
+            rep.add(page3b.inner_text("#hero-title") == "AI가 1위로 꼽은 Mr.Life, 내 260,000원엔 8위 ▼7계단 — 인기 착시",
+                    "원터치 칩 탭 → h1 = AI가 1위로 꼽은 Mr.Life, 내 260,000원엔 8위 ▼7계단 — 인기 착시", page3b.inner_text("#hero-title")[:80])
+            rep.add("GenRank 1위 → 내 지갑 8위" in page3b.inner_text("#illusion-shock") and "▼7계단" in page3b.inner_text("#illusion-shock"),
+                    "원터치 칩 탭 → 최대 착시 GenRank 1위 → 내 지갑 8위 ▼7계단", page3b.inner_text("#illusion-shock"))
+            rep.add(page3b.eval_on_selector("#ill-chip-26", "e => e.getAttribute('aria-pressed')") == "true", "원터치 칩 aria-pressed=true (260,000원 상태)")
+            check_illusion(page3b, 260000, "원터치 칩(260,000)")
+            set_ill_slider(page3b, 550000)
+            rep.add(page3b.eval_on_selector("#ill-chip-26", "e => e.getAttribute('aria-pressed')") == "false", "550,000원으로 되돌리면 원터치 칩 aria-pressed=false")
             for pid in ("small", "monthly78", "driver", "traveler", "foodie", "starter"):
                 p = presets[pid]
                 page3b.click(f'.preset-btn[data-preset="{pid}"]')
@@ -1661,6 +1687,16 @@ def main(argv=None) -> int:
             slide_r = page_m.evaluate(RECT_JS, "#illusion-slider")
             ver_r = page_m.evaluate(RECT_JS, "#illusion-shock")
             rep.add(h1r["shown"] and h1r["top"] >= 0 and h1r["bottom"] <= 844, "첫 화면에 h1 인기 착시 문장", f"{h1r['top']}~{h1r['bottom']}")
+            rep.add(page_m.eval_on_selector("#hero-title", "e => parseFloat(getComputedStyle(e).fontSize)") >= 22, "390×844 h1 헤드라인 글자 ≥ 22px", f"{page_m.eval_on_selector('#hero-title', 'e => getComputedStyle(e).fontSize')}")
+            fr = page_m.evaluate(RECT_JS, "#hero-finding")
+            rep.add(fr["shown"] and fr["top"] >= 0 and fr["bottom"] <= 844, "첫 화면에 GenRank API 데이터 발견(#hero-finding) 노출", f"{fr['top']}~{fr['bottom']}")
+            ch_r = page_m.evaluate(RECT_JS, "#ill-chip-26")
+            rep.add(ch_r["shown"] and ch_r["h"] >= 44, "390×844 원터치 26만 칩 높이 ≥ 44px", f"{ch_r['h']}px")
+            tear_r = page_m.evaluate(RECT_JS, ".tear-top")
+            ctx_r = page_m.evaluate(RECT_JS, "#context-line")
+            rep.add(ctx_r["top"] >= tear_r["bottom"] + 4, "절취선 아래 context-line 여백 ≥ 4px (글자 윗부분 안 잘림)", f"tear {tear_r['bottom']} → context {ctx_r['top']}")
+            ms_pad = page_m.eval_on_selector("#measure-strip", "e => getComputedStyle(e).paddingTop + ' ' + getComputedStyle(e).paddingBottom")
+            rep.add(ms_pad == "6px 6px", "측정 스트립 위아래 패딩 6px (잘림 0)", ms_pad)
             rep.add(slide_r["shown"] and slide_r["top"] >= 0 and slide_r["bottom"] <= 844, "첫 화면에 인기 착시 슬라이더", f"{slide_r['top']}~{slide_r['bottom']}")
             rep.add(ver_r["shown"] and ver_r["top"] <= 844, "첫 화면에 최대 착시 결과 문장 시작", f"{ver_r['top']}~{ver_r['bottom']}")
             rep.add(page_m.evaluate(RECT_JS, "#save-share-card")["h"] >= 44 and page_m.evaluate(RECT_JS, "#cliff-official")["h"] >= 44 and page_m.evaluate(RECT_JS, "#cliff-check-btn")["h"] >= 44 and page_m.evaluate(RECT_JS, "#cliff-ics")["h"] >= 44, "결과 카드 저장·바로 할 일 3버튼 높이 ≥ 44px")
