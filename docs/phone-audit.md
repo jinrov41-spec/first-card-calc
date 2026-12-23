@@ -1,7 +1,7 @@
 # 휴대폰 실측 감사 — 첫 카드 손익계산서
 
 - 스크립트: `scripts/phone_audit.py` (Playwright Chromium 헤드리스 · API 키·로그인·비용 0)
-- 검사 대상: 로컬 정적 서버 · index.html (scripts/phone_audit.py 로 재현)
+- 검사 대상: https://jinrov41-spec.github.io/first-card-calc/
 - 결과: **17/17 통과**
 
 ## 요약
